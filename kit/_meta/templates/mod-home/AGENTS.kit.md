@@ -20,4 +20,5 @@ Rules: `mods/CLAUDE.md`.
 | `_game/` | Vanilla copies, one per version, read-only | no |
 | `_sdk/` | Loader builds, dumps, headers, modding tools | no |
 | `_saves/` | Save backups, by date | no |
+| `_dump/` | What this home and its mods no longer use; the user empties it | no |
 | <!-- `mod-name/` --> | <!-- what the mod does --> | yes (its own repo) |

@@ -18,11 +18,12 @@ generic `engine` one, filled in for that engine. Whatever the engine, every game
 | `assets/` | Sources and working files: PSD, `.blend`, raw and edited audio, AI generations | no |
 | `saves/` | Roblox place snapshots | no |
 | `builds/` | Exported builds, one folder per version, plus `CHANGELOG.md` | no |
+| `_dump/` | What the game no longer uses, from `game/` too (`.claude/rules/safety.md`) | no |
 | `tools/<name>/`, `wiki/`, `site/` | Companions for this game only (a balancer, a wiki, a site) | each its own repo, if code |
 
 The list is a menu, not a checklist. A new game gets `AGENTS.md`, `CLAUDE.md`, `docs/`, `game/`, `assets/` (with
-`_inbox/`, `_reference/`, `_templates/`), plus `saves/` (Roblox) or `builds/` (Godot). Add other folders when the game
-needs them, and give each one a row in the game's `AGENTS.md` map.
+`_inbox/`, `_reference/`, `_templates/`), `_dump/`, plus `saves/` (Roblox) or `builds/` (Godot). Add other folders
+when the game needs them, and give each one a row in the game's `AGENTS.md` map.
 
 Everything outside `game/` exists only on this drive, so the drive needs a backup.
 

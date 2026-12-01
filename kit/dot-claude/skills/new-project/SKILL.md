@@ -71,13 +71,14 @@ Then fill in the HTML-comment prompts in the new `AGENTS.md`/`README.md` with wh
   map. Setup scripts (a template's own `setup.ps1`) add such folders after the templates are applied, so check after them.
 - `scan-projects.ps1` must print no `not listed` line for the new project.
 
-## 5. Its .workstation
+## 5. Its .workstation and _dump/
 
-Apply the `workstation-file` template to the project's main folder (the repo's root; the home's for a game, mod or
-emulator home; the folder itself otherwise), with `-Merge`, `-Title` and `-Owner`. Then fill in `kind`, `stack`, a
-one-sentence `description` and `tags` (`.claude/rules/registry.md`). Status is `concept` for ideas, `researching` for
-research and `prototyping` for everything else. If the recipe already made the repo's first commit, commit the
-`.workstation` on its own as `Add .workstation`.
+Apply the `workstation-file` and `dump` templates to the project's main folder (the repo's root; the home's for a
+game, mod or emulator home; the folder itself otherwise), with `-Merge`, `-Title` and `-Owner`. `dump` writes its
+`_dump/` (`.claude/rules/safety.md`); when the main folder is a repo, check that its `.gitignore` lists `/_dump/`.
+Then fill in `kind`, `stack`, a one-sentence `description` and `tags` (`.claude/rules/registry.md`). Status is
+`concept` for ideas, `researching` for research and `prototyping` for everything else. If the recipe already made the
+repo's first commit, commit the `.workstation` on its own as `Add .workstation`.
 
 ## 6. Git (repos only)
 

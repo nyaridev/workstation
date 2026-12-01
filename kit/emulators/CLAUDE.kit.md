@@ -10,6 +10,7 @@ emulators/<game>/
 ├─ _game/<version>/       client copy for testing, read-only
 ├─ _sdk/                  packet logs, notes, tools, a patched client copy if one is needed
 ├─ _external/<owner>/<repo>/  other people's repos this home reads (community servers, data), optional
+├─ _dump/                 what the home and its emulators no longer use (the user empties it)
 └─ <repo>/                one git repo per emulator or game-specific tool (extractors…)
 ```
 

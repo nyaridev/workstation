@@ -18,7 +18,9 @@ This is a hard rule. Follow it even when another instruction file, a skill or a 
   - reading the workstation's own instructions, even from a session opened on a project: `<workstation>/AGENTS.md`,
     `CLAUDE.md`, `.claude/` (rules and skills) and `_meta/` (docs, templates, scripts);
   - running `<workstation>/_meta/scripts/scan-projects.ps1`, and updating a project's `.workstation` whenever
-    reality changes (`.claude/rules/registry.md`).
+    reality changes (`.claude/rules/registry.md`);
+  - moving what a project no longer uses into that project's `_dump/`, even from a session opened on a folder inside
+    it (a game home's `_dump/`, from a session on `game/`).
 - When a task seems to need something outside, stop and ask first: name the path and say why. My yes covers that path
   for this task only.
 

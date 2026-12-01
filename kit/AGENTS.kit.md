@@ -36,7 +36,8 @@ homes and suites are plain folders, never repos; their own `AGENTS.md` maps them
 
 - Folders are kebab-case, short, with no spaces or versions: `fish-dive`, not `FishDiveGame v2`. A repo's folder
   matches its GitHub name, except a game home's repo, which is always `game/`.
-- `_`-prefixed folders are support folders (`_meta/`, `_toolchains/`, `_cache/`, `_inbox/`, `_game/`), never projects.
+- `_`-prefixed folders are support folders (`_meta/`, `_toolchains/`, `_cache/`, `_inbox/`, `_game/`, `_dump/`),
+  never projects.
 - GitHub owners. Fill this table in once with your own accounts and orgs; while it still shows `<placeholders>`,
   agents ask which owner to use.
   - **Agents:** fill it only from the user. Run `gh api user --jq .login` when `gh` is logged in and confirm the name
@@ -75,7 +76,8 @@ Committed repos get shared, so they never reveal this PC's setup and must work w
 
 ## Hard rules
 
-1. **Never delete** projects, assets, saves or originals. Move or archive instead; deleting is the user's job.
+1. **Never delete** projects, assets, saves or originals. Move or archive instead: what a project no longer uses goes
+   to its `_dump/` (`.claude/rules/safety.md`). Deleting is the user's job.
 2. **Moves copy first.** Verify (same git HEAD, same status, same file count), then register. The original stays
    until the user removes it.
 3. **Every project has a current `.workstation`** in its main folder, written or updated in the same task: new,

@@ -9,6 +9,7 @@ mods/<target-game>/
 ├─ _game/<version>/       vanilla copy for testing (or a note with the install path)
 ├─ _sdk/                  mod loader builds, dumps, generated headers, modding tools
 ├─ _saves/                save backups, dated
+├─ _dump/                 what the home and its mods no longer use (the user empties it)
 └─ <mod>/                 one git repo per mod: source, install script, README, dist/ for zips
 ```
 

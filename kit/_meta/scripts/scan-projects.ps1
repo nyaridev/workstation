@@ -31,7 +31,7 @@ $inventory = [bool]$Root
 if (-not $Root) { $Root = $workspace }
 $Root = [IO.Path]::GetFullPath($Root).TrimEnd("\")
 
-$skipNames = @("node_modules", ".venv", "venv", "__pycache__", ".godot", "target", ".git", "Library", "Temp", "obj")
+$skipNames = @("node_modules", ".venv", "venv", "__pycache__", ".godot", "target", ".git", "Library", "Temp", "obj", "_dump")
 $results = [System.Collections.Generic.List[object]]::new()
 
 #%%%%%%%%%%%%%%%%%%%% Helpers

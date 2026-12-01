@@ -20,6 +20,7 @@ git repo. Workspace rules: `games/CLAUDE.md` and `games/roblox/CLAUDE.md`.
 | `docs/` | Design: pitch, systems, decisions | no |
 | `assets/` | GFX and SFX sources, marketing art (`assets/README.md`) | no |
 | `saves/` | Place snapshots, `YYYY-MM-DD_note.rbxl` | no |
+| `_dump/` | What the game no longer uses, from `game/` too; the user empties it | no |
 | `.claude/` | Claude Code settings: the workspace guardrails, which a session started here doesn't inherit | no |
 
 Add a row when you add a folder (a balancer in `tools/`, a site in `site/`…).

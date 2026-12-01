@@ -15,7 +15,7 @@
 2. **Add the workspace files** on top without overwriting the generator's:
    `new-from-template.ps1 -Template repo-base -Destination <path> -Name <name> -Title "<Title>" -Owner <owner> -Merge`
    - `-Merge` skips files that already exist, so the generator's `.gitignore` and `README.md` stay as they are.
-   - Add any useful `repo-base/.gitignore` lines to them by hand (`.env`, `CLAUDE.local.md`).
+   - Add any useful `repo-base/.gitignore` lines to them by hand (`.env`, `CLAUDE.local.md`, `/_dump/`).
 3. **Apply the house conventions** from `apps/CLAUDE.md`:
    - Biome and Vitest, plus a `check` script;
    - `start-*.bat` launchers, saved with CRLF;

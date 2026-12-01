@@ -20,6 +20,7 @@ repo. Workspace rules: `games/CLAUDE.md` and `games/godot/CLAUDE.md`.
 | `docs/` | Design and tech docs | no |
 | `assets/` | Sources, as `<type>/<use>/<asset>/` with `source/` and `export/` (`assets/README.md`) | no |
 | `builds/` | `builds/<version>/{{Name}}-<version>.exe`, plus `CHANGELOG.md` | no |
+| `_dump/` | What the game no longer uses, from `game/` too; the user empties it | no |
 | `.claude/` | Claude Code settings: the workspace guardrails, plus the Godot and sync commands (a session started here doesn't inherit the workspace's) | no |
 
 Add a row when you add a folder (a wiki in `wiki/`, a tool in `tools/`…).

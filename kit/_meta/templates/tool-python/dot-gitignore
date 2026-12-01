@@ -17,6 +17,9 @@ output/
 CLAUDE.local.md
 .claude/settings.local.json
 
+# Files the project no longer uses, kept until deleted by hand
+/_dump/
+
 # OS and editor noise
 Thumbs.db
 *.log
