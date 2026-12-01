@@ -61,7 +61,7 @@ if ((Test-Path -LiteralPath $Destination) -and -not $Merge) {
 
 # Files with these extensions get their placeholders filled; anything else is copied byte for byte
 $textExtensions = @("", ".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".py", ".bat", ".cmd", ".ps1", ".godot", ".tscn",
-	".gd", ".cfg", ".svg", ".gitignore", ".gitattributes", ".gitkeep", ".gdignore", ".lua", ".luau", ".ts", ".html", ".css")
+	".gd", ".cfg", ".svg", ".gitignore", ".gitattributes", ".gitkeep", ".gdignore", ".workstation", ".lua", ".luau", ".ts", ".html", ".css")
 
 # Plan every write first, so a missing template fails before anything changes
 $plan = [ordered]@{}
