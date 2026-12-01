@@ -20,3 +20,7 @@
 - Files that MCP servers and generators make go to the nearest `_inbox/`.
 - The kit's scripts are for Windows: PowerShell 7 (`pwsh`) and `.bat` launchers. Use forward slashes in paths inside
   files. Run workspace scripts with `pwsh -NoProfile -File _meta/scripts/<script>.ps1`.
+- **The Bash tool strips one level of backslashes** in heredocs and inline scripts (`'\\'` arrives as `'\'`, `"\n"`
+  as a line break). Write anything with backslashes (escapes, Windows paths, JSON) with Write or Edit, or a script
+  file.
+- **The Edit tool drops a trailing space** at the end of `new_string`: end a splice on a non-space character.

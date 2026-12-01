@@ -32,6 +32,9 @@ The new workstation's GitHub owners are the user's own, never this repo's `nyari
 | `pnpm check`    | Size and boundary checks + `tsc` + Biome + Vitest + `cargo test`; must pass before a task is done |
 | `build.bat`     | The Windows installer in `release\`; every system's installers come from a `v*` tag |
 
+Never run `cargo fmt`: the Rust has no rustfmt config and its long lines are kept by hand, so it would rewrite
+untouched files. Format only the TypeScript (`pnpm exec biome check --write <paths>`).
+
 Before a release, go through `docs/manual-check.md` in the real window: it covers what the tests can't. Releases follow
 `.claude/skills/release/SKILL.md` (`/release <version>`): the app updates itself from them (ADR-0014).
 
