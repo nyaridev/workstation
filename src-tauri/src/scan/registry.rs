@@ -327,7 +327,8 @@ mod tests {
     fn set_tags_needs_a_file() {
         let temp = Temp::new();
         temp.file("tools/zeta/.workstation", SAMPLE);
-        set_tags(&temp.0, "TOOLS/ZETA", vec!["co-op".into(), "web".into()]).unwrap();
+        // Backslashes and no trailing slash; the case matches, since Linux folders keep theirs.
+        set_tags(&temp.0, "tools\\zeta", vec!["co-op".into(), "web".into()]).unwrap();
         assert_eq!(read(&temp.0).entries[0].tags, vec!["co-op", "web"]);
         assert!(set_tags(&temp.0, "tools/none/", vec![]).is_err());
     }

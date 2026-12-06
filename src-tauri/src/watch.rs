@@ -28,6 +28,10 @@ pub struct Watcher(Mutex<Option<Running>>);
 // ── Private helpers ───────────────────────
 // Watches `root` and calls `on_change` once per settled batch of changes that can alter the project list.
 fn start(root: &Path, on_change: impl Fn() + Send + 'static) -> Result<Running, String> {
+    // FSEvents reports resolved paths (/private/var/… for /var/…): match events against the resolved root.
+    #[cfg(target_os = "macos")]
+    let watched = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    #[cfg(not(target_os = "macos"))]
     let watched = root.to_path_buf();
     let handler = move |result: DebounceEventResult| {
         let Ok(events) = result else { return };
