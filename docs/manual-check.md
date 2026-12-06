@@ -158,5 +158,6 @@ The tray and closing work in `start-dev.bat`; the start entry and the installer'
 - [ ] Starting Workstation again while it runs brings the open window forward instead of a second copy.
 - [ ] Installer: the Welcome page has "Start Workstation with Windows", checked. Install with it checked: Settings →
       App → About shows "Start with Windows" on, and Task Manager → Startup apps lists Workstation.
-- [ ] Sign out and in: Workstation starts hidden in the tray (minimized when "Close to tray" is off).
+- [ ] Sign out and in: Workstation starts hidden in the tray (minimized when "Close to tray" is off), and Task
+      Manager shows its WebView2 at 0% GPU, before and after opening it and closing it to the tray again.
 - [ ] Turn "Start with Windows" off: the Startup apps entry goes. Uninstalling removes it too.

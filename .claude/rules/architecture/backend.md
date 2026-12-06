@@ -14,6 +14,8 @@ paths:
   (CI checks all three, ADR-0016). Compare paths with `workstations.rs`'s per-system rule, never by hand.
 - The main window is built in `window.rs` with the frame `settings.rs`'s look picks (ADR-0009): `custom` is
   `decorations(false)`, `native` the system frame. Windows come from Rust, never from `tauri.conf.json`.
+- Hide the main window with `window::hide` and show it with `window::bring_forward`: they hide and show its webview
+  too. A bare `window.hide()` leaves WebView2 drawing the page as if it were on screen.
 - `settings.rs` keeps `settings.json` in the app config folder: missing or unreadable gives the defaults, unknown keys
   are dropped, writes go to a temp file renamed over the old one. Every field has a default (`#[serde(default)]`).
 - Commands in `commands.rs` stay thin: parse arguments, call one logic function, return its result. No file work in a
