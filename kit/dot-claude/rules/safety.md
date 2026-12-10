@@ -24,6 +24,6 @@
 - **Bringing projects in from outside the workstation** is always a copy: verify it, reinstall what was skipped, then
   register. `/move-project` has the exact robocopy command.
 - **Folders projects come from are read-only** unless the user asks for a change there. To make edits there ask
-  first, add them to `.claude/settings.local.json` (`Edit(//d/Old/**)` under `ask`).
+  first, add them to the user settings, `~/.claude/settings.json` (`Edit(//d/Old/**)` under `ask`).
 - **Roblox places and saves** are copied, never moved, and keep their original name plus a date.
 - **Long paths:** keep folder names short, and set `git config core.longpaths true` in repos that need it.
