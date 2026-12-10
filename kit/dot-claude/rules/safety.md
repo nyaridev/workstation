@@ -28,9 +28,9 @@
 - **From outside the workstation,** a project is always copied: verify it, reinstall what was skipped, then register.
   `/move-project` has the robocopy command.
 - **Roblox places and saves** are copied, never moved, and keep their original name plus a date.
+- **Long paths:** keep folder names short, and set `git config core.longpaths true` in repos that need it.
 
 ## Read-only places
 
 - **Folders projects come from** change only when the user asks. To make edits there ask first, add them to the user
   settings, `~/.claude/settings.json` (`Edit(//d/Old/**)` under `ask`).
-- **Long paths:** keep folder names short, and set `git config core.longpaths true` in repos that need it.

@@ -18,6 +18,6 @@ argument-hint: "<project name or path>"
    2. Point the local remote at the new home: `git remote set-url origin https://github.com/<archive-org>/<repo>`.
    
    If the user would rather keep the repo where it is but read-only, offer `gh repo archive <owner>/<repo>` instead.
-5. **Its `.workstation` moved with it,** so there's nothing to update (`.claude/rules/registry.md`). For a game home,
+5. **Its `.workstation` moved with it,** so there's nothing to update. For a game home,
    set the `game.json` status to `archived`.
 6. No files are deleted.

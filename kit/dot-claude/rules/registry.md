@@ -12,6 +12,7 @@ the milestone format: read it before writing or editing one. New files start fro
   GitHub owner (`local` with no remote), and the `public` tag is there exactly when that repo is public
   (`gh repo view <owner>/<repo> --json visibility`). Fix a mismatch in the same task that causes or notices it.
 - **It's committed, so it may be public:** `notes` never name paths on this machine (`AGENTS.md` → Paths).
+- **A mod or emulator home's** `notes` lists its mods or emulators.
 - **Tags:** reuse ones already in use before inventing new ones. Partner games get `partner`, client work `client`.
 - `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1` checks every file. Fix each "invalid" or "no .workstation"
   line it reports.

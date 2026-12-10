@@ -1,7 +1,11 @@
 # _cache/
 
-Caches shared by every project. **Anything in here can be emptied at any time** to free space: tools fill it again
-on their next run. Nothing in this folder is a project, and nothing here is backed up or committed.
+- This folder holds caches every project shares, so packages download and builds compile once.
+- **Anything in here can be emptied at any time** to free space; tools fill it again on their next run.
+- Nothing here is a project, and nothing here is backed up or committed.
+
+Example: emptying `cargo-build/` frees every Rust project's build files, and each project's next `cargo build`
+starts from scratch once.
 
 | Path | What | Set by |
 |---|---|---|

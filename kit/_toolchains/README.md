@@ -1,10 +1,16 @@
 # _toolchains/
 
-Engines and SDKs shared by every project, and the shims for tools installed elsewhere. Nothing in this folder is a
-project.
+- This folder holds the engines and SDKs every project shares, one folder per version, and never a project.
+- Its `bin/` shims let committed repos call tools by name (`godot`, `blender`) instead of by path.
+- **`bin/` must be on your PATH,** or those names don't work.
 
-**`bin/` must be on your PATH.** Committed repos call tools by name (`godot`, `blender`) and never by path
-(`AGENTS.md` → Paths), so the shims here are what makes those names work on this PC. Each shim has a `.cmd` file for
+Example: a game's `AGENTS.md` runs `godot --headless --path game --quit`, and `bin/godot.cmd` starts the Godot
+4.7 console build for it.
+
+## The shims
+
+Committed repos never name a path (`AGENTS.md` → Paths), so the shims here are what makes tool names work on this
+PC. Each shim has a `.cmd` file for
 PowerShell and cmd, and an extension-less twin for Git Bash. Add the folder once, in PowerShell, from the workstation
 root:
 

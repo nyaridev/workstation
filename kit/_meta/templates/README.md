@@ -1,8 +1,14 @@
 # Templates
 
-`_meta/scripts/new-from-template.ps1` applies these in order, a later one overwriting an earlier one file by file. Its
-header lists the options and the placeholders (`{{Name}}`, `{{Title}}`…); the `/new-project` recipes say which
-templates to combine.
+- These templates scaffold every new project, so each kind starts with the same files and agent rules.
+- `_meta/scripts/new-from-template.ps1` applies them in order, a later one overwriting an earlier one file by file.
+- The script's header lists its options and placeholders; the `/new-project` recipes say which templates to combine.
+
+Example, a new Godot game home with its project in `game/`:
+
+```powershell
+pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template game-home,game-godot,godot-project -Destination games/godot/mining-game -Name mining-game
+```
 
 | Template | For | Used with |
 |---|---|---|
