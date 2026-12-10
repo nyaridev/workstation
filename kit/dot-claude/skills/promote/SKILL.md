@@ -1,6 +1,6 @@
 ---
 name: promote
-description: Turn an idea, sandbox experiment, third-party clone or archived project into a real project in its proper the workstation category — e.g. an ideas/ game design becomes a Godot or Roblox game home, a sandbox test becomes a tool, an external fork becomes the user's own app. Use when the user says promote, make it real, start building it, revive it, or move it out of ideas/, sandbox/, external/ or archive/.
+description: Turn an idea, sandbox experiment, third-party clone or archived project into a real project in its proper workstation category — e.g. an ideas/ game design becomes a Godot or Roblox game home, a sandbox test becomes a tool, an external fork becomes the user's own app. Use when the user says promote, make it real, start building it, revive it, or move it out of ideas/, sandbox/, external/ or archive/.
 argument-hint: "<path or name> [target kind or engine]"
 ---
 
@@ -28,7 +28,10 @@ argument-hint: "<path or name> [target kind or engine]"
       `new-from-template.ps1 -Template game-home,game-<engine> -Destination <home> -Name <name> -Merge`.
    3. Create the repo in `game/` as `/new-project` → `types/<engine>.md` describes (steps 2–4).
    4. Set the `game.json` status to `prototyping`.
-5. **Fix paths** that point at the old location: `git grep -n "<old path>"` in repos, plus `AGENTS.md`, `CLAUDE.md` and
-   configs. Update its `.workstation` (kind, stack, status), or write one if it has none. Check the instructions as `/new-project` step 4 does: every folder with its
-   own rules is listed in its home's `CLAUDE.md`, and `scan-projects.ps1` prints no `not listed` line.
+5. **Fix up the new home:**
+   - Fix paths that point at the old location: `git grep -n "<old path>"` in repos, plus `AGENTS.md`, `CLAUDE.md`
+     and configs.
+   - Update its `.workstation` (kind, stack, status), or write one if it has none.
+   - Check the instructions as `/new-project` step 4 does: every folder with its own rules is listed in its home's
+     `CLAUDE.md`, and `scan-projects.ps1` prints no `not listed` line.
 6. Offer to switch the session into the new home.

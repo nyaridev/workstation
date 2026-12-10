@@ -16,17 +16,10 @@ Categories in `library/`, each made when its first set arrives: `icons/`, `image
 
 ## Every set has a card
 
-Each set is one folder, named in kebab-case (`icons/gamepad-prompts`), with a `README.md` card. The template is
-`_meta/templates/asset-set/`. The card records:
-
-- what's in the set, and the file layout;
-- **origin**: who or what made it (user, agent and model, or a third party with its URL), and when;
-- **license** (own, CC0, CC-BY, bought…) and any trademark limits;
-- **how to make it again**: the script and its command, or the prompts;
-- **where it's used**: projects, plus Roblox asset ids once uploaded.
-
-Editable files go in `source/` and engine-ready files in `export/`, with `generate.py` next to them when a script makes
-the set.
+Each set is one folder, named in kebab-case (`icons/gamepad-prompts`), with a `README.md` card from
+`_meta/templates/asset-set/`. Fill in every field: a set whose origin, license or recipe isn't recorded can't be
+reused safely. Editable files go in `source/` and engine-ready files in `export/`, with `generate.py` next to them
+when a script makes the set.
 
 ## Using a library asset
 

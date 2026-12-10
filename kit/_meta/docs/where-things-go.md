@@ -32,8 +32,9 @@ Routing tables for creating, cloning, moving and filing projects and assets in t
 
 - A repo the user or a partner studio owns goes by what it is, never to `external/`.
 - When two rows fit, pick one and say why. Ask only when it's truly 50/50.
-- **One idea = one folder.** Before creating anything, search the project files (`scan-projects.ps1 -Json`: each project's name, description and tags) and the
-  target folder for the same thing under another name. If it exists, offer to continue, promote or move it in instead.
+- **One idea = one folder.** Before creating anything, search the project files (`scan-projects.ps1 -Json`: each
+  project's name, description and tags) and the target folder for the same thing under another name. If it exists,
+  offer to continue, promote or move it in instead.
 
 ## Project shapes
 
@@ -45,11 +46,11 @@ Routing tables for creating, cloning, moving and filing projects and assets in t
 | **Mod home** | A plain folder per target game: `_game/` (vanilla copy), `_sdk/`, `_saves/`, one repo per mod | `mods/<target-game>/` |
 | **Emulator home** | A plain folder per target game: `_game/` (client copy), `_sdk/`, `_external/` (other people's repos it reads), one repo per emulator. A reverse-engineering project is one repo instead, in the reverse-engineer skill's layout (`emulators/CLAUDE.md`) | `emulators/<game>/` |
 
-Game homes, mod homes, emulator homes and suites keep an `AGENTS.md` with a map of their folders. Details: `games/CLAUDE.md`,
-`mods/CLAUDE.md`, `emulators/CLAUDE.md`, `frameworks/CLAUDE.md`. Items in `assets/`, `ideas/`, `research/` and `sandbox/` are plain folders
-where git is optional.
+Game homes, mod homes, emulator homes and suites keep an `AGENTS.md` with a map of their folders. Details:
+`games/CLAUDE.md`, `mods/CLAUDE.md`, `emulators/CLAUDE.md`, `frameworks/CLAUDE.md`. Items in `assets/`, `ideas/`,
+`research/` and `sandbox/` are plain folders where git is optional.
 
-## Assets in one minute
+## Assets
 
 | The asset is… | It lives in |
 |---|---|

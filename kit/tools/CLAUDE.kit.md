@@ -12,15 +12,9 @@ Each tool folder is its own repo.
 
 The kit's starting choice: change it, or add a section like it for the language your tools use.
 
-```
-<tool>/
-├─ main.py            entry point
-├─ app/               the code
-├─ pyproject.toml     managed by uv (requirements.txt only for pip-only tools)
-├─ run.bat            double-click to run: sets up .venv on the first start, then runs main.py
-├─ setup.bat          (re)creates .venv and installs dependencies with uv
-└─ README.md          what it does, how to run it, settings
-```
+New Python tools start from the `tool-python` template (`/new-project` → `types/tool.md`): an entry point, the
+code in `app/`, uv for dependencies (`requirements.txt` only for pip-only tools), and `run.bat` and `setup.bat` so
+the tool runs with a double-click.
 
 - Each tool has its own `.venv/`, never committed. Call `.venv\Scripts\python.exe` directly instead of activating it.
 - Pin the Python range in `pyproject.toml` when a dependency needs it (pydub breaks on 3.13).

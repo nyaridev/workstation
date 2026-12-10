@@ -1,6 +1,7 @@
 # {{Title}}
 
-<!-- What the mod does, for which game and version. -->
+<!-- TL;DR: 3–5 bullets, each one complete sentence of 25 words or fewer: what the mod does, for which game and
+     version. Then one concrete example: a screenshot, or what a player sees. -->
 
 ## Install
 

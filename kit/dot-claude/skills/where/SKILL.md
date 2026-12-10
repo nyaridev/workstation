@@ -6,13 +6,13 @@ argument-hint: "<what you want to make or store>"
 
 # Where does it go?
 
-Answer from `_meta/docs/where-things-go.md` and the target category's
-`CLAUDE.md`. Change nothing.
+Answer from `_meta/docs/where-things-go.md` and the target category's `CLAUDE.md`. Change nothing.
 
 1. **Classify** `$ARGUMENTS`: its kind, then the full path with a suggested kebab-case name
    (`games/roblox/fish-dive/`).
-2. **Search** the project files (`scan-projects.ps1 -Json`: each project's name, description and tags) and the target folder for the same thing under any name. If
-   something matches, lead with it ("You already have this at …").
+2. **Search** the project files (`scan-projects.ps1 -Json`: each project's name, description and tags) and the
+   target folder for the same thing under any name. If something matches, lead with it ("You already have this
+   at …").
 3. **Reply in 2–4 lines:**
    - the path;
    - a one-line reason (which routing rule applies);

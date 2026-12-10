@@ -18,8 +18,6 @@
 
 1. Scaffold it:
    `new-from-template.ps1 -Template repo-base,tool-python -Destination tools/<name> -Name <name> -Title "<Title>" -Owner <owner>`
-   This writes `main.py`, `app/__init__.py`, `pyproject.toml` (managed by uv, `package = false`), `run.bat`,
-   `setup.bat`, `README.md` and `.gitignore`.
 2. Add dependencies with `uv add <package>` in the tool folder. This creates `.venv/` and `uv.lock`.
 3. Check that `run.bat` starts it (or `uv run main.py`). Then `git init` and commit, including `uv.lock`.
 

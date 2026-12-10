@@ -18,8 +18,8 @@ The kit's starting choice, not a requirement: replace it with your own stack, an
 
 - Node 22.18+, TypeScript (strict), React 19 + Vite, Tailwind 4, Biome (format + lint), Vitest.
 - Desktop shell: Tauri 2. Local server: Hono.
-- New projects use **pnpm** (point its store at `_cache/pnpm-store/`). Existing projects keep the package manager their lockfile
-  shows.
+- New projects use **pnpm** (point its store at `_cache/pnpm-store/`). Existing projects keep the package manager
+  their lockfile shows.
 
 ## Conventions
 

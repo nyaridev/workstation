@@ -1,6 +1,7 @@
 # {{Title}}
 
-<!-- One paragraph: what it does. -->
+<!-- TL;DR: 3–5 bullets, each one complete sentence of 25 words or fewer: what it is, who it's for, what it does.
+     Then one concrete example with real names and numbers: a command and its output, or a screenshot. -->
 
 ## Run
 

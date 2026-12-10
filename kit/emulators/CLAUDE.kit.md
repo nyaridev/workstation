@@ -1,8 +1,8 @@
 # emulators/
 
-Server emulators for online games the user doesn't own: a server written from scratch that the game's own client connects
-to, as a fully working reverse-engineered game. Each target game gets one **emulator home**, `emulators/<game>/` (a plain folder), with
-one repo per emulator or game-specific tool.
+Server emulators for online games the user doesn't own: a server written from scratch that the game's own client
+connects to, as a fully working reverse-engineered game. Each target game gets one **emulator home**,
+`emulators/<game>/` (a plain folder), with one repo per emulator or game-specific tool.
 
 ```
 emulators/<game>/
@@ -35,7 +35,6 @@ sits at the repo's root.
    impersonate the official servers.
 5. **Extracted assets** (from tools like an archive extractor) go in `_sdk/dumps/`, outside git. One exception: a
    client repo may keep a working copy of the files it loads in its own git-ignored folder (such as
-   `client/assets/game/`), made by a script
-   from a list that says where each file comes from in a dump, so it can be rebuilt anywhere. The home's
-   `AGENTS.md` names the folder, the script and the list.
+   `client/assets/game/`), made by a script from a list that says where each file comes from in a dump, so it can
+   be rebuilt anywhere. The home's `AGENTS.md` names the folder, the script and the list.
 6. The home's `AGENTS.md` keeps its table current: client version tested, protocol and cipher notes, data sources.

@@ -19,6 +19,6 @@ argument-hint: "[category or filter]"
    what changed.
    - Offer the rest: for each `not listed` folder, a row in that home's `CLAUDE.md` "Rules below this folder" table
      (`.claude/rules/instructions.md`), and `/archive-project` for stale work.
-4. **Filters:** with a filter in `$ARGUMENTS` ("roblox", "partner", "in-development"), answer from the scan's `-Json` output (each
-   project's tags, kind, status and owner) directly.
+4. **Filters:** with a filter in `$ARGUMENTS` ("roblox", "partner", "in-development"), answer from the scan's
+   `-Json` output (each project's tags, kind, status and owner) directly.
 5. **Other folders:** to see what's in a folder outside the workstation, run `scan-projects.ps1 -Root <folder>`.

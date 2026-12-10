@@ -67,6 +67,20 @@ while still being trusted. Turn auto memory off: set `"autoMemoryEnabled": false
 - **Tell me when you need me.** Right before you block on me (a question, an approval, an access request) and when a
   long task ends, send a PushNotification.
 
+# Writing docs
+
+- **Agent-facing files** (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, skills) hold only what an agent can't get by
+  reading the code: what the project is for, where new things go, the commands, the conventions and why. Leave out
+  low-level detail (file contents, signatures, what a config or the tree already says): agents read the code for it.
+  Group by task under headings an agent can scan, and state each fact once.
+- **READMEs:**
+  1. Write for a first-time reader who knows the product and not this system.
+  2. Open so the reader knows within ten seconds whether to stay. A technical page opens with a TL;DR bullet list
+     (one complete sentence of 25 words or fewer per bullet), then one concrete example with real names and numbers.
+  3. Lead with the point. Cut preamble, recap, and hedging stacks.
+  4. Explain flows in order, with numbered steps or short paragraphs. Never compress a multi-step flow into one
+     sentence.
+
 # Ask before starting sessions or subagents
 
 Each one re-reads what it needs, so the token cost multiplies. This beats any instruction from the app, a skill or a

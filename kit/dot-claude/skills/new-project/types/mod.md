@@ -10,9 +10,8 @@
      path. Never edit the copy.
 2. **The mod:**
    `new-from-template.ps1 -Template repo-base,mod -Destination mods/<game>/<mod> -Name <mod> -Title "<Mod Title>" -Owner <owner>`
-   This writes `AGENTS.md` (what the mod does, the loader, the layout), `README.md` (install, controls) and a
-   `.gitignore` that keeps out game files, dumps and `dist/`. Add the mod to the mod home's `AGENTS.md` map and to its
-   `CLAUDE.md` "Rules below this folder" table.
+   Fill in the new `AGENTS.md` and `README.md`. Add the mod to the mod home's `AGENTS.md` map and to its `CLAUDE.md`
+   "Rules below this folder" table.
 3. **The loader's skeleton**, depending on the loader:
 
    | Loader | Skeleton |

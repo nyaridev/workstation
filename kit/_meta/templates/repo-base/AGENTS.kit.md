@@ -13,10 +13,11 @@ rules load from the `CLAUDE.md` files above this folder; this file covers only w
 |---|---|
 | <!-- --> | |
 
-## Layout
+## Where new things go
 
-<!-- The main folders and what lives in them. -->
+<!-- One row per kind of change (a new view, a new command…) and the folder it goes in. Not a tree of every
+     folder: agents read the code for that. -->
 
 ## Rules
 
-<!-- Project-specific rules and gotchas. -->
+<!-- Project-specific rules and gotchas, each with its reason: only what an agent can't learn from the code. -->

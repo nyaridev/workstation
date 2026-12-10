@@ -38,11 +38,11 @@ argument-hint: "<url or owner/repo>"
 5. **Agent files:**
    - If the repo has an `AGENTS.md` but no `CLAUDE.md`, write a `CLAUDE.local.md` containing `@AGENTS.md`, and add
      `CLAUDE.local.md` to `.git/info/exclude`. It stays local and is never committed.
-   - If it's the user's own repo and has neither file, offer to add them from `_meta/templates/repo-base`. Commit them only
-     if the user asks.
-   - **Cloned into a game home, mod home, emulator home or suite:** list the repo, and every folder in it with its own `CLAUDE.md`,
-     `.claude/rules/` or `.claude/skills/`, in the home's `CLAUDE.md` "Rules below this folder" table
-     (`.claude/rules/instructions.md`). `scan-projects.ps1` must print no `not listed` line for it.
+   - If it's the user's own repo and has neither file, offer to add them from `_meta/templates/repo-base`. Commit
+     them only if the user asks.
+   - **Cloned into a game home, mod home, emulator home or suite:** list the repo, and every folder in it with its
+     own `CLAUDE.md`, `.claude/rules/` or `.claude/skills/`, in the home's `CLAUDE.md` "Rules below this folder"
+     table (`.claude/rules/instructions.md`). `scan-projects.ps1` must print no `not listed` line for it.
 6. **Don't install yet.**
    - For third-party repos, ask before `pnpm install`, `pip install`, `rokit install` or any setup script.
    - For the user's own repos, offer to run them.

@@ -22,9 +22,9 @@ From `$ARGUMENTS` and the conversation, settle these:
 
 ## 2. Check it doesn't exist already
 
-Search the project files (`scan-projects.ps1 -Json`: each project's name, description and tags) and the target category for the same thing under any name
-(`mining`, `mine`, `miner`…). If something matches, show it and offer to continue it, `/promote` it or
-`/move-project` it in instead of making a second copy.
+Search the project files (`scan-projects.ps1 -Json`: each project's name, description and tags) and the target
+category for the same thing under any name (`mining`, `mine`, `miner`…). If something matches, show it and offer
+to continue it, `/promote` it or `/move-project` it in instead of making a second copy.
 
 ## 3. Confirm once
 
@@ -56,19 +56,17 @@ Recipes apply templates with:
 pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template <t1>,<t2> -Destination <path> -Name <slug> [-Title "<Title>"] [-Owner <owner>] [-Engine "<engine>"] [-Merge] [-DryRun]
 ```
 
-- Templates apply in order, and a later one overwrites an earlier one file by file.
-- Placeholders (`{{Name}} {{Title}} {{Module}} {{Owner}} {{Engine}} {{Date}}`) are filled in file contents and names.
-- It refuses a destination that isn't empty unless you pass `-Merge`, which writes only the missing files.
-- `_meta/templates/README.md` lists the templates.
+The script's header explains the options and placeholders; `_meta/templates/README.md` lists the templates.
 
 Then fill in the HTML-comment prompts in the new `AGENTS.md`/`README.md` with what you know (the pitch, what it does).
 
 **Check the instructions** once the recipe is done (`.claude/rules/instructions.md` → Keeping it findable):
 
 - Each folder with its own instructions has a `CLAUDE.md` that starts with `@AGENTS.md`.
-- For a game home, mod home, emulator home or suite: every folder below it with its own `CLAUDE.md`, `.claude/rules/` or
-  `.claude/skills/` has a row in the home's `CLAUDE.md` "Rules below this folder" table, and a row in its `AGENTS.md`
-  map. Setup scripts (a template's own `setup.ps1`) add such folders after the templates are applied, so check after them.
+- For a game home, mod home, emulator home or suite: every folder below it with its own `CLAUDE.md`,
+  `.claude/rules/` or `.claude/skills/` has a row in the home's `CLAUDE.md` "Rules below this folder" table, and a row
+  in its `AGENTS.md` map. Setup scripts (a template's own `setup.ps1`) add such folders after the templates, so check
+  after them.
 - `scan-projects.ps1` must print no `not listed` line for the new project.
 
 ## 5. Its .workstation and _dump/

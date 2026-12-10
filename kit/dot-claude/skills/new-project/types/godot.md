@@ -9,9 +9,6 @@
    `new-from-template.ps1 -Template engine-godot -Destination games/godot -Name godot -Engine "Godot 4.7"`.
 1. **Scaffold.** From the workstation root:
    `new-from-template.ps1 -Template game-home,game-godot,godot-project -Destination games/godot/<name> -Name <name> -Title "<Title>" -Owner <owner> -Engine "Godot <version>"`
-   - This writes the game home: `AGENTS.md` with the commands, `CLAUDE.md`, `docs/`, `assets/`, `builds/CHANGELOG.md`.
-   - It also writes `game/`: `project.godot` (Forward+, Jolt, version 0.0.1), `src/main/main.tscn`, `assets/`,
-     `icon.svg`, `.gitignore` and `.gitattributes`.
 2. **Ask about the look** if it matters: renderer (`Forward Plus` / `Mobile` / `GL Compatibility`) and 2D or 3D.
    - For 2D pixel art, add `textures/canvas_textures/default_texture_filter=0` under `[rendering]` in `project.godot`.
 3. **Import once**, headless, to generate `.godot/` and the `.uid` files:

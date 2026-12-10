@@ -30,9 +30,9 @@ argument-hint: "<source path or project name> [target path]"
    - Replace them with the new paths. Inside a repo, follow `AGENTS.md` → Paths: paths become relative, and tool
      paths (a Godot exe…) become the tool's command name (`godot`), served by the `_toolchains/bin/` shims.
    - Show the changes, and commit them inside a repo only if the user agrees.
-   - In a game home, mod home, emulator home or suite, list every folder below it with its own `CLAUDE.md`, `.claude/rules/` or
-     `.claude/skills/` in the home's `CLAUDE.md` (`.claude/rules/instructions.md`). `scan-projects.ps1` must print no
-     `not listed` line for it.
+   - In a game home, mod home, emulator home or suite, list every folder below it with its own `CLAUDE.md`,
+     `.claude/rules/` or `.claude/skills/` in the home's `CLAUDE.md` (`.claude/rules/instructions.md`).
+     `scan-projects.ps1` must print no `not listed` line for it.
 7. **Rebuild** what was skipped, if the user wants: `pnpm install`, `uv sync`, `rokit install`, a Godot import.
 8. **Its `.workstation`** (`.claude/rules/registry.md`): write one in the project's main folder if it has none, with
    where it came from in `notes` (by name, never a path).

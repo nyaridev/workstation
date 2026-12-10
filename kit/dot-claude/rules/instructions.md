@@ -13,8 +13,8 @@ so read the rest before working in their folders.
 | A subfolder's `.claude/rules/` and `.claude/skills/` | Never from a parent folder: only in a session opened on that folder |
 
 Subfolders with their own instructions are the repos inside homes and suites: `game/` and `game/<folder>/` in a game
-home, each mod repo in a mod home, each emulator repo in an emulator home, each repo in a suite (`frameworks/<suite>/<repo>/`…). A plain `AGENTS.md` without a
-`CLAUDE.md` next to it never loads.
+home, each mod or emulator repo in its home, each repo in a suite (`frameworks/<suite>/<repo>/`…). A plain
+`AGENTS.md` without a `CLAUDE.md` next to it never loads.
 
 ## Before working in a subfolder
 

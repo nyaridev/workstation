@@ -6,8 +6,8 @@ argument-hint: "<project name or path>"
 
 # Archive a project
 
-1. **Find it** by its `.workstation` (`scan-projects.ps1`). Check every repo inside it: `git status` should be clean, with nothing unpushed. If
-   not, show what's pending and ask whether to commit, push, or archive it as it is.
+1. **Find it** by its `.workstation` (`scan-projects.ps1`). Check every repo inside it: `git status` should be
+   clean, with nothing unpushed. If not, show what's pending and ask whether to commit, push, or archive it as it is.
 2. **Confirm once:** `<path>` → `archive/<path>`, and whether to move the GitHub repo to
    the archive org from `AGENTS.md` → Names and owners (optional, for the user's own repos only, and only when
    that org is filled in).

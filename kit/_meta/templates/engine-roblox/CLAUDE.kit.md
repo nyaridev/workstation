@@ -8,13 +8,12 @@ build Roblox games another way, change this file and `/new-project` → `types/r
 | Folder | What |
 |---|---|
 | `game/` | The repo: a Rojo project (`default.project.json`, `src/`), the place `<name>.rbxl` it builds, and the repo's own `AGENTS.md` and `CLAUDE.md` |
-| `assets/` | GFX and SFX sources: `ui/` (icons, buttons, frames, HUD), `marketing/` (thumbnails, game icons, ads), `audio/sfx/<use>/<sound>/`, `models/`, `_inbox/` for AI generations |
+| `assets/` | GFX and SFX sources, as `<type>/<use>/<asset>/` (`games/CLAUDE.md`), and marketing art |
 | `saves/` | Place snapshots, `YYYY-MM-DD_note.rbxl` |
 
 ## New game
 
-Follow `/new-project` → `types/roblox.md`: the game home from the templates, then `rojo init` in `game/`. This file
-came from the `engine-roblox` template with the first Roblox game; it's yours to change.
+Follow `/new-project` → `types/roblox.md`.
 
 ## Working on a game
 
@@ -27,5 +26,3 @@ came from the `engine-roblox` template with the first Roblox game; it's yours to
   using it in code. Images from AI tools start in `assets/_inbox/`.
 - **Prep assets before uploading:** fix transparent edges on exported PNGs (never on sources), and normalize sounds.
   **Roblox sounds are uploaded only as `.ogg`**, never `.mp3` or `.wav`. Keep raw files untouched in `source/`.
-- **Owners:** your own games use the games owner in `AGENTS.md`. Partner studios own their repos; the home's `.workstation` says
-  which.
