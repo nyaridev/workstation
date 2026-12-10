@@ -14,6 +14,12 @@ emulators/<game>/
 └─ <repo>/                one git repo per emulator or game-specific tool (extractors…)
 ```
 
+A **reverse-engineering project** (made with the reverse-engineer skill: a rewrite or an emulator ported from the
+client's own code) is one repo instead: `emulators/<game>/` itself, in the skill's layout. Its client copies sit in
+`_sdk/target/<version>/` (read-only, like `_game/`), what it extracts in `_data/extracted/<version>/`, and `_sdk/`,
+`_data/`, `_external/` and `_dump/` are git-ignored. The rules below apply with those folders, and its `.workstation`
+sits at the repo's root.
+
 ## Rules
 
 1. **`_game/` is read-only.** If the client needs a change to reach a server, make it in a separate copy under
