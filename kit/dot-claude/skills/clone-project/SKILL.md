@@ -49,5 +49,5 @@ argument-hint: "<url or owner/repo>"
 7. **Its `.workstation`** (`.claude/rules/registry.md`): if the repo brought one, check it still matches. Otherwise
    write one from `_meta/templates/workstation-file/`, in the repo's root (or the game home's, for a game). Owner is
    the GitHub owner. For `external/`, `notes` says why it was cloned, and add `.workstation` to the repo's
-   `.git/info/exclude`; in Nari's own repo, commit it only if the user asks.
+   `.git/info/exclude`; in the user's own repo, commit it only if the user asks.
 8. Offer to switch the session into it (for a game, into the game home).

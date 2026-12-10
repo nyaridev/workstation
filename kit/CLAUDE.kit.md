@@ -8,10 +8,12 @@
   read before working there.
 - Skills and `.claude/settings.json` load only in sessions started at the workstation root. Elsewhere, read
   `.claude/skills/<name>/SKILL.md` when a procedure applies.
-- Game homes and Godot `game/` repos carry their own `.claude/settings.json`, a copy of the workspace one (from
-  `_meta/templates/`). When you change `.claude/settings.json` here, update those copies too. In a `game/` repo,
-  the rules that name paths on this PC (`Edit(//d/Old/**)`…) go in `.claude/settings.local.json`, not the
-  committed `settings.json`.
+- The guardrails live once, in the user settings (`~/.claude/settings.json`, merged from
+  `_meta/templates/user-claude/settings.json`), so every session on this machine gets them: allow commits; ask before
+  a push, a `gh repo` change, a `gh api` write or a delete (`Remove-Item`, `rm`…); deny `git clean`, `gh repo delete`
+  and `gh api` DELETE. Project settings hold only what's specific to the project (the Godot ones allow `godot` and the
+  asset sync script), never a guardrail. In a `game/` repo, rules that name paths on this machine go in
+  `.claude/settings.local.json`, not the committed `settings.json`.
 - After creating, cloning or moving a project, offer to switch the session into it (the desktop app's change-directory
   tool, or `/cd`).
 - Game homes aren't repos. Open the session on the game home for design and asset work, or on the folder you code in
@@ -23,4 +25,10 @@
 - **The Bash tool strips one level of backslashes** in heredocs and inline scripts (`'\\'` arrives as `'\'`, `"\n"`
   as a line break). Write anything with backslashes (escapes, Windows paths, JSON) with Write or Edit, or a script
   file.
+- **Python on Windows writes CRLF and cp1252** by default. In edit scripts open files with `encoding="utf-8",
+  newline=""` to read and `newline="\n"` to write (unless the repo uses CRLF), or use the Edit tool. Check scripted
+  edits with `git diff --stat` and `file <path>` (Git Bash's `grep $'\r'` misses CRLF).
 - **The Edit tool drops a trailing space** at the end of `new_string`: end a splice on a non-space character.
+- **Don't open a PDF link in the built-in browser:** it pops a save dialog on the user's screen. Read an HTML version
+  (ar5iv for arXiv, the abstract page) and ask before downloading a PDF.
+- **Windowed test runs never show on the user's screen:** they steal focus. Run them hidden or headless.

@@ -5,12 +5,10 @@ game's repo is `game/`. Workspace rules: `games/CLAUDE.md`.
 
 ## What this is
 
-<!-- One paragraph: the pitch, who it's for, where it stands. -->
+<!-- One paragraph: the pitch and who it's for. Owner and status live in `.workstation`. -->
 
 - Engine: {{Engine}}
-- Owner: {{Owner}}
 - Started: {{Date}}
-- Status: prototyping
 
 ## Map
 
@@ -20,7 +18,7 @@ game's repo is `game/`. Workspace rules: `games/CLAUDE.md`.
 | `docs/` | Design and tech docs | no |
 | `assets/` | Sources and working files (`assets/README.md`) | no |
 | `_dump/` | What the game no longer uses, from `game/` too; the user empties it | no |
-| `.claude/` | Claude Code settings: the workspace guardrails, which a session started here doesn't inherit | no |
+| `.claude/` | Claude Code settings for sessions started here (the guardrails come from the user settings) | no |
 
 Add a row when you add a folder.
 

@@ -34,3 +34,5 @@ src-tauri/icons/ios/
 CLAUDE.local.md
 .claude/settings.local.json
 Thumbs.db
+
+/_dump/

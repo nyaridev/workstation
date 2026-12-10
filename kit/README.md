@@ -37,6 +37,8 @@ starting point, not a standard to keep:
      `<workstation>` in it with this folder's path. It says where projects live, keeps sessions inside their own
      folder, and lets any session update a project's `.workstation`.
    - Add the line `@WORKSTATION.md` to `~/.claude/CLAUDE.md` (create the file if it doesn't exist).
+   - Merge `_meta/templates/user-claude/settings.json` into `~/.claude/settings.json`: the guardrails (ask before a
+     push or a delete, never `git clean`…), auto memory off and no AI attribution in commits. They live there, once, so sessions anywhere get them.
 
 5. Open the Workstation app and add this folder, or keep using it with Claude Code alone.
 

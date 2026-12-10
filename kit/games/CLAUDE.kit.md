@@ -12,7 +12,7 @@ generic `engine` one, filled in for that engine. Whatever the engine, every game
 | Folder | What | In git? |
 |---|---|---|
 | `AGENTS.md`, `CLAUDE.md` | The game's map and rules: what it is, which folder is which repo, how to run it | no |
-| `.claude/settings.json` | Claude Code settings: a copy of the workspace guardrails, plus engine commands, because a session started here doesn't inherit `.claude/settings.json`. A Godot `game/` has its own copy | no (the `game/` copy is) |
+| `.claude/settings.json` | Claude Code settings: only the engine's commands (the guardrails are in the user settings, `CLAUDE.md`). A Godot `game/` has its own copy | no (the `game/` copy is) |
 | `docs/` (+ `game.json`, `features/`) | Design: pitch, systems, decisions, feature specs | no |
 | `game/` | **The game's repo**: the Roblox project (Rojo) or the Godot project | its own repo |
 | `assets/` | Sources and working files: PSD, `.blend`, raw and edited audio, AI generations | no |

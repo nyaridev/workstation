@@ -40,10 +40,8 @@ Keep templates short. A project's files say what's specific to it, because the c
 category's `CLAUDE.md`. HTML comments (`<!-- -->`) in the Markdown are prompts to fill in; Claude Code strips them
 from its context.
 
-The `.claude/settings.json` files in `game-home/`, `game-godot/` and `godot-project/game/` copy
-`.claude/settings.json`, because a session started in a game home or its `game/` doesn't inherit it.
-The Godot ones also allow `godot` and the asset sync script. When the workspace settings change, change these
-copies and the games that already have them.
+The `.claude/settings.json` files in `game-godot/` and `godot-project/game/` allow `godot` and the asset sync script.
+The guardrails aren't copied into templates: they live in the user settings (`CLAUDE.md`).
 
 `godot-project/game/` is a committed repo, so its `settings.json` holds no paths to this PC (`AGENTS.md` → Paths).
-The workspace rules that name paths (`Edit(//d/Old/**)`…) go in its `settings.local.json`, which git ignores.
+Anything that would name one goes in its `settings.local.json`, which git ignores.

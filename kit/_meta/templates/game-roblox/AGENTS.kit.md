@@ -5,11 +5,9 @@ git repo. Workspace rules: `games/CLAUDE.md` and `games/roblox/CLAUDE.md`.
 
 ## What this is
 
-<!-- One paragraph: the pitch, who it's for, where it stands. -->
+<!-- One paragraph: the pitch and who it's for. Owner and status live in `.workstation`. -->
 
-- Owner: {{Owner}}
 - Started: {{Date}}
-- Status: prototyping
 - Built with: Rojo (`game/default.project.json`)
 
 ## Map
@@ -21,7 +19,7 @@ git repo. Workspace rules: `games/CLAUDE.md` and `games/roblox/CLAUDE.md`.
 | `assets/` | GFX and SFX sources, marketing art (`assets/README.md`) | no |
 | `saves/` | Place snapshots, `YYYY-MM-DD_note.rbxl` | no |
 | `_dump/` | What the game no longer uses, from `game/` too; the user empties it | no |
-| `.claude/` | Claude Code settings: the workspace guardrails, which a session started here doesn't inherit | no |
+| `.claude/` | Claude Code settings for sessions started here (the guardrails come from the user settings) | no |
 
 Add a row when you add a folder (a balancer in `tools/`, a site in `site/`…).
 
