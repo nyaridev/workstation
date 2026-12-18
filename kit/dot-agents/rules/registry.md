@@ -7,7 +7,7 @@ the milestone format: read it before writing or editing one. New files start fro
 ## Keeping it current
 
 - **Update it without asking,** in any session, even one opened on a project folder: write, fix or update a
-  project's `.workstation` in the same task as the change, then say what changed in one line. Never delete one.
+  project's `.workstation` in the same task as the change, then say what changed in one line.
 - **It matches reality.** When a file disagrees with the disk or GitHub, fix the file: `owner` is the main repo's
   GitHub owner (`local` with no remote), and the `public` tag is there exactly when that repo is public
   (`gh repo view <owner>/<repo> --json visibility`). Fix a mismatch in the same task that causes or notices it.

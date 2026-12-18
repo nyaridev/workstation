@@ -12,7 +12,7 @@
    `new-from-template.ps1 -Template repo-base -Destination tools/scripts -Name scripts -Title "Scripts" -Owner <owner>`,
    then run `git init` and register it once.
 2. Add the script, and a line in the repo's README saying what it does, how to run it and which app it's for.
-3. Commit. Scripts don't get their own registry rows.
+3. Commit. Scripts don't get their own `.workstation`.
 
 ## Python tool (the default for utilities)
 

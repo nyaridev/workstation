@@ -20,8 +20,8 @@
 
 ## Moving
 
-- **Within the workstation** (archive, promote), `Move-Item` renames on the same drive. If a running app watches the
-  folder (a dev server, a desktop app), copy instead and let the user remove the old one.
+- **Within the workstation** (archive, promote, re-file), `Move-Item` renames on the same drive. If a running app
+  watches the folder (a dev server, a desktop app), copy instead and let the user remove the old one.
 - **Links:** `Move-Item` can walk into a junction or symlink and move the files it points to. Before moving a folder,
   look for links inside it (`Get-ChildItem -Recurse -Attributes ReparsePoint`); if there are any, rename it with
   `[IO.Directory]::Move` or leave it in place. pnpm stores keep junctions to projects.

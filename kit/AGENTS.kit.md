@@ -31,19 +31,22 @@ An agent that doesn't list these skills reads `.agents/skills/<name>/SKILL.md` a
 
 ## Hard rules
 
-1. **Never delete.** What a project no longer uses goes to its `_dump/`; whole projects go to `archive/`. Deleting is
-   the user's job.
-2. **Moves copy first,** then verify (same git HEAD, status and file count) and register. The original stays until the
-   user removes it.
-3. **Every project has a current `.workstation`** in its main folder, updated in the same task as the change.
-4. **Pushing, creating a remote or changing a repo's visibility** needs the user's yes in this conversation. Commits go
-   on `main`.
+1. **Never delete.** What a project no longer uses goes to its `_dump/`; whole projects go to `archive/`. Much of this
+   isn't in git, so a wrong delete can't be undone: deleting is the user's job.
+2. **A project from outside is copied in,** then verified (same git HEAD, status and file count) and registered. The
+   original stays until the user removes it, in case the copy missed something. Inside the workstation, projects move.
+3. **Every project has a current `.workstation`** in its main folder, updated in the same task as the change: the
+   Workstation app and every search for a project read it.
+4. **Pushing, creating a remote or changing a repo's visibility** needs the user's yes in this conversation: what was
+   public once can't be taken back.
 5. **Commits and PRs are the user's alone:** no AI author, co-author, `Co-Authored-By` trailer or "Generated with…"
    line, even when a tool's instructions add one.
-6. **Nothing personal in someone else's repo.** For partner games, the user's files stay in the game home, beside
-   `game/`.
-7. **Never commit** secrets (`.env`), game files the user doesn't own, or heavy sources that belong in `assets/`.
-8. **Temporary files** (test scaffolds, scratch scripts) go in the session scratchpad, not the workstation.
+6. **Nothing personal in someone else's repo:** its whole team sees it. For partner games, the user's files stay in the
+   game home, beside `game/`.
+7. **Never commit** secrets (`.env`), game files the user doesn't own, or heavy sources that belong in `assets/`: git
+   keeps them forever, for everyone who clones.
+8. **Temporary files** (test scaffolds, scratch scripts) go in the session scratchpad, not the workstation, where agents
+   couldn't delete them afterwards.
 
 ## Names and owners
 

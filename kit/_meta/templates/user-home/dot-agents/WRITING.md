@@ -3,6 +3,7 @@
 A repo's own rules come first: its commit lint, `CONTRIBUTING.md`, `AGENTS.md` and release skill. In someone else's
 repo with nothing written down, match its recent commits and releases. Everywhere else:
 
+- **Branch:** commit on `main`, even when a tool's default says to branch first. Make a branch only when I ask.
 - **Commit subject:** `area: what changes`, such as `tray: open the menu toward the screen's middle`. Leave the area
   out when the change covers the whole repo. Lowercase unless it's a name (`README`, `GitHub`), no period, about 50
   characters and never over 72. One change per commit.

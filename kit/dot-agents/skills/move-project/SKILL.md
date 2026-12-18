@@ -1,10 +1,13 @@
 ---
 name: move-project
-description: Bring an existing project into the workstation from another folder or drive, or re-file one between categories. Copies, verifies, fixes hard-coded paths and registers it; never deletes the original. Use when the user says move, migrate, bring in, import or re-file a project.
+description: Bring an existing project into the workstation from another folder or drive, or re-file one between categories. Copies a project from outside and leaves the original, moves one that's already inside, then fixes hard-coded paths and registers it. Use when the user says move, migrate, bring in, import or re-file a project.
 argument-hint: "<source path or project name> [target path]"
 ---
 
 # Move a project in
+
+**Re-filing one that's already in the workstation?** Do steps 1–3, move it as `.agents/rules/safety.md` → Moving says,
+then do steps 6 and 8.
 
 1. **Source and target.** Route the project with `AGENTS.md` and `_meta/docs/where-things-go.md`, and work out how
    its pieces split: repo → `game/`, art and sound sources → `assets/`, place saves → `saves/`, and so on.
@@ -12,7 +15,7 @@ argument-hint: "<source path or project name> [target path]"
    - Run `git status --short`, and check for unpushed commits with `git log @{u}..` when there's an upstream.
    - If anything is dirty or unpushed, tell the user and ask before going on.
    - Note the size: `Get-ChildItem -Recurse -File | Measure-Object Length -Sum`.
-3. **Confirm once:** the piece-by-piece plan, the size, and that the original stays untouched.
+3. **Confirm once:** the piece-by-piece plan, the size, and (from outside) that the original stays untouched.
 4. **Copy.**
    - For a game home, create the home first:
      `new-from-template.ps1 -Template game-home,game-<engine> -Destination <home> -Name <name>`. If the project already
@@ -35,5 +38,4 @@ argument-hint: "<source path or project name> [target path]"
 7. **Rebuild** what was skipped, if the user wants: `pnpm install`, `uv sync`, `rokit install`, a Godot import.
 8. **Its `.workstation`** (`.agents/rules/registry.md`): write one in the project's main folder if it has none, with
    where it came from in `notes` (by name, never a path).
-9. **The original stays.** Tell the user it's safe to remove it themselves once they've opened the new copy. Never
-   delete it.
+9. **The original stays.** Tell the user it's safe to remove it themselves once they've opened the new copy.

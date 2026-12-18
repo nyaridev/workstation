@@ -3,12 +3,11 @@
 On top of `AGENTS.md` → Hard rules and Names and owners, and `~/.agents/WRITING.md` → Commits and releases:
 
 - **Pick the owner** by what the project is, and ask when it's for a partner studio or a client.
-- **Commit on `main`** even when a tool's default says to branch first. Branch only when the user asks.
 - **New repos are private:** `gh repo create <owner>/<name> --private`, after the user's yes.
 - **A game home's repo** is cloned with `git clone <url> game`.
 - **The first commit** after scaffolding is `scaffold from the WORKSTATION templates`.
-- **Never** force-push or rewrite published history. `git clean` is denied in the settings, because it deletes files
-  git can't bring back.
+- **Never** force-push or rewrite published history: other clones and releases point at it. The settings deny both
+  force-pushes and `git clean`, which deletes files git can't bring back.
 - **Before moving or archiving a repo,** check that `git status` is clean and nothing is unpushed; if not, ask first.
 - **Third-party repos** in `external/` get local branches only, and no pushes (`external/AGENTS.md`).
 - **A personal repo's GitHub settings:**

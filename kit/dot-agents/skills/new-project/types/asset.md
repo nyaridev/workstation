@@ -6,7 +6,7 @@
   1. `new-from-template.ps1 -Template asset-set -Destination assets/library/<category>/<set> -Name <set> -Title "<Title>"`
   2. Fill in the card (`assets/AGENTS.md`): origin, license, how to make it again, where it's used.
   
-  Library sets don't get registry rows.
+  Library sets don't get a `.workstation`.
 - **Pack** (the assets are the product: UGC items, a model pack) → `assets/packs/<name>/`:
   1. Use the `asset-set` template for the pack's card.
   2. Add type folders (`models/`, `textures/`, `marketing/`) as items arrive, one folder per item with `source/` and

@@ -75,7 +75,7 @@ game, mod or emulator home; the folder itself otherwise), with `-Merge`, `-Title
 `_dump/` (`.agents/rules/safety.md`); when the main folder is a repo, check that its `.gitignore` lists `/_dump/`.
 Then fill in `kind`, `stack`, a one-sentence `description` and `tags` (`.agents/rules/registry.md`). Status is
 `concept` for ideas, `researching` for research and `prototyping` for everything else. If the recipe already made the
-repo's first commit, commit the `.workstation` on its own as `Add .workstation`.
+repo's first commit, commit the `.workstation` on its own as `add .workstation`.
 
 ## 6. Git (repos only)
 
