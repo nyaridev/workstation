@@ -12,6 +12,6 @@
    `new-from-template.ps1 -Template repo-base -Destination games/roblox/<name>/game -Name <name> -Title "<Title>" -Owner <owner> -Merge`
 3. **Build the place** once: `rojo build -o <name>.rbxl` in `game/`, and fill in the game home's `AGENTS.md`
    (the pitch).
-4. **Commit** in `game/` as `Initial scaffold from WORKSTATION templates`. A GitHub repo is created only after the
+4. **Commit** in `game/` as `scaffold from the WORKSTATION templates`. A GitHub repo is created only after the
    user says yes (`gh repo create <owner>/<name> --private --source game --push`).
 5. **Next steps**, to tell the user: run `rojo serve` in `game/` and connect from the Rojo plugin in Studio.

@@ -80,7 +80,7 @@ repo's first commit, commit the `.workstation` on its own as `Add .workstation`.
 ## 6. Git (repos only)
 
 Run `git init` in the repo folder (`game/` for a game home). Commit everything (the repo's `.workstation` too) as
-`Initial scaffold from WORKSTATION templates`, with no AI co-author lines. Don't add a remote here.
+`scaffold from the WORKSTATION templates`, with no AI co-author lines. Don't add a remote here.
 
 ## 7. Offer the next steps
 
