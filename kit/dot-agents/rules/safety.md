@@ -2,7 +2,7 @@
 
 ## Deleting
 
-- **Claude deletes nothing:** not projects, assets, saves, sandbox folders, or originals after a move. Say what can be
+- **Agents delete nothing:** not projects, assets, saves, sandbox folders, or originals after a move. Say what can be
   removed, and let the user remove it.
 - **What a project no longer uses moves to its `_dump/`,** at the same path inside it (`src/old.ts` →
   `_dump/src/old.ts`), so nothing gets overwritten. Code cut from inside a file is an ordinary edit. The user empties

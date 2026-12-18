@@ -21,7 +21,7 @@ root:
 | Path | What | Used by |
 |---|---|---|
 | `godot/<version>/` | Godot builds, one folder per version: the editor and the console build | Godot games (`games/godot/`) |
-| `bin/godot.cmd`, `bin/godot` | `godot`: the current Godot console build, with any arguments | scripts, Claude |
+| `bin/godot.cmd`, `bin/godot` | `godot`: the current Godot console build, with any arguments | scripts, agents |
 
 Add a row for every engine, SDK or shim you put here.
 
