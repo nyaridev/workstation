@@ -10,7 +10,8 @@ when the user asks.
 | `.agents/rules/` | Rules only some tasks need, one topic per file |
 | `.agents/knowledge/` | Facts and how-tos: engine quirks, tool limits, recipes. Made with the first thing to store |
 | `.agents/skills/<name>/SKILL.md` | Step-by-step procedures |
-| `~/.agents/WORKSTATION.md` | The user's rules for every session on this machine. `~/.claude/CLAUDE.md` only imports it |
+| `~/.agents/WORKSTATION.md` | The user's rules for every session on this machine. `~/.claude/CLAUDE.md` only imports it and the next one |
+| `~/.agents/WRITING.md` | How to write commits, releases, text users read, and docs |
 
 ## What loads by itself
 

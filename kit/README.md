@@ -35,14 +35,14 @@ Windows, a shell on macOS and Linux. They add what's missing and never overwrite
 After moving the workstation, remove the old links from both `skills` folders and run step 2 again. Then fix the path in
 every copy of `WORKSTATION.md` and in Cargo's `config.toml`.
 
-1. **Global rules.** Copy `_meta/templates/user-home/.agents/WORKSTATION.md` to `~/.agents/WORKSTATION.md`, and replace every
-   `<workstation>` in it with this folder's path. Then point each agent's own global file at it:
+1. **Global rules.** Copy `WORKSTATION.md` and `WRITING.md` from `_meta/templates/user-home/.agents/` to `~/.agents/`, and
+   replace every `<workstation>` in the first with this folder's path. Then point each agent's own global file at both:
 
    | Agent | Global file | What goes in it |
    |---|---|---|
-   | Claude Code | `~/.claude/CLAUDE.md` | the line `@~/.agents/WORKSTATION.md` |
-   | Codex | `~/.codex/AGENTS.md` | a copy of the file |
-   | Any other | its own global rules file | a copy of the file |
+   | Claude Code | `~/.claude/CLAUDE.md` | the lines `@~/.agents/WORKSTATION.md` and `@~/.agents/WRITING.md` |
+   | Codex | `~/.codex/AGENTS.md` | a copy of both files, one after the other |
+   | Any other | its own global rules file | a copy of both files |
 
 2. **Skills,** linked so `/new-project` and the others work in every session, not only the ones opened here.
 
@@ -158,5 +158,6 @@ games/roblox/fish-dive/
 - Each category's `AGENTS.md` (`games/AGENTS.md`…) has the rules for that kind of project.
 - `.agents/` holds the workstation's rules and skills, and `games/<engine>/.agents/knowledge/` what's known about an
   engine.
-- `~/.agents/WORKSTATION.md` has your rules for every session, and `~/.claude/settings.json` the guardrails.
+- `~/.agents/` has your rules for every session (`WORKSTATION.md`, and `WRITING.md` for commits, releases and docs), and
+  `~/.claude/settings.json` the guardrails.
 - Each project's `.workstation` describes it (`_meta/docs/workstation-file.md`); the Workstation app lists them.

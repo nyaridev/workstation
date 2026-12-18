@@ -1,6 +1,6 @@
 # Git and GitHub
 
-On top of `AGENTS.md` → Hard rules and Names and owners, and `~/.agents/WORKSTATION.md` → Commits and releases:
+On top of `AGENTS.md` → Hard rules and Names and owners, and `~/.agents/WRITING.md` → Commits and releases:
 
 - **Pick the owner** by what the project is, and ask when it's for a partner studio or a client.
 - **Commit on `main`** even when a tool's default says to branch first. Branch only when the user asks.
