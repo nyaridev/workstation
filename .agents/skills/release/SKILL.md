@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a new Workstation release. Bumps the version, drafts the release notes, runs the checks, commits "Release <version>" and tags it; pushing the tag (which builds the signed installers for Windows, macOS and Linux into a draft GitHub release) and publishing the draft happen only when the user asks. Use when asked for a new version or release.
+description: Cut a new Workstation release. Bumps the version, drafts the release notes, runs the checks, commits "release v<version>" and tags it; pushing the tag (which builds the signed installers for Windows, macOS and Linux into a draft GitHub release) and publishing the draft happen only when the user asks. Use when asked for a new version or release.
 argument-hint: <version, e.g. 0.2.0>
 ---
 
@@ -15,12 +15,13 @@ Running copies update themselves from the latest published release (ADR-0014), b
    - `src-tauri/Cargo.toml` (`[package] version`: the version the app reports and the updater compares),
    - `src-tauri/tauri.conf.json` (`version`).
 2. **Release notes.** Draft them in the scratchpad from `git log v<previous>..HEAD` (the whole log for the first
-   release): one sentence on what the version brings, a plain `-` bullet per change a user notices, then which file to
-   download on each system (`Workstation_<version>_x64-setup.exe` on Windows, the `.dmg` on macOS, the `.AppImage` or
-   `.deb` on Linux). Show them to the user.
+   release): one sentence on what the version brings, then `### 🔴 Before you update`, `### 🟢 New`,
+   `### 🟡 Changed` and `### 🔵 Fixed`, only the ones with something in them, with a line per change a user notices: the
+   part in bold, then what was done (`**Tray:** Fixed the menu opening off screen`). No install or download steps:
+   they're in the README's Run section, so check that it's still right. Show the notes to the user.
 3. **Checks.** `pnpm check`, then `build.bat` for the Windows installer. Ask the user to go through the sections of
    `docs/manual-check.md` that the release changes, in the installed app.
-4. **Commit and tag.** Commit only the release's files as `Release <version>`, with a body listing what it brings.
+4. **Commit and tag.** Commit only the release's files as `release v<version>`, with a body listing what it brings.
    Tag it: `git tag -a v<version> -m "Workstation <version>"`. No AI attribution.
 5. **Push, only when the user asks:** `git push origin main`, then `git push origin v<version>`. The tag starts the
    Release workflow (about 15 minutes); `gh run watch` follows it. It needs the `TAURI_SIGNING_PRIVATE_KEY` secret.
