@@ -70,7 +70,7 @@ every copy of `WORKSTATION.md` and in Cargo's `config.toml`.
    ```
 
 3. **Claude Code settings.** Merge `_meta/templates/user-home/.claude/settings.json` into `~/.claude/settings.json`: the
-   guardrails (ask before a push, a delete or a git command that throws work away, never `git clean`…), auto memory off,
+   guardrails (ask before a push, a delete or a git command that throws work away, never a force-push…), auto memory off,
    no AI attribution in commits, and the setting that reads every `AGENTS.md`.
 4. **Cargo,** if you use Rust: your Cargo config includes the shared one (`.configs/README.md`).
 

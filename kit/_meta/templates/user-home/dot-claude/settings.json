@@ -6,16 +6,6 @@
     "pr": ""
   },
   "permissions": {
-    "allow": [
-      "PowerShell(git clone *)",
-      "PowerShell(git init *)",
-      "PowerShell(git add *)",
-      "PowerShell(git commit *)",
-      "Bash(git clone *)",
-      "Bash(git init *)",
-      "Bash(git add *)",
-      "Bash(git commit *)"
-    ],
     "ask": [
       "PowerShell(git push *)",
       "PowerShell(git -C * push *)",
@@ -91,7 +81,24 @@
       "Read(//**/.env)",
       "Read(//**/.env.local)",
       "Read(~/.ssh/**)",
-      "Read(~/.aws/**)"
+      "Read(~/.aws/**)",
+      "PowerShell(git push* --force*)",
+      "PowerShell(git push* -f*)",
+      "PowerShell(git push* +*)",
+      "PowerShell(git -C * push* --force*)",
+      "PowerShell(git -C * push* -f*)",
+      "PowerShell(git -C * push* +*)",
+      "Bash(git push* --force*)",
+      "Bash(git push* -f*)",
+      "Bash(git push* +*)",
+      "Bash(git -C * push* --force*)",
+      "Bash(git -C * push* -f*)",
+      "Bash(git -C * push* +*)",
+      "mcp__Roblox_Studio__upload_image",
+      "Read(//**/.env.*.local)",
+      "Read(//**/.env.production)",
+      "Read(//**/.env.staging)",
+      "Read(//**/.env.development)"
     ]
   },
   "pluginConfigs": {

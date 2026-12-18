@@ -63,8 +63,9 @@ Claude Code previews).
 
 - **The guardrails live once, in `~/.claude/settings.json`** (merged from
   `_meta/templates/user-home/.claude/settings.json`), so every Claude Code session on this machine gets them: ask before
-  a push, a delete, a GitHub write or a git command that throws work away; deny `git clean`, `gh repo delete`,
-  `gh api` DELETE, and reading `.env` files and keys. Auto mode handles the rest, so projects need no allow lists.
+  a push, a delete, a GitHub write or a git command that throws work away; deny force-pushes, `git clean`, `gh repo
+  delete`, `gh api` DELETE, Roblox Studio's `upload_image`, and reading keys and `.env` files (not `.env.example` or
+  `.env.test`). Auto mode checks the rest. Add no allow rules: they skip its check.
 - **The same file sets `claude-md-and-agents-md`.** Without it, one project's `CLAUDE.md` turns off every `AGENTS.md`
   above it. Claude Code needs to be 2.1.277 or newer.
 - **MCP servers** for one kind of project are set in the user config for that folder, not in per-folder copies.
