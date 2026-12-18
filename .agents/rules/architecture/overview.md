@@ -4,23 +4,7 @@ Rust does every disk read and write; React only shows what Rust sends it and cal
 folder the app remembers, marked by its `.workstation`; each project in it has its own `.workstation` file
 (`docs/workstation-file.md`, ADR-0019). Reasons: `docs/adr/`.
 
-## Modules
-
-| Module                                | Owns                                                  | May depend on              |
-| ------------------------------------- | ----------------------------------------------------- | -------------------------- |
-| `src-tauri/src/workstations.rs`       | the user's list of workstations                       | nothing in the app         |
-| `src-tauri/src/scan/`                 | finding projects, reading and writing their `.workstation`, when each was last edited | nothing in the app |
-| `src-tauri/src/git.rs`                | running `git` for status                              | nothing in the app         |
-| `src-tauri/src/kit.rs`                | copying the embedded starter kit                      | nothing in the app         |
-| `src-tauri/src/update.rs`             | the app's own updates from GitHub releases (ADR-0014) | `settings.rs`, `tauri`     |
-| `src-tauri/src/settings.rs`           | the app's settings and each workstation's saved list filters (`settings.json`, ADR-0009) | nothing in the app |
-| `src-tauri/src/window.rs`             | building the main window with its frame               | `settings.rs`, `tauri`     |
-| `src-tauri/src/tray.rs`, `start.rs`   | the tray and closing; the start entry (ADR-0015)      | `settings.rs`, `tauri`     |
-| `src-tauri/src/watch.rs`              | the watcher and `projects-changed`                    | `scan/`, `tauri`           |
-| `src-tauri/src/commands.rs`, `lib.rs` | the Tauri surface                                     | the modules above, `tauri` |
-| `src/lib/`                            | every `invoke` and `listen`, fake data outside Tauri  | `@tauri-apps/*`            |
-| `src/app/`                            | the header, views list, backdrop and settings context | `src/lib/`, `iro-ui`       |
-| `src/features/<view>/`                | one view each                                         | `src/lib/`, `iro-ui`       |
+What each module owns and may depend on: `docs/adr/README.md` → Modules.
 
 ## Where new things go
 
@@ -58,7 +42,4 @@ folder the app remembers, marked by its `.workstation`; each project in it has i
 - The only network calls are the updater's, to this app's own GitHub releases (ADR-0014), and git's own during a pull
   the user asked for. No other HTTP client, no telemetry, nothing fetched on a timer.
 - No paths to anyone's PC in code, config, tests or docs. Tests build fake workstations in a temp folder.
-- Only `src/lib/backend.ts` imports `@tauri-apps/*`; the window is iro-ui in the sumi style and works like Scrappy's
-  (ADR-0008, ADR-0010). Details: `frontend.md`.
-- Builds, installers, workflows and the updater's keys follow `release.md` (ADR-0016).
 - Architecture changes need a new ADR in `docs/adr/`, plus an update to `docs/adr/README.md` and these rules.

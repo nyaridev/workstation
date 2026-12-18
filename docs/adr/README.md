@@ -53,12 +53,14 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 | Module | Owns | May depend on |
 | --- | --- | --- |
 | `workstations.rs` | the list file in the app config folder | nothing in the app |
-| `scan/` | finding projects, reading and writing their `.workstation` files | nothing in the app |
+| `scan/` | finding projects, reading and writing their `.workstation` files, when each was last edited | nothing in the app |
 | `git.rs` | running `git` for status | nothing in the app |
 | `kit.rs` | copying the embedded kit | nothing in the app |
-| `update.rs` | the app's own updates from GitHub releases | nothing in the app |
+| `update.rs` | the app's own updates from GitHub releases | `settings.rs`, `commands.rs`, `tauri` |
 | `settings.rs` | the app's settings | nothing in the app |
 | `window.rs` | building the main window with its frame | `settings.rs`, `tauri` |
+| `tray.rs` | the tray and closing to it | `settings.rs`, `window.rs`, `commands.rs`, `tauri` |
+| `start.rs` | the start entry | `settings.rs`, `tauri` |
 | `watch.rs` | the file watcher and its event | `scan/`, `tauri` |
 | `commands.rs`, `lib.rs` | the Tauri surface | every module above, `tauri` |
 | `src/lib/` | talking to Rust | `@tauri-apps/*` |
@@ -154,7 +156,7 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 
 In `.agents/rules/architecture/` (`AGENTS.md` says which to read when):
 
-- `overview.md`: the direction, the module table, where new things go. For every change.
+- `overview.md`: the direction, where new things go, the kit. For every change.
 - `code-organization.md`: file size, section order and dividers for `src/**` and `src-tauri/src/**`.
 - `backend.md`: Rust rules and the "How to add" recipes, for `src-tauri/**`.
 - `frontend.md`: the window (iro-ui, header and frame, desktop behavior) and its "How to add" recipes, for `src/**`.

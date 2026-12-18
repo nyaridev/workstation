@@ -2,9 +2,8 @@
 
 ## File size
 
-- Up to 1000 lines: fine. 1001–1200: split when there's a clear seam, or say why you kept it whole. Over 1200: always
-  split, along responsibilities, updating every import in the same step.
-- `pnpm check` runs `scripts/check-size.mjs`, which fails over 1200 and warns over 1000.
+- `pnpm check` warns over 1000 lines and fails over 1200. Between the two, split when there's a clear seam, or say why
+  you kept it whole. Split along responsibilities, updating every import in the same step.
 - Before adding to a file over 1000 lines, split it first or put the new code in its own file.
 
 ## One job per file

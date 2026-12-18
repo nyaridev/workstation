@@ -2,12 +2,11 @@
 
 The window shows what Rust sends and passes clicks on. It doesn't read files, decide or parse.
 
-- Every call to Rust is a function in `src/lib/backend.ts`; nothing else imports `@tauri-apps/*`
-  (`scripts/check-boundaries.mjs` fails on it). Window controls and the maximized state are `backend.ts` functions too.
+- Every call to Rust is a function in `src/lib/backend.ts`, window controls and the maximized state included
+  (`scripts/check-boundaries.mjs` checks it).
 - `backend.ts` answers with fake data when `!("__TAURI_INTERNALS__" in window)`, so `pnpm dev` previews every view.
   The data lives in `src/lib/fakeProjects.ts`; name preview states with URL flags (`?empty`, `?broken`, `?update`) and
   list them in `backend.ts`'s header comment.
-- Types shared with Rust live in `src/lib/types.ts`, matching the Rust struct's serde names.
 - Sorting, filtering and grouping a list Rust sent is fine for display. Anything that changes data is a command.
 
 ## iro-ui
@@ -38,13 +37,8 @@ The window shows what Rust sends and passes clicks on. It doesn't read files, de
   padding less `--iro-scrollbar-size`, so content keeps its width when the scrollbar shows (`styles.css`). iro-ui's
   `Sheet` does this itself.
 
-## Layout
+## Header, views and settings
 
-- `src/main.tsx`: the iro-ui style import, `IroRoot`, `Toaster`. Nothing else.
-- `src/app/`: `App.tsx` (the header and the views; the first-run screen until there's a workstation),
-  `views.ts` (`MAIN_VIEWS` for the tabs, `HEADER_VIEWS` for the header's icon buttons), `WindowControls.tsx`,
-  `AppBackdrop.tsx` (iro-ui's `Backdrop`, liquid unless Settings turns it off), `SettingsProvider.tsx`
-  (`useSettings`), the update banner, `NoticeBanner`, the status banner and shared hooks.
 - The header is the title bar (ADR-0009, ADR-0010) and follows `AppInfo.frame`: `custom` adds `WindowControls` and
   makes the header the drag area (`data-tauri-drag-region` on the header and its empty parts, never on controls);
   `overlay` (macOS, ADR-0016) is the drag area too, with room on the left for the system's buttons and no
@@ -59,9 +53,6 @@ The window shows what Rust sends and passes clicks on. It doesn't read files, de
   read it with `useWorkstations()`.
 - Views stay mounted once opened and hide with `hidden`, so filters and scroll survive switching. Keep a view's
   state in the view, not in module variables.
-- `src/features/<view>/`: one folder per view, `<View>View.tsx` plus its own components and `.ts` helpers.
-- `src/components/`: components two or more views use.
-
 - `src/features/settings/`: Settings in tabs (`SettingsView`'s `TABS`, ADR-0013), one component per section, each a
   card (`<Panel as="section" className="settings-section">` with a `SectionTitle`). A new setting goes in the section
   it belongs to; a new section in the tab that fits, or a new tab when none does.
