@@ -1,7 +1,7 @@
 # Where things go
 
 Routing tables for creating, cloning, moving and filing projects and assets in the workstation root. The skills
-(`/where`, `/new-project`, `/clone-project`, `/promote`, `/move-project`) read this file; `AGENTS.md` keeps the map.
+(`/where`, `/new-project`, `/clone-project`, `/promote`, `/move-project`) read this file.
 
 ## Where does it go?
 
@@ -28,7 +28,8 @@ Routing tables for creating, cloning, moving and filing projects and assets in t
 | Someone else's repo to study, run or patch | `external/<owner>/<repo>/` |
 | A quick test, tutorial or experiment | `sandbox/<name>/` |
 | Something finished or abandoned | `archive/<original sub-path>/` |
-| A file or folder a project no longer uses | that project's `_dump/`, at the same path inside it (`.claude/rules/safety.md`) |
+| A file or folder a project no longer uses | that project's `_dump/`, at the same path inside it (`.agents/rules/safety.md`) |
+| A fact, tip or how-to about an engine or a kind of project | that category's or engine's `.agents/knowledge/`, with a row in its `AGENTS.md` |
 
 - A repo the user or a partner studio owns goes by what it is, never to `external/`.
 - When two rows fit, pick one and say why. Ask only when it's truly 50/50.
@@ -44,10 +45,10 @@ Routing tables for creating, cloning, moving and filing projects and assets in t
 | **Game home** | A plain folder, never a repo. The game's repo is `game/` inside it; assets, design docs, saves and builds sit beside it, outside git | `games/<engine>/<game>/` |
 | **Suite** | A plain folder of related repos, with an `AGENTS.md` that maps them | `frameworks/<suite>/` |
 | **Mod home** | A plain folder per target game: `_game/` (vanilla copy), `_sdk/`, `_saves/`, one repo per mod | `mods/<target-game>/` |
-| **Emulator home** | A plain folder per target game: `_game/` (client copy), `_sdk/`, `_external/` (other people's repos it reads), one repo per emulator. A reverse-engineering project is one repo instead, in the reverse-engineer skill's layout (`emulators/CLAUDE.md`) | `emulators/<game>/` |
+| **Emulator home** | A plain folder per target game: `_game/` (client copy), `_sdk/`, `_external/` (other people's repos it reads), one repo per emulator. A reverse-engineering project is one repo instead, in the reverse-engineer skill's layout (`emulators/AGENTS.md`) | `emulators/<game>/` |
 
 Game homes, mod homes, emulator homes and suites keep an `AGENTS.md` with a map of their folders. Details:
-`games/CLAUDE.md`, `mods/CLAUDE.md`, `emulators/CLAUDE.md`, `frameworks/CLAUDE.md`. Items in `assets/`, `ideas/`,
+`games/AGENTS.md`, `mods/AGENTS.md`, `emulators/AGENTS.md`, `frameworks/AGENTS.md`. Items in `assets/`, `ideas/`,
 `research/` and `sandbox/` are plain folders where git is optional.
 
 ## Assets

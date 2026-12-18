@@ -143,7 +143,7 @@ fn unregistered(found: &layout::Found) -> Project {
 }
 
 // The important folders one level inside a project that isn't a repo: repos, and folders with their own docs or rules.
-// Hidden (`.claude/`) and support (`_sdk/`) folders, and folders that are projects themselves, are left out.
+// Hidden (`.agents/`) and support (`_sdk/`) folders, and folders that are projects themselves, are left out.
 fn folders(root: &Path, project: &str, projects: &[String]) -> Vec<Folder> {
     let dir = root.join(project);
     let Ok(read) = std::fs::read_dir(&dir) else { return Vec::new() };
@@ -235,7 +235,7 @@ mod tests {
         temp.file("games/godot/swamp/wiki/AGENTS.md", "");
         temp.file("games/godot/swamp/docs/README.md", "");
         temp.dir("games/godot/swamp/builds");
-        temp.file("games/godot/swamp/.claude/CLAUDE.md", "");
+        temp.file("games/godot/swamp/.agents/README.md", "");
         temp.dir("frameworks/kit/kit-core/.git");
         temp.file("frameworks/kit/notes/README.md", "");
         temp.dir("tools/rename/.git");

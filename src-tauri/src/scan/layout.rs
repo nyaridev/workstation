@@ -1,5 +1,5 @@
 //! Layout: the place rules that say where projects live, the same as the workstation's `scan-projects.ps1`.
-//! A change to `PLACES` goes into that script and the kit too (`.claude/rules/architecture/backend.md`).
+//! A change to `PLACES` goes into that script and the kit too (`.agents/rules/architecture/backend.md`).
 
 // ── Imports ───────────────────────────────
 use super::registry::FILE_NAME as PROJECT_FILE;

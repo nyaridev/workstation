@@ -1,6 +1,6 @@
 //! Kit: the starter workstation built into the exe, and setting one up in a folder.
-//! Files are stored under neutral names so they don't act on this repo (`.claude` as `dot-claude`, `CLAUDE.md` as
-//! `CLAUDE.kit.md`); setup writes them under their real names and never overwrites a file that exists.
+//! Files are stored under neutral names so they don't act on this repo (`.agents` as `dot-agents`, `AGENTS.md` as
+//! `AGENTS.kit.md`); setup writes them under their real names and never overwrites a file that exists.
 
 // ── Imports ───────────────────────────────
 use include_dir::{Dir, DirEntry, include_dir};
@@ -23,12 +23,11 @@ pub struct Setup {
 }
 
 // ── Private helpers ───────────────────────
-// The real name of a stored kit path: `dot-claude/rules` → `.claude/rules`, `CLAUDE.kit.md` → `CLAUDE.md`.
+// The real name of a stored kit path: `dot-agents/rules` → `.agents/rules`, `AGENTS.kit.md` → `AGENTS.md`.
 fn real_name(stored: &str) -> String {
     stored
         .split('/')
         .map(|part| match part {
-            "CLAUDE.kit.md" => "CLAUDE.md".to_string(),
             "AGENTS.kit.md" => "AGENTS.md".to_string(),
             _ => part.strip_prefix("dot-").map_or_else(|| part.to_string(), |rest| format!(".{rest}")),
         })
@@ -84,8 +83,8 @@ mod tests {
 
     #[test]
     fn maps_stored_names_back() {
-        assert_eq!(real_name("dot-claude/rules/safety.md"), ".claude/rules/safety.md");
-        assert_eq!(real_name("games/roblox/CLAUDE.kit.md"), "games/roblox/CLAUDE.md");
+        assert_eq!(real_name("dot-agents/rules/safety.md"), ".agents/rules/safety.md");
+        assert_eq!(real_name("games/roblox/AGENTS.kit.md"), "games/roblox/AGENTS.md");
         assert_eq!(real_name("_meta/templates/mod/dot-gitignore"), "_meta/templates/mod/.gitignore");
         assert_eq!(real_name("dot-workstation"), ".workstation");
     }
@@ -94,7 +93,8 @@ mod tests {
     fn the_kit_is_safe_to_ship() {
         for (stored, contents) in files() {
             let name = stored.rsplit('/').next().unwrap();
-            assert!(!name.starts_with('.') && name != "CLAUDE.md" && name != "AGENTS.md", "{stored} is stored under its real name");
+            assert!(!name.starts_with('.') && name != "AGENTS.md", "{stored} is stored under its real name");
+            assert!(!name.starts_with("CLAUDE"), "{stored}: the kit's instructions are AGENTS.md files (ADR-0020)");
             let text = String::from_utf8_lossy(contents);
             for personal in ["A:/", "A:\\", "//a/", "nyaridev", "nari-games"] {
                 assert!(!text.contains(personal), "{stored} mentions {personal}");
@@ -108,7 +108,7 @@ mod tests {
         temp.file("AGENTS.md", "mine");
         let first = setup(&temp.0).unwrap();
         assert!(first.skipped == ["AGENTS.md"], "{:?}", first.skipped);
-        for rel in [".workstation", "CLAUDE.md", ".claude/rules/registry.md", "_meta/docs/workstation-file.md", "games/CLAUDE.md"] {
+        for rel in [".workstation", ".agents/rules/registry.md", ".configs/.cargo/config.toml", "_meta/docs/workstation-file.md", "games/AGENTS.md"] {
             assert!(temp.0.join(rel).is_file(), "{rel} wasn't written");
         }
         assert_eq!(fs::read_to_string(temp.0.join("AGENTS.md")).unwrap(), "mine");

@@ -15,8 +15,8 @@
 	Each project's .workstation (in its main folder) is read and checked; sandbox experiments get none, and archived
 	folders aren't flagged for having none.
 
-	It also checks that each game home, mod home, emulator home and suite lists, in its CLAUDE.md, every folder below it that has its
-	own CLAUDE.md, .claude/rules/ or .claude/skills/ (.claude/rules/instructions.md), since those don't load from there.
+	It also checks that each game home, mod home, emulator home and suite lists, in its AGENTS.md (or a CLAUDE.md), every
+	folder below it that has its own agent files (.agents/rules/instructions.md), since those don't load from there.
 #>
 param(
 	[string]$Root,
@@ -65,12 +65,12 @@ function Get-LastChange([string]$path) {
 	if ($newest) { $newest.LastWriteTime } else { (Get-Item -LiteralPath $path).LastWriteTime }
 }
 
-# Folders below a home or suite with their own instructions: a CLAUDE.md, .claude/rules/ or .claude/skills/
+# Folders below a home or suite with their own instructions, in the .agents/ layout or the older .claude/ one
 function Find-InstructionFolders([string]$path, [int]$depth) {
 	if ($depth -lt 0) { return }
 	foreach ($dir in Get-ChildItem -LiteralPath $path -Directory -Force -ErrorAction SilentlyContinue) {
-		if ($skipNames -contains $dir.Name -or @(".claude", ".github", ".vscode", ".idea") -contains $dir.Name) { continue }
-		$own = @("CLAUDE.md", ".claude\rules", ".claude\skills") |
+		if ($skipNames -contains $dir.Name -or @(".agents", ".claude", ".github", ".vscode", ".idea") -contains $dir.Name) { continue }
+		$own = @("AGENTS.md", "CLAUDE.md", ".agents\rules", ".agents\skills", ".claude\rules", ".claude\skills") |
 			Where-Object { Test-Path -LiteralPath (Join-Path $dir.FullName $_) }
 		if ($own) { $dir.FullName }
 		Find-InstructionFolders $dir.FullName ($depth - 1)
@@ -214,14 +214,14 @@ if (-not $inventory) {
 
 #%%%%%%%%%%%%%%%%%%%% Instructions
 
-# Each home or suite's CLAUDE.md must name, in backticks, every folder below it with its own instructions
+# Each home or suite's AGENTS.md (or CLAUDE.md) must name, in backticks, every folder below it with its own instructions
 $unlisted = @()
 if (-not $inventory) {
 	$homes = $results | Where-Object { @("game home", "mod home", "emulator home", "suite") -contains $_.Shape -and $_.Kind -notlike "archived *" }
 	foreach ($project in $homes) {
 		$homePath = [IO.Path]::GetFullPath((Join-Path $Root $project.Path)).TrimEnd("\")
-		$claude = Join-Path $homePath "CLAUDE.md"
-		$text = if (Test-Path -LiteralPath $claude) { Get-Content -LiteralPath $claude -Raw } else { "" }
+		$text = "AGENTS.md", "CLAUDE.md" | ForEach-Object { Join-Path $homePath $_ } | Where-Object { Test-Path -LiteralPath $_ } |
+			ForEach-Object { Get-Content -LiteralPath $_ -Raw } | Out-String
 		foreach ($folder in Find-InstructionFolders $homePath 3) {
 			$relative = ($folder.Substring($homePath.Length).TrimStart("\") -replace "\\", "/") + "/"
 			if (-not $text.Contains("``$relative``")) { $unlisted += "$($project.Path)$relative" }
@@ -257,7 +257,7 @@ if (-not $inventory) {
 	foreach ($project in $results | Where-Object { $_.Dirty -gt 0 }) { Write-Host "  uncommitted    $($project.Path) ($($project.Dirty) change(s))" }
 	foreach ($project in $results | Where-Object { $_.Unpushed -gt 0 }) { Write-Host "  unpushed       $($project.Path) ($($project.Unpushed) commit(s))" }
 	if (-not ($invalid -or $unregistered -or $stale)) { Write-Host "  every project has a valid .workstation" }
-	Write-Host "Instructions: rules below each home or suite, listed in its CLAUDE.md"
+	Write-Host "Instructions: rules below each home or suite, listed in its AGENTS.md or CLAUDE.md"
 	foreach ($path in $unlisted) { Write-Host "  not listed     $path" }
 	if (-not $unlisted) { Write-Host "  every home lists its rules" }
 }

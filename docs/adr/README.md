@@ -71,7 +71,7 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 | --- | --- | --- |
 | [0001](0001-tauri-app-with-rust-core.md) | Tauri app with the logic in Rust | Accepted (UI styling replaced by 0008; the portable exe by 0016) |
 | [0002](0002-projects-from-disk-and-registry.md) | Projects come from the disk, PROJECTS.md stays the registry | Superseded by 0004 |
-| [0003](0003-workstations-and-starter-kit.md) | Several workstations per user, and a starter kit in the exe | Accepted (partly replaced by 0004, 0005) |
+| [0003](0003-workstations-and-starter-kit.md) | Several workstations per user, and a starter kit in the exe | Accepted (partly replaced by 0004, 0005, 0020) |
 | [0004](0004-projects-json-registry.md) | projects.json is the registry | Superseded by 0019 |
 | [0005](0005-workstations-added-by-hand.md) | Workstations are added by hand and recognized by projects.json | Accepted (marker replaced by 0019) |
 | [0006](0006-archived-projects-leave-the-registry.md) | Archived projects leave projects.json | Superseded by 0019 |
@@ -88,6 +88,7 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 | [0017](0017-workstations-switched-in-settings.md) | Workstations are switched in Settings only | Accepted |
 | [0018](0018-compact-rows-and-pull-by-hand.md) | Compact project rows, and pulling a repo by hand | Accepted |
 | [0019](0019-a-workstation-file-per-project.md) | Each project has its own .workstation file | Accepted |
+| [0020](0020-kit-instructions-for-any-agent.md) | The kit's instructions work with any agent | Accepted |
 
 ## Milestones
 
@@ -128,7 +129,7 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 6. `.github/workflows/check.yml` (`pnpm build` and `pnpm check` on Windows, macOS and Linux, with the Linux libraries
    including `libayatana-appindicator3-dev` for the tray) and `release.yml` (Scrappy's: `tauri-action` from a `v*` tag,
    signed, a draft release, `--config` both files, the "updater key is set" step).
-7. `build.bat` builds the Windows installer into `release\`; `.claude/skills/release/SKILL.md` describes releasing
+7. `build.bat` builds the Windows installer into `release\`; `.agents/skills/release/SKILL.md` describes releasing
    through the workflow; `README.md`, `AGENTS.md` and `docs/manual-check.md` → 7 follow.
 8. Check: `pnpm check`; `build.bat` makes the installer and its Welcome page shows the box (`docs/manual-check.md` →
    9). With the owner's yes, push `main` and watch `check.yml` pass on all three systems.
@@ -151,9 +152,9 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 
 ## Rules
 
-In `.claude/rules/architecture/`:
+In `.agents/rules/architecture/` (`AGENTS.md` says which to read when):
 
-- `overview.md`: the direction, the module table, where new things go. Always loaded.
+- `overview.md`: the direction, the module table, where new things go. For every change.
 - `code-organization.md`: file size, section order and dividers for `src/**` and `src-tauri/src/**`.
 - `backend.md`: Rust rules and the "How to add" recipes, for `src-tauri/**`.
 - `frontend.md`: the window (iro-ui, header and frame, desktop behavior) and its "How to add" recipes, for `src/**`.

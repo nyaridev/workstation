@@ -1,0 +1,6 @@
+# Shared by every Rust project on this machine: ~/.cargo/config.toml includes this file (../README.md).
+# Intermediate build files (deps, incremental, build scripts) go to _cache/, one folder per project, so they can be
+# emptied any time. Each project's target/ keeps only the final binaries.
+# Cargo reads a relative path here from the folder that holds .cargo/, which is .configs/.
+[build]
+build-dir = "../_cache/cargo-build/{workspace-path-hash}"

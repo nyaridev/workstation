@@ -1,7 +1,7 @@
 # AGENTS.md — {{Title}}
 
 Guide for AI agents working on {{Title}}, a Roblox game. This folder is the game's **home**: a plain folder, not a
-git repo. Workspace rules: `games/CLAUDE.md` and `games/roblox/CLAUDE.md`.
+git repo. Workspace rules: `games/AGENTS.md` and `games/roblox/AGENTS.md`.
 
 ## What this is
 
@@ -19,12 +19,13 @@ git repo. Workspace rules: `games/CLAUDE.md` and `games/roblox/CLAUDE.md`.
 | `assets/` | GFX and SFX sources, marketing art (`assets/README.md`) | no |
 | `saves/` | Place snapshots, `YYYY-MM-DD_note.rbxl` | no |
 | `_dump/` | What the game no longer uses, from `game/` too; the user empties it | no |
-| `.claude/` | Claude Code settings for sessions started here (the guardrails come from the user settings) | no |
 
-Add a row when you add a folder (a balancer in `tools/`, a site in `site/`…).
+Add a row when you add a folder (a balancer in `tools/`, a site in `site/`, a `game/wiki/`…). One with its own rules
+names them in its row: read them before editing there, since a session opened here doesn't load them by itself.
 
 ## Working here
 
-- For code, work inside `game/` and follow its `AGENTS.md` and `.claude/rules/`.
+- Open sessions here for design, asset or mixed work. For code, open them on `game/`: git features work there.
+- New files from generators or MCP tools go to `assets/_inbox/` first.
 - Before risky place edits, copy `game/{{Name}}.rbxl` to `saves/<date>_<note>.rbxl`.
 - After uploading an asset, write its `rbxassetid` on the asset's card (`assets/.../asset.yaml`).

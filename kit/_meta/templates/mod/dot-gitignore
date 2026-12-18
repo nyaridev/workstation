@@ -10,7 +10,6 @@ dist/
 
 # Local
 .env
-CLAUDE.local.md
 .claude/settings.local.json
 Thumbs.db
 *.log

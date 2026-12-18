@@ -9,7 +9,6 @@ sources and builds.
 |---|---|
 | `src/` | Code, scenes, data and translations, grouped by feature; `src/main/main.tscn` boots the game |
 | `assets/` | Game-ready copies of `../assets/**/export/`, at the same paths. Never edited here |
-| `.claude/` | Claude Code settings for sessions opened on `game/`: `settings.json` (the Godot and sync commands; committed) and `settings.local.json` (rules that name paths on this PC; not committed) |
 
 Add only when needed: `addons/` (third-party plugins), `tests/` (headless tests, never exported) and `docs/` (with a
 `.gdignore` so Godot skips it).

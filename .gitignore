@@ -31,7 +31,6 @@ src-tauri/icons/ios/
 # Local settings and secrets
 .env
 .env.*
-CLAUDE.local.md
 .claude/settings.local.json
 Thumbs.db
 

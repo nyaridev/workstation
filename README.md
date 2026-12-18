@@ -46,8 +46,8 @@ mean before installing anything, and recommend the kit.
 pwsh -NoProfile -File setup-kit.ps1 -Destination "D:/WORKSTATION"
 ```
 
-It copies the kit under its real file names (the kit stores `.claude/` as `dot-claude/` and `CLAUDE.md` as
-`CLAUDE.kit.md`, so don't copy `kit/` by hand) and never overwrites a file that's already there. The app's **Set up a
+It copies the kit under its real file names (the kit stores `.agents/` as `dot-agents/` and `AGENTS.md` as
+`AGENTS.kit.md`, so don't copy `kit/` by hand) and never overwrites a file that's already there. The app's **Set up a
 new one** button does the same thing. Then walk the user through "First steps" in the new workstation's `README.md`.
 For the GitHub owners table, ask the user for their own account and orgs (or read `gh api user --jq .login` and confirm
 it). Never use `nyaridev`, this repo's owner: that's the kit's author, not the user.

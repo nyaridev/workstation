@@ -10,7 +10,7 @@ starts from scratch once.
 | Path | What | Set by |
 |---|---|---|
 | `pnpm-store/` | pnpm's content-addressable store | `pnpm config set store-dir "<this folder>/pnpm-store"` |
-| `cargo-build/` | Rust intermediate build files, one hashed folder per project | `build-dir = "<this folder>/cargo-build/{workspace-path-hash}"` under `[build]` in `.cargo/config.toml` at the workstation root |
+| `cargo-build/` | Rust intermediate build files, one hashed folder per project | `build.build-dir` in `.configs/.cargo/config.toml`, which `~/.cargo/config.toml` includes |
 
 Add a row for every cache you point here.
 
@@ -20,8 +20,8 @@ Add a row for every cache you point here.
 - **pnpm, all of it:** empty `pnpm-store/`. Installed `node_modules` keep working (their files are hard links), but
   the next `pnpm install` in each project re-downloads and asks to rebuild `node_modules`; answer yes.
 - The store must stay on the same drive as the projects, or pnpm copies files instead of hard-linking them.
-- **Rust:** empty `cargo-build/`. The next build of each project starts from scratch (slow once). Final binaries stay
-  in each project's `target/`.
+- **Rust:** empty `cargo-build/` (every Rust project on this machine uses it). The next build of each project
+  starts from scratch (slow once). Final binaries stay in each project's `target/`.
 
 ## Careful
 

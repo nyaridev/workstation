@@ -1,7 +1,7 @@
 # AGENTS.md — {{Title}}
 
 Guide for AI agents working on {{Title}}, a Godot game. This folder is the game's **home**: a plain folder, not a git
-repo. Workspace rules: `games/CLAUDE.md` and `games/godot/CLAUDE.md`.
+repo. Workspace rules: `games/AGENTS.md` and `games/godot/AGENTS.md`.
 
 ## What this is
 
@@ -19,9 +19,9 @@ repo. Workspace rules: `games/CLAUDE.md` and `games/godot/CLAUDE.md`.
 | `assets/` | Sources, as `<type>/<use>/<asset>/` with `source/` and `export/` (`assets/README.md`) | no |
 | `builds/` | `builds/<version>/{{Name}}-<version>.exe`, plus `CHANGELOG.md` | no |
 | `_dump/` | What the game no longer uses, from `game/` too; the user empties it | no |
-| `.claude/` | Claude Code settings: the Godot and sync commands (the guardrails come from the user settings) | no |
 
-Add a row when you add a folder (a wiki in `wiki/`, a tool in `tools/`…).
+Add a row when you add a folder (a wiki in `wiki/`, a tool in `tools/`…). One with its own rules names them in its row:
+read them before editing there, since a session opened here doesn't load them by itself.
 
 ## Commands
 
@@ -38,9 +38,10 @@ Run these from this folder. `godot` is the shim in `_toolchains/bin/`, which mus
 
 ## Working here
 
+- Open sessions here for design, asset or mixed work, and on `game/` for code: git features work there.
 - **Headless for function, screenshots for looks.** Check behaviour headless. Check art, shaders, where things sit
-  on screen, and GUIs with a screenshot of the running game. Frames read back from the viewport are linear when 2D
-  renders in HDR: convert to RGBA8 and `linear_to_srgb()` before saving, or they look too dark.
+  on screen, and GUIs with a screenshot of the running game.
+- New files from generators or MCP tools go to `assets/_inbox/` first.
 - Edit assets in `assets/`, re-export, then copy `export/` to the same path under `game/assets/`. Never edit
   `game/assets/` by hand.
 - Every build bumps `config/version` in `game/project.godot` and adds a `builds/CHANGELOG.md` entry.

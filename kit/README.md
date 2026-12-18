@@ -1,10 +1,10 @@
 # WORKSTATION
 
 - This folder is your home for every project: games, mods, apps, tools, frameworks, assets, ideas and research.
-- Open Claude Code here and say what you want; one of seven skills puts it in the right place.
+- Open your agent here (Claude Code, Codex…) and say what you want; one of seven skills puts it in the right place.
 - Every project has a fixed home by what it is, so anything can be found again by kind.
 - Nothing gets deleted, and nothing reaches GitHub without your yes; new repos are always private.
-- The layout and rules are a starting point: when you work differently, Claude updates the rule.
+- The layout and rules are a starting point: when you work differently, your agent updates the rule.
 
 ## Example: a new Roblox game
 
@@ -14,7 +14,7 @@ You say "New Roblox game called Fish Dive". `/new-project` then:
    to continue a match instead.
 2. Shows one plan to confirm: `games/roblox/fish-dive/`, the owner from your `AGENTS.md`, and what gets created.
 3. Makes `games/roblox/` with its rules, since this is your first Roblox game.
-4. Writes the game home: `AGENTS.md`, `CLAUDE.md`, `docs/`, `assets/`, `saves/` and `_dump/`.
+4. Writes the game home: `AGENTS.md`, `docs/`, `assets/`, `saves/` and `_dump/`.
 5. Makes `game/` a Rojo project, builds the place `fish-dive.rbxl` and commits it.
 6. Registers the game in `fish-dive/.workstation`, and asks before creating a private GitHub repo.
 
@@ -23,20 +23,85 @@ You say "New Roblox game called Fish Dive". `/new-project` then:
 1. Fill in the GitHub owners table in `AGENTS.md` (Names and owners) with your own account and orgs, and delete the
    rows you don't need. `gh api user --jq .login` shows your GitHub username.
 2. Delete the categories you won't use, and set your own stacks (Make it yours, below).
-3. Put `_toolchains/bin/` on your PATH if you'll use the shims there (`_toolchains/README.md`).
-4. Tell Claude Code about this folder in every session, not only the ones opened here:
-   1. Copy `_meta/templates/user-claude/WORKSTATION.md` to `~/.claude/WORKSTATION.md`, and replace every
-      `<workstation>` in it with this folder's path.
-   2. Add the line `@WORKSTATION.md` to `~/.claude/CLAUDE.md` (create the file if it doesn't exist).
-   3. Merge `_meta/templates/user-claude/settings.json` into `~/.claude/settings.json`: the guardrails (ask before a
-      push or a delete, never `git clean`…), auto memory off and no AI attribution in commits.
-5. Open the Workstation app and add this folder, or keep using it with Claude Code alone.
+3. Connect your machine to this folder (Set up a machine, below), so every session knows about it, not only the ones
+   opened here.
+4. Open the Workstation app and add this folder, or keep using it with your agent alone.
+
+## Set up a machine
+
+These steps connect a machine's agents and tools to this folder. Run the commands from this folder: PowerShell on
+Windows, a shell on macOS and Linux. They add what's missing and never overwrite a file.
+
+After moving the workstation, remove the old links from both `skills` folders and run step 2 again. Then fix the path in
+every copy of `WORKSTATION.md` and in Cargo's `config.toml`.
+
+1. **Global rules.** Copy `_meta/templates/user-home/.agents/WORKSTATION.md` to `~/.agents/WORKSTATION.md`, and replace every
+   `<workstation>` in it with this folder's path. Then point each agent's own global file at it:
+
+   | Agent | Global file | What goes in it |
+   |---|---|---|
+   | Claude Code | `~/.claude/CLAUDE.md` | the line `@~/.agents/WORKSTATION.md` |
+   | Codex | `~/.codex/AGENTS.md` | a copy of the file |
+   | Any other | its own global rules file | a copy of the file |
+
+2. **Skills,** linked so `/new-project` and the others work in every session, not only the ones opened here.
+
+   Windows:
+
+   ```powershell
+   foreach ($skill in Get-ChildItem .agents\skills -Directory) {
+     foreach ($to in "$HOME\.claude\skills", "$HOME\.agents\skills") {
+       New-Item -ItemType Directory -Force $to | Out-Null
+       if (-not (Test-Path "$to\$($skill.Name)")) { New-Item -ItemType Junction -Path "$to\$($skill.Name)" -Target $skill.FullName | Out-Null }
+     }
+   }
+   ```
+
+   macOS and Linux:
+
+   ```sh
+   for to in ~/.claude/skills ~/.agents/skills; do
+     mkdir -p "$to"
+     for skill in .agents/skills/*/; do
+       name=$(basename "$skill")
+       [ -e "$to/$name" ] || ln -s "$PWD/.agents/skills/$name" "$to/$name"
+     done
+   done
+   ```
+
+3. **Claude Code settings.** Merge `_meta/templates/user-home/.claude/settings.json` into `~/.claude/settings.json`: the
+   guardrails (ask before a push, a delete or a git command that throws work away, never `git clean`…), auto memory off,
+   no AI attribution in commits, and the setting that reads every `AGENTS.md`.
+4. **Cargo,** if you use Rust: your Cargo config includes the shared one (`.configs/README.md`).
+
+   Windows:
+
+   ```powershell
+   $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$HOME\.cargo" }
+   if (Test-Path "$cargo\config.toml") { "Add the include line to $cargo\config.toml yourself" } else {
+     New-Item -ItemType Directory -Force $cargo | Out-Null
+     [IO.File]::WriteAllText("$cargo\config.toml", "include = [{ path = `"$($PWD.Path.Replace('\', '/'))/.configs/.cargo/config.toml`", optional = true }]`n")
+   }
+   ```
+
+   macOS and Linux:
+
+   ```sh
+   cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+   if [ -e "$cargo_home/config.toml" ]; then echo "Add the include line to $cargo_home/config.toml yourself"; else
+     mkdir -p "$cargo_home"
+     printf 'include = [{ path = "%s/.configs/.cargo/config.toml", optional = true }]\n' "$PWD" > "$cargo_home/config.toml"
+   fi
+   ```
+
+   In a config file you already have, the `include` line goes at the very top, before the first `[section]`.
+5. **Shims:** put `_toolchains/bin/` on your PATH (`_toolchains/README.md`).
 
 ## Make it yours
 
-- **Folders:** keep the categories you use, delete the rest, and add your own. A new category gets a `CLAUDE.md` with
-  its rules and a row in the `AGENTS.md` map.
-- **Stacks and engines are defaults:** the app stack in `apps/CLAUDE.md`, the Python shape in `tools/CLAUDE.md`, and
+- **Folders:** keep the categories you use, delete the rest, and add your own. A new category gets an `AGENTS.md`
+  with its rules and a row in `_meta/docs/where-things-go.md`.
+- **Stacks and engines are defaults:** the app stack in `apps/AGENTS.md`, the Python shape in `tools/AGENTS.md`, and
   the Roblox and Godot recipes in `/new-project`. Swap in the tools you use.
 - **Engines are made as you go:** `games/` starts empty, and your first game in an engine creates `games/<engine>/`
   with its own rules.
@@ -70,6 +135,7 @@ You say "New Roblox game called Fish Dive". `/new-project` then:
 | `sandbox/` | Throwaway experiments |
 | `archive/` | Finished or abandoned projects |
 | `_meta/`, `_toolchains/`, `_cache/` | Templates and scripts; shared engines; shared caches you can empty any time |
+| `.agents/`, `.configs/` | Rules and skills for agents; tool configs every project shares |
 
 ## A game home
 
@@ -77,7 +143,7 @@ Each game is a plain folder, not a git repo. Only `game/` inside it is the repo,
 
 ```
 games/roblox/fish-dive/
-├─ AGENTS.md  CLAUDE.md   the game's map and rules
+├─ AGENTS.md              the game's map and rules
 ├─ docs/                  design: pitch, systems, decisions
 ├─ game/                  the git repo (the Rojo project and place, or the Godot project)
 ├─ assets/                PSDs, .blend files, audio, AI generations: never in git
@@ -87,8 +153,10 @@ games/roblox/fish-dive/
 
 ## Where the rules live
 
-- `AGENTS.md` is the source of truth for every agent: the map, owners, paths and hard rules.
+- `AGENTS.md` is the source of truth for every agent: the hard rules, owners and paths, and what to read when.
 - `_meta/docs/where-things-go.md` routes each kind of project and asset to its folder.
-- Each category's `CLAUDE.md` (`games/CLAUDE.md`…) has the rules for that kind of project.
-- `.claude/` holds the workstation's rules and skills; the guardrails live in your user settings.
+- Each category's `AGENTS.md` (`games/AGENTS.md`…) has the rules for that kind of project.
+- `.agents/` holds the workstation's rules and skills, and `games/<engine>/.agents/knowledge/` what's known about an
+  engine.
+- `~/.agents/WORKSTATION.md` has your rules for every session, and `~/.claude/settings.json` the guardrails.
 - Each project's `.workstation` describes it (`_meta/docs/workstation-file.md`); the Workstation app lists them.

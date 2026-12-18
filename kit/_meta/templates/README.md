@@ -12,7 +12,7 @@ pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template game-home,ga
 
 | Template | For | Used with |
 |---|---|---|
-| `engine/` | An engine folder's `CLAUDE.md` (`games/<engine>/`), with prompts to fill in for that engine | alone, with an engine's first game |
+| `engine/` | An engine folder's `AGENTS.md` (`games/<engine>/`), with prompts to fill in for that engine | alone, with an engine's first game |
 | `engine-roblox/`, `engine-godot/` | The same, already filled in for Roblox (Rojo) and Godot | instead of `engine/` |
 | `game-home/` | Any game home | first, for every game |
 | `game-roblox/` | The Roblox overlay: its map, a pointer to the rules in `game/`, `saves/` | after `game-home` |
@@ -28,17 +28,17 @@ pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template game-home,ga
 | `research/` | A research study | alone |
 | `idea/` | An idea's `README.md`: pitch, audience, open questions | alone |
 | `workstation-file/` | A project's `.workstation` | last, for every project (`-Merge`) |
-| `dump/` | A project's `_dump/` (`.claude/rules/safety.md`) | last, with `workstation-file` (`-Merge`) |
-| `user-claude/` | Your `~/.claude/` files: where projects live, how you work, the guardrails | by hand, once per PC (`README.md`) |
+| `dump/` | A project's `_dump/` (`.agents/rules/safety.md`) | last, with `workstation-file` (`-Merge`) |
+| `user-home/` | Files for your home folder: where projects live and how you work (`.agents/`), the guardrails (`.claude/`) | by hand, once per machine (`README.md` → Set up a machine) |
 
 Roblox repos come from `rojo init`, and web and desktop apps from their official generators, with `repo-base` added on
 top using `-Merge`.
 
 ## Writing templates
 
-- Keep them short: a project's files say only what's specific to it, since the category's `CLAUDE.md` already loads.
+- Keep them short: a project's files say only what's specific to it, since the category's `AGENTS.md` already loads.
 - HTML comments (`<!-- -->`) in the Markdown are prompts to fill in; Claude Code strips them from its context.
-- The guardrails aren't copied in: they live in the user settings (`CLAUDE.md`). A template's `.claude/settings.json`
-  allows only its engine's commands (`godot` and the asset sync script).
+- Agent files are `AGENTS.md` and `.agents/` only, so every agent can use them. The guardrails aren't copied in: they
+  live in the user settings (`.agents/rules/instructions.md` → Harness config).
 - A template that becomes a committed repo (`godot-project/game/`) holds no paths to this machine (`AGENTS.md` →
-  Paths). Anything that would name one goes in its `settings.local.json`, which git ignores.
+  Paths).

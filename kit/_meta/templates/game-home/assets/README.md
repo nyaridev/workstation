@@ -1,7 +1,7 @@
 # {{Title}} — assets
 
 Sources and working files for {{Title}}: everything editable, plus the exports made from it. **Not in git.** This
-folder is backed up with the game home. Rules: `games/CLAUDE.md` → Assets.
+folder is backed up with the game home. Rules: `games/AGENTS.md` → Assets.
 
 ```
 assets/

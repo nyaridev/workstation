@@ -1,7 +1,6 @@
 # AGENTS.md — Workstation
 
-Guide for AI agents (Claude Code, Cursor, Codex…) working in this repo. In Claude Code, the workspace and category
-rules load from the `CLAUDE.md` files above this folder; this file covers only what's specific here.
+Guide for AI agents (Claude Code, Cursor, Codex…) working in this repo. It covers only what's specific here.
 
 ## What this is
 
@@ -35,18 +34,21 @@ The new workstation's GitHub owners are the user's own, never this repo's `nyari
 Never run `cargo fmt`: the Rust has no rustfmt config and its long lines are kept by hand, so it would rewrite
 untouched files. Format only the TypeScript (`pnpm exec biome check --write <paths>`).
 
-Before a release, go through `docs/manual-check.md` in the real window: it covers what the tests can't. Releases follow
-`.claude/skills/release/SKILL.md` (`/release <version>`): the app updates itself from them (ADR-0014).
+Before a release, go through `docs/manual-check.md` in the real window: it covers what the tests can't. For a new
+version or release, read `.agents/skills/release/SKILL.md` and follow it: the app updates itself from releases
+(ADR-0014).
 
 ## Architecture
 
 Rust does every disk read and write; React only shows what Rust sends it. Read `docs/adr/README.md` first: it has
 the layout, the module table and the current milestone's steps.
 
-| Rules                                             | Applies to                   |
-| ------------------------------------------------- | ---------------------------- |
-| `.claude/rules/architecture/overview.md`          | everything                   |
-| `.claude/rules/architecture/code-organization.md` | `src/**`, `src-tauri/src/**` |
-| `.claude/rules/architecture/backend.md`           | `src-tauri/**`               |
-| `.claude/rules/architecture/frontend.md`          | `src/**`, `index.html`, `vite.config.ts` |
-| `.claude/rules/architecture/release.md`           | `.github/**`, `src-tauri/tauri*.json`, `src-tauri/windows/**`, `build.bat` |
+These rules don't load by themselves. Read the ones whose files you're about to change:
+
+| Read `.agents/rules/architecture/` | Before changing              |
+| ---------------------------------- | ---------------------------- |
+| `overview.md`                      | anything, `kit/` included    |
+| `code-organization.md`             | `src/**`, `src-tauri/src/**` |
+| `backend.md`                       | `src-tauri/**`               |
+| `frontend.md`                      | `src/**`, `index.html`, `vite.config.ts` |
+| `release.md`                       | `.github/**`, `src-tauri/tauri*.json`, `src-tauri/windows/**`, `src-tauri/icons/**`, `build.bat` |

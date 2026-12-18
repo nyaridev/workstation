@@ -1,7 +1,7 @@
 # AGENTS.md — {{Title}} mods
 
 Mods for **{{Title}}**. This folder is a **mod home**: a plain folder, not a repo. Each mod is its own repo inside it.
-Rules: `mods/CLAUDE.md`.
+Rules: `mods/AGENTS.md`.
 
 ## The game
 
@@ -21,4 +21,7 @@ Rules: `mods/CLAUDE.md`.
 | `_sdk/` | Loader builds, dumps, headers, modding tools | no |
 | `_saves/` | Save backups, by date | no |
 | `_dump/` | What this home and its mods no longer use; the user empties it | no |
-| <!-- `mod-name/` --> | <!-- what the mod does --> | yes (its own repo) |
+| <!-- `mod-name/` --> | <!-- what the mod does. Rules: its `AGENTS.md`, `.agents/rules/` if it has one --> | yes (its own repo) |
+
+Add a row for each mod. A session opened here doesn't load a mod's rules by itself: read the ones its row names before
+editing there.

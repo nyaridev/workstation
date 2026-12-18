@@ -1,7 +1,6 @@
 # AGENTS.md — {{Title}}
 
-Guide for AI agents (Claude Code, Cursor, Codex…) working in this repo. In Claude Code, the workspace and category
-rules load from the `CLAUDE.md` files above this folder; this file covers only what's specific here.
+Guide for AI agents (Claude Code, Cursor, Codex…) working in this repo. It covers only what's specific here.
 
 ## What this is
 
@@ -20,4 +19,5 @@ rules load from the `CLAUDE.md` files above this folder; this file covers only w
 
 ## Rules
 
-<!-- Project-specific rules and gotchas, each with its reason: only what an agent can't learn from the code. -->
+<!-- Project-specific rules and gotchas, each with its reason: only what an agent can't learn from the code. When some
+     matter only for part of the work, move them to `.agents/rules/` and list each file here with when to read it. -->

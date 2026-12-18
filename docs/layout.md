@@ -8,7 +8,8 @@ this layout, with an `AGENTS.md` that tells you and your AI agents where each ki
 ```
 WORKSTATION/
 ├─ .workstation             marks the folder as a workstation
-├─ AGENTS.md  CLAUDE.md     where things go, for you and your AI agents
+├─ AGENTS.md                the rules every AI agent reads first
+├─ .agents/  .configs/      rules and skills for agents; tool configs every project shares
 ├─ games/<engine>/<game>/   a game home: docs, assets and saves beside the game's repo in game/
 ├─ apps/web|desktop|bots/<name>/
 ├─ tools/<name>/

@@ -3,9 +3,8 @@
 
 	  pwsh -NoProfile -File setup-kit.ps1 -Destination D:/WORKSTATION
 
-	Copies every file from kit/ under its real name (dot-claude/ -> .claude/, CLAUDE.kit.md -> CLAUDE.md,
-	AGENTS.kit.md -> AGENTS.md) plus docs/workstation-file.md as _meta/docs/workstation-file.md. Never overwrites a file that's
-	already there, so it's safe to run on a folder that has content. Needs nothing installed beyond PowerShell.
+	Copies every file from kit/ under its real name (dot-agents/ -> .agents/, AGENTS.kit.md -> AGENTS.md) plus
+	docs/workstation-file.md as _meta/docs/workstation-file.md. Never overwrites a file that's already there, so it's safe to run on a folder that has content. Needs nothing installed beyond PowerShell.
 #>
 param(
 	[Parameter(Mandatory)][string]$Destination
@@ -17,11 +16,10 @@ $kit = Join-Path $PSScriptRoot "kit"
 $Destination = [IO.Path]::GetFullPath($Destination)
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 
-# The real name of a stored kit path: dot-claude/rules -> .claude/rules, CLAUDE.kit.md -> CLAUDE.md
+# The real name of a stored kit path: dot-agents/rules -> .agents/rules, AGENTS.kit.md -> AGENTS.md
 function Get-RealName([string]$stored) {
 	($stored -split "/" | ForEach-Object {
-		if ($_ -eq "CLAUDE.kit.md") { "CLAUDE.md" }
-		elseif ($_ -eq "AGENTS.kit.md") { "AGENTS.md" }
+		if ($_ -eq "AGENTS.kit.md") { "AGENTS.md" }
 		elseif ($_.StartsWith("dot-")) { "." + $_.Substring(4) }
 		else { $_ }
 	}) -join "/"

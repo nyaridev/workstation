@@ -13,7 +13,7 @@ delete that file to see the first run again.
 - [ ] With no `workstations.json`, the app opens on "Add a workstation" / "Set up a new one".
 - [ ] **Add** a folder without a `.workstation`: an error, with "Set it up as a new workstation".
 - [ ] **Set up a new one** in the empty test folder: it asks first, then says how many files it wrote, and opens the
-      new workstation. The folder now has `.workstation`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `_meta/` and the
+      new workstation. The folder now has `.workstation`, `AGENTS.md`, `.agents/`, `.configs/`, `_meta/` and the
       category folders.
 - [ ] Set up the same folder again: it writes nothing ("… already there and kept").
 - [ ] Settings → Workstations → **Add…** your real workstation: it opens and lists your projects.
@@ -51,7 +51,7 @@ delete that file to see the first run again.
 - [ ] Search finds by name, description, path, stack and notes; several words must all match.
 - [ ] A suite (ume) is one row; clicking anywhere on it (not its buttons or tags) opens its repos, each with its own
       row, badges and Edit tags. A game home opens to `game/`, `wiki/`, `docs/`, `assets/`, `saves/` (repos with git
-      badges), not `.claude/` or `builds/`.
+      badges), not `.agents/` or `builds/`.
 - [ ] A suite or game home shows no branch: its uncommitted and unpushed badges add up the repos inside it.
 - [ ] The kind tabs (All, Games, Apps…) show one kind at a time; their counts follow the other filters.
 - [ ] **Tags** opens a list with a search box and counts; checking two tags shows only projects with both. Picked tags
