@@ -59,10 +59,24 @@ def verify_manifest(errors):
             errors.append(f"{p}: keep local knowledge out of the kit")
         if p.endswith("AGENTS.md") and len(paths[p].read_text("utf-8").splitlines()) >= 200:
             errors.append(f"{p}: move task-specific guidance into a routed topic")
-        if p.endswith("SKILL.md"):
-            for name in re.findall(r"`(types/[\w-]+\.md)`", paths[p].read_text("utf-8")):
-                if p.rsplit("/", 1)[0] + "/" + name not in paths and ".agents/skills/new-project/" + name not in paths:
-                    errors.append(f"{p}: missing recipe {name}")
+        if p.endswith("/SKILL.md"):
+            folder = p.rsplit("/", 1)[0]
+            text = paths[p].read_text("utf-8")
+            name = folder.rsplit("/", 1)[1]
+            if not re.match(r"^---\nname: " + re.escape(name) + r"\ndescription: \S[^\n]*\n", text):
+                errors.append(f"{p}: check the skill name and one-line description")
+            recipes = set(re.findall(r"types/[\w-]+\.md", text))
+            for recipe in recipes:
+                if folder + "/" + recipe not in paths and ".agents/skills/new-project/" + recipe not in paths:
+                    errors.append(f"{p}: missing recipe {recipe}")
+            for file in paths:
+                if file.startswith(folder + "/types/") and file[len(folder)+1:] not in recipes:
+                    errors.append(f"{p}: unrouted recipe {file}")
+        if p.startswith(".agents/skills/new-project/types/"):
+            for batch in re.findall(r"-Template ([\w,-]+)", paths[p].read_text("utf-8")):
+                for template in batch.split(","):
+                    if not any(k.startswith(f"_meta/templates/{template}/") for k in paths):
+                        errors.append(f"{p}: unknown template {template}")
     root = paths["AGENTS.md"].read_text("utf-8")
     for name in re.findall(r"`/([\w-]+)`", root):
         if f".agents/skills/{name}/SKILL.md" not in paths:

@@ -20,15 +20,19 @@ Paths start at the workstation root.
 
 | When the user… | Skill |
 |---|---|
-| wants something new ("new Roblox game", "make a tool that…", "start a site") | `/new-project` |
-| gives a repo URL, or says clone or pull a repo | `/clone-project` |
+| asks to create a project, asset or saved idea | `/new-project` |
+| asks to clone a repository or update an existing checkout | `/clone-project` |
 | asks where something should go, or whether it exists | `/where` |
 | wants an idea, experiment or fork to become a real project | `/promote` |
 | wants a project brought in from elsewhere, or re-filed | `/move-project` |
-| is done with a project | `/archive-project` |
+| asks to archive a project | `/archive-project` |
 | asks what's here, or to check the registry | `/projects` |
 
 An agent that doesn't list these skills reads `.agents/skills/<name>/SKILL.md` and follows it.
+
+Use the conversation for intent and approvals. A URL, an idea or a completion report alone authorizes no changes.
+When a decision matters, offer the concrete choices with a recommendation. Use interactive options when available
+or a short question in chat. Honor an approved plan within its scope. Tool access never grants consent.
 
 ## Hard rules
 

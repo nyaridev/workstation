@@ -1,38 +1,23 @@
 ---
 name: new-project
-description: Create a new project in the workstation in the right folder, scaffolded, under git and registered — a game (Roblox, Godot, other engine), mod, web/desktop app, bot, tool, script, framework, asset pack, research study, idea or sandbox experiment. Use when the user wants to start, make, create or set up something new ("new Roblox game", "make me a tool that…", "start a website", "I have an idea for…").
-argument-hint: "[what it is] [name]"
+description: Create and register a new workstation project, saved idea, asset or experiment. Use for explicit creation and scaffolding requests. Route existing work to clone-project, move-project or promote and placement questions to where.
 ---
 
-# New project
+# Create a project
 
-Creates the folder, scaffolds it from `_meta/templates/`, writes its `.workstation`, and sets
-up git. The rules are in `AGENTS.md`.
+## Plan the destination
 
-## 1. Work out what it is
+1. Read the workstation `AGENTS.md`, `_meta/docs/where-things-go.md` and the direct category and engine
+   instructions. Use `$ARGUMENTS` and the conversation. For brainstorming or placement alone, stay read-only.
+2. Resolve a title, kebab-case slug, kind, stack and target. Use `/where` to check for duplicates, including
+   archives and unregistered items. For a likely match, offer to continue, restore, move or promote it.
+   Check the actual path and parent repository before writing. Reject links, overlaps and unexpected content.
+3. Read just the matching recipe below. Show the home, repository roots, proposed publisher from the
+   owners table if relevant, template or generator, downloads, local Git work and missing prerequisites.
+   Confirm the plan once if not already approved. Separate any remote creation and push decisions.
+   Keep the default local. Never use a placeholder owner as an account.
 
-From `$ARGUMENTS` and the conversation, settle these:
-
-- **Kind and path**, from the routing table in `_meta/docs/where-things-go.md`. If two rows fit, pick one and say why.
-  Ask with your recommendation first only when it's truly 50/50.
-- **Name**: a kebab-case slug (`fish-dive`) and a title (`Fish Dive`). Suggest one if the user gave none.
-- **Owner** (repos only), from `AGENTS.md` → Names and owners. Default to the games owner for games and
-  the personal owner for everything else. Ask for partner or client work, or while the table shows placeholders.
-- **Stack**: the category's default (from its `AGENTS.md`), unless the user asked for something else.
-
-## 2. Check it doesn't exist already
-
-Search the project files (`scan-projects.ps1 -Json`: each project's name, description and tags) and the target
-category for the same thing under any name (`mining`, `mine`, `miner`…). If something matches, show it and offer
-to continue it, `/promote` it or `/move-project` it in instead of making a second copy.
-
-## 3. Confirm once
-
-Show the path, kind, stack, owner and what gets created. Say that git stays local, with no remote yet, unless explicitly requested. Ask one question, then go.
-
-## 4. Scaffold
-
-Read the category's `AGENTS.md` first, then follow the recipe for the kind:
+## Scaffold only the missing parts
 
 | Kind | Recipe |
 |---|---|
@@ -49,43 +34,34 @@ Read the category's `AGENTS.md` first, then follow the recipe for the kind:
 | Idea | `types/idea.md` |
 | Sandbox experiment | `types/sandbox.md` |
 
-Recipes apply templates with:
+Run recipe template commands from the workstation root. For example, preview a new tool with
 
 ```powershell
-pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template <t1>,<t2> -Destination <path> -Name <slug> [-Title "<Title>"] [-Owner <owner>] [-Engine "<engine>"] [-Merge] [-DryRun]
+pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template repo-base,tool-python -Destination tools/demo -Name demo -Title "Demo" -DryRun
 ```
 
-The script's header explains the options and placeholders; `_meta/templates/README.md` lists the templates.
+Read `_meta/templates/README.md` and the script header for available options. Preview each destination.
+Later templates take precedence within a batch. Use `-Merge` only for agreed additions to an existing
+folder. Check skipped paths and reconcile conflicts explicitly. Run the reviewed plan without `-DryRun`.
+Review tool versions, sources, install hooks and scripts before authorized execution. Use the existing
+toolchain where possible. If a step fails, keep partial results, report the boundary and retry only the
+missing work. Never restart a generator over user files.
 
-Then fill in the HTML-comment prompts in the new `AGENTS.md`/`README.md` with what you know (the pitch, what it does).
+## Register and check
 
-**Check the instructions** once the recipe is done (`.agents/rules/instructions.md` → Keeping it findable):
+1. Inspect what the generator actually created, including Git roots and commits. Initialize only a required,
+   missing repo at its planned root. Keep homes and suites plain. For ideas, research, packs and experiments,
+   only initialize Git when requested.
+2. Fill in known prompts and follow `.agents/rules/instructions.md`. Update the home or suite map after
+   setup, including nested instruction folders. Preserve existing rules and private findings.
+3. Follow `.agents/rules/registry.md` once per record. Games, mods and emulators use the home. A suite
+   and each member have separate records. Register `tools/scripts/` once. Skip individual scripts,
+   sandbox experiments, library sets and brands. Run the registry check for all affected records.
+4. Run the recipe's relevant checks. Follow `.agents/rules/git-github.md` and repository policy.
+   Review ignores, exact paths, staged changes and ownership. Exclude secrets, heavy sources and unrelated
+   work. Make at most one authorized scaffold commit per repo, including eligible metadata. Respect
+   existing history and any recipe subject for a setup commit on top of it.
 
-- Each folder with its own instructions has an `AGENTS.md`.
-- For a game home, mod home, emulator home or suite: every folder below it with its own instructions has a row in the
-  home's `AGENTS.md` map that names its rules. Setup scripts (a template's own `setup.ps1`) add such folders after the
-  templates, so check after them.
-- `scan-projects.ps1 -Details` must print no `not listed` line for the new project.
-
-## 5. Register once
-
-Follow `.agents/rules/registry.md`. Skip sandbox experiments, library sets, brands and individual scripts.
-Register the shared scripts repo only once. Use the home for games, mods and emulators. Apply `workstation-file`
-with `-Merge` only when missing. Complete every field and validate before committing. Use `null` for plain folders,
-`local` for repos without a remote. Create `_dump/` on demand and ignore it at the repo root.
-
-## 6. Finish Git once
-
-Follow the recipe within the intended repo. Initialize only when required and missing. Review paths, ignored
-secrets, ownership and the staged diff. Commit just the intended scaffold once, including eligible metadata.
-Defer recipe commits until registration whenever possible. Skip any step already completed. Keep work local unless separately authorized.
-
-## 7. Offer the next steps
-
-- **A private GitHub repo:** `gh repo create <owner>/<name> --private --source <repo folder> --push`, only after the
-  user says yes.
-- **Switch the session** into the new folder (if your runtime supports it). For a game, switch
-  to the game home itself.
-- Anything the recipe lists as next (`rokit install`, a Godot import…).
-
-Report what was created and where, and what wasn't done.
+Report what exists, the verified checks, gaps and next steps. If publishing was explicitly approved,
+verify destination and visibility, reconcile metadata before pushing and check the result. Offer to
+continue in the project folder (the home for games) without starting another session.

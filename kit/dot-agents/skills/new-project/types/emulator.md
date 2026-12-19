@@ -1,5 +1,8 @@
 # Server emulator
 
+Check `emulators/AGENTS.md` first. For its standalone reverse-engineering layout, use the relevant
+project workflow at `emulators/<game>/` and register that repo directly. Skip the shared home steps.
+
 - **Emulator home:** `emulators/<game>/`, named with the game's slug (`nostale`, `metin2`).
 - **Emulator repo:** `emulators/<game>/<emulator>/`.
 
@@ -10,7 +13,7 @@
    - Reference repos (data dumps, configs, other emulators) are cloned with `/clone-project` into `external/`.
 2. **The emulator:**
    `new-from-template.ps1 -Template repo-base -Destination emulators/<game>/<emulator> -Name <emulator> -Title "<Title>" -Owner <owner>`
-   Then the stack's own generator with the folder already there (`cargo init`, `uv init`…). Add the game's file types
+   Use a generator only if compatible with the existing files. Add the game's file types
    (client archives, `.dat`, maps) and the local config file to `.gitignore`. Add the repo to the home's `AGENTS.md` map,
    with its rules.
-3. **Commit:** `git init`, then commit. Rules: `emulators/AGENTS.md` (no game files in git, local only).
+3. Check the result against `emulators/AGENTS.md` (no game files in git, local only).

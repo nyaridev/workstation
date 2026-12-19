@@ -22,4 +22,4 @@
 
    Also add an `install.ps1` that takes `-GamePath`, links or copies the mod into the loader's mod folder, and
    supports `-Uninstall`.
-4. **Commit:** `git init`, then commit. Rules: `mods/AGENTS.md` (no game files in git, no DRM breaking, back up saves).
+4. Check the result against `mods/AGENTS.md` (no game files in git, no DRM breaking, back up saves).

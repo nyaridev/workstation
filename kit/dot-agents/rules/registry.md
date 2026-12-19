@@ -8,14 +8,17 @@ the milestone format: read it before writing or editing one. New files start fro
 
 - Listings and audits never write. Maintain the changed project's metadata with approved implementation work.
   Report unrelated problems separately. Never silently reconstruct an unreadable file or change an archive.
-- **It matches reality.** When a file disagrees with the disk or GitHub, fix the file: `owner` is the main repo's
-  GitHub owner (`local` with no remote), and the `public` tag is there exactly when that repo is public
-  (`gh repo view <owner>/<repo> --json visibility`). Report uncertainty when offline.
+- In the approved scope, record the main repo's verified GitHub owner, `local` for a repo with no remote,
+  or JSON `null` for a plain folder without a main repo. A planned publisher is separate. Check visibility
+  (`gh repo view <owner>/<repo> --json visibility` for GitHub). Only a verified public repo gets `public`.
+  If ownership or visibility is uncertain, preserve existing values, flag the gap and avoid guessing.
+- Apply `workstation-file` with `-Merge` only for a missing record. Preserve other fields, notes and milestones.
+  Validate with `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1 -Details -Json` from the workstation root.
+  Check the expected path in `Projects` and resolve relevant `Invalid`, `NoFile`, `Unlisted` and `LocalOnly`
+  findings within scope. Report `Skipped` paths and gaps outside scope without editing them.
 - **It's committed, so it may be public:** `notes` never name paths on this machine (`AGENTS.md` → Paths).
 - **A mod or emulator home's** `notes` lists its mods or emulators.
 - **Tags:** reuse ones already in use before inventing new ones. Partner games get `partner`, client work `client`.
-- `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1` checks every file. Report each "invalid" or "no .workstation"
-  line it reports.
 
 ## Milestones
 

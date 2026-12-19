@@ -123,6 +123,57 @@ for bad in ("../escape", "/absolute", "a/.git/x", "a\\b", "C:/bad"):
     except ValueError:
         continue
     raise AssertionError(bad)
+# Run the recipe combinations without invoking engines or installing dependencies.
+batch = work / "recipes.ps1"
+put(batch, r"""
+param([string]$Root)
+$ErrorActionPreference = 'Stop'
+$scaffold = Join-Path $Root '_meta/scripts/new-from-template.ps1'
+$cases = [ordered]@{
+    'apps/web/example' = 'repo-base'
+    'tools/example' = 'repo-base,tool-python'
+    'games/sample/example' = 'game-home'
+    'games/godot/example' = 'game-home,game-godot,godot-project'
+    'games/roblox/example' = 'game-home,game-roblox'
+    'mods/example' = 'mod-home'
+    'mods/example/plugin' = 'repo-base,mod'
+    'emulators/example' = 'emulator-home'
+    'frameworks/example' = 'suite'
+    'frameworks/example/member' = 'repo-base'
+    'assets/packs/example' = 'asset-set'
+    'research/2026-01-example' = 'research'
+    'ideas/example' = 'idea'
+}
+foreach ($path in $cases.Keys) {
+    $target = Join-Path $Root $path
+    $argsForRecipe = @{Template=$cases[$path]; Name='example'; Destination=$path; Engine='Sample'}
+    & $scaffold @argsForRecipe -DryRun
+    if (Test-Path -LiteralPath $target) { throw "Preview wrote $path" }
+    & $scaffold @argsForRecipe
+    if ($path -ne 'mods/example/plugin') {
+        & $scaffold -Template workstation-file -Name example -Destination $path -Merge
+    }
+}
+""")
+ps(batch, incoming)
+for relative in ("games/godot/example", "games/roblox/example", "mods/example", "frameworks/example",
+                 "frameworks/example/member", "ideas/example", "tools/example", "emulators/example"):
+    assert json.loads((incoming / relative / ".workstation").read_text("utf-8"))["name"] == "Example"
+for relative in ("games/godot/example/game", "games/roblox/example/game", "mods/example/plugin"):
+    assert not (incoming / relative / ".workstation").exists()
+assert (incoming / "games/godot/example/game/project.godot").is_file()
+assert "Godot" in (incoming / "games/godot/example/AGENTS.md").read_text("utf-8")
+assert "Roblox" in (incoming / "games/roblox/example/AGENTS.md").read_text("utf-8")
+assert (incoming / "tools/example/main.py").is_file()
+assert (incoming / "mods/example/plugin/.gitignore").is_file()
+app = incoming / "apps/web/example"
+put(app / "README.md", "local findings")
+put(app / ".workstation", '{"notes":"keep me","custom":true}')
+args = ("-Template", "repo-base,workstation-file", "-Name", "example", "-Destination", "apps/web/example")
+ps(script, *args, ok=False)
+ps(script, *args, "-Merge")
+assert (app / "README.md").read_text() == "local findings"
+assert json.loads((app / ".workstation").read_text()) == {"notes": "keep me", "custom": True}
 put(incoming / "AGENTS.md", "tampered")
 try:
     sync["plan"](incoming, local)
