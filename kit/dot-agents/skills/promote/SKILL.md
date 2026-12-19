@@ -10,8 +10,8 @@ argument-hint: "<path or name> [target kind or engine]"
    - For a game idea, ask which engine if that isn't settled.
    - Check the target doesn't exist yet.
 2. **Confirm once:** source → target, what moves, and what gets added.
-3. **Move** within the workspace with `Move-Item`; on the same drive it's a rename. If a running app may be watching
-   the folder (a dev server), copy instead and tell the user they can remove the old one.
+3. Follow the shared moving safeguards. Perform just the move in the selected case below. Stop on collisions,
+   links or an uncertain repository state. Copy and verify watched folders instead.
 4. **Then, by case:**
 
    | Case | What to do |
@@ -20,14 +20,13 @@ argument-hint: "<path or name> [target kind or engine]"
    | **Other idea → project** | Create the project with `/new-project`'s recipe, then move the idea's `README.md` into it as `docs/idea.md` |
    | **Sandbox → category** | Move it, add what the category expects (`repo-base` with `-Merge`, git if missing), and a `.workstation` |
    | **External fork → the user's own** | Move it to its category. Rename the remotes so the fork is `origin` and the original is `upstream`. Update `owner` in its `.workstation`, and take `.workstation` out of `.git/info/exclude` |
-   | **Archive → active** | Move it back to the path it had before archiving (`archive/<sub-path>` → `<sub-path>`), and set its `.workstation` status to `in-development` |
+   | **Archive → active** | Verify the original owner and remote, then move it back to the path it had before archiving (`archive/<sub-path>` → `<sub-path>`), and set its `.workstation` status to `in-development` |
 
    **Game idea → game home.** The idea folder *becomes* the game home:
-   1. Its `game.json`, `README.md`, `docs/`, `features/`, `scripts/` and `data/` stay at the home's root.
-   2. Its `assets/` (cover, banner, gallery) stays. Add the missing home files with
-      `new-from-template.ps1 -Template game-home,game-<engine> -Destination <home> -Name <name> -Merge`.
-   3. Create the repo in `game/` as `/new-project` → `types/<engine>.md` describes (steps 2–4).
-   4. Set the `game.json` status to `prototyping`.
+   1. Preserve all original material, including design files and local knowledge. Follow the selected engine
+      recipe to create its parent first if missing. Move the idea once, then add missing home files with `-Merge`.
+   2. Use `game-home` plus an existing engine overlay only. Use `types/game-other.md` when there is no
+      dedicated recipe. Create the repo once in `game/`. Update an existing design status if present.
 5. **Fix up the new home:**
    - Fix paths that point at the old location: `git grep -n "<old path>"` in repos, plus the agent files
      and configs.

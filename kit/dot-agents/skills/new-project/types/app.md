@@ -20,5 +20,5 @@
    - Biome and Vitest, plus a `check` script;
    - `start-*.bat` launchers, saved with CRLF;
    - `.env.example`.
-4. **Finish:** run `pnpm install` (it's the user's own project, so that's fine) and `check` once, then `git init`
-   and commit.
+4. Review the generator, package sources and install scripts before installing. Run the package manager
+   and check command once. Return to the shared registration and Git steps.

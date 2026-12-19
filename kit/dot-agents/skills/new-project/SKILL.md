@@ -28,8 +28,7 @@ to continue it, `/promote` it or `/move-project` it in instead of making a secon
 
 ## 3. Confirm once
 
-Show the path, kind, stack, owner and what gets created. Say that git stays local, with no remote yet, unless the
-recipe offers one (Roblox). Ask one question, then go.
+Show the path, kind, stack, owner and what gets created. Say that git stays local, with no remote yet, unless explicitly requested. Ask one question, then go.
 
 ## 4. Scaffold
 
@@ -79,12 +78,12 @@ with `-Merge` only when missing. Complete every field and validate before commit
 
 Follow the recipe within the intended repo. Initialize only when required and missing. Review paths, ignored
 secrets, ownership and the staged diff. Commit just the intended scaffold once, including eligible metadata.
-If already committed, commit only outstanding authorized files. Keep work local unless separately authorized.
+Defer recipe commits until registration whenever possible. Skip any step already completed. Keep work local unless separately authorized.
 
 ## 7. Offer the next steps
 
 - **A private GitHub repo:** `gh repo create <owner>/<name> --private --source <repo folder> --push`, only after the
-  user says yes. (Roblox games may already have one from the template step.)
+  user says yes.
 - **Switch the session** into the new folder (the desktop app's change-directory tool, or `/cd`). For a game, switch
   to the game home itself.
 - Anything the recipe lists as next (`rokit install`, a Godot import…).

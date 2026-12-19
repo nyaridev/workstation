@@ -27,8 +27,8 @@ pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template game-home,ga
 | `asset-set/` | A library set's card and folders | alone |
 | `research/` | A research study | alone |
 | `idea/` | An idea's `README.md`: pitch, audience, open questions | alone |
-| `workstation-file/` | A project's `.workstation` | last, for every project (`-Merge`) |
-| `dump/` | A project's `_dump/` (`.agents/rules/safety.md`) | last, with `workstation-file` (`-Merge`) |
+| `workstation-file/` | A project's `.workstation` | for eligible projects (`-Merge`) |
+| `dump/` | A project's `_dump/` (`.agents/rules/safety.md`) | only on first use (`-Merge`) |
 | `user-home/` | Files for your home folder: where projects live, how you work and how to write (`.agents/`) | by hand, once per machine (`README.md` → Set up a machine) |
 
 Roblox repos come from `rojo init`, and web and desktop apps from their official generators, with `repo-base` added on
