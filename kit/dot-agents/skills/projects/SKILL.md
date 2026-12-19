@@ -8,6 +8,7 @@ argument-hint: "[category or filter]"
 
 1. **Run** `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1`. Add `-Category <name>` to narrow it
    down, or `-Json` for structured output.
+   Add `-GitStatus` for repository checks or `-Details` for instruction maps and sandbox ages. Unknown upstream counts remain unknown.
 2. **Report briefly.** Start with the counts per category. Then list the problems:
    - **no .workstation**: project folders without one;
    - **invalid**: files that don't parse or miss a field;

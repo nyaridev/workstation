@@ -38,7 +38,7 @@ then do steps 6 and 8.
    - Show the changes, and commit them inside a repo only if the user agrees.
    - In a game home, mod home, emulator home or suite, list every folder below it with its own
      instructions in the home's `AGENTS.md` map (`.agents/rules/instructions.md` → Keeping it findable).
-     `scan-projects.ps1` must print no `not listed` line for it.
+     `scan-projects.ps1 -Details` must print no `not listed` line for it.
 7. **Rebuild** what was skipped, if the user wants: `pnpm install`, `uv sync`, `rokit install`, a Godot import.
 8. **Its `.workstation`** (`.agents/rules/registry.md`): write one in the project's main folder if it has none, with
    where it came from in `notes` (by name, never a path).

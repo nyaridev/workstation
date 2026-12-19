@@ -32,5 +32,5 @@ argument-hint: "<path or name> [target kind or engine]"
      and configs.
    - Update its `.workstation` (kind, stack, status), or write one if it has none.
    - Check the instructions as `/new-project` step 4 does: every folder with its own rules is listed in its home's
-     `AGENTS.md`, and `scan-projects.ps1` prints no `not listed` line.
+     `AGENTS.md`, and `scan-projects.ps1 -Details` prints no `not listed` line.
 6. Offer to switch the session into the new home.

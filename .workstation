@@ -162,7 +162,7 @@
     },
     {
       "name": "W4 Registry scans",
-      "done": false,
+      "done": true,
       "track": "Maintenance"
     },
     {

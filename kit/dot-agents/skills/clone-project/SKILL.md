@@ -37,7 +37,7 @@ argument-hint: "<url or owner/repo>"
      `_meta/templates/repo-base`. Commit it only if the user asks.
    - **Cloned into a game home, mod home, emulator home or suite:** list the repo, and every folder in it with its
      own instructions, in the home's `AGENTS.md` map (`.agents/rules/instructions.md` → Keeping it findable).
-     `scan-projects.ps1` must print no `not listed` line for it.
+     `scan-projects.ps1 -Details` must print no `not listed` line for it.
 6. **Don't install yet.**
    - For third-party repos, ask before `pnpm install`, `pip install`, `rokit install` or any setup script.
    - For the user's own repos, offer to run them.

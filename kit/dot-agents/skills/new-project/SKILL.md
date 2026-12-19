@@ -65,7 +65,7 @@ Then fill in the HTML-comment prompts in the new `AGENTS.md`/`README.md` with wh
 - For a game home, mod home, emulator home or suite: every folder below it with its own instructions has a row in the
   home's `AGENTS.md` map that names its rules. Setup scripts (a template's own `setup.ps1`) add such folders after the
   templates, so check after them.
-- `scan-projects.ps1` must print no `not listed` line for the new project.
+- `scan-projects.ps1 -Details` must print no `not listed` line for the new project.
 
 ## 5. Register once
 

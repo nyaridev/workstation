@@ -35,7 +35,7 @@ before relying on them. Do not publish local notes automatically.
 
 - **Every folder with its own instructions** has an `AGENTS.md`.
 - **A game home, mod home, emulator home or suite** names every folder below it that has its own instructions, in
-  backticks, in its `AGENTS.md` map (`Rules: AGENTS.md, .agents/rules/`). `scan-projects.ps1` prints `not listed` for
+  backticks, in its `AGENTS.md` map (`Rules: AGENTS.md, .agents/rules/`). `scan-projects.ps1 -Details` prints `not listed` for
   one it misses.
 
 ## Changing the workstation's instructions
