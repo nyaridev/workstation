@@ -6,6 +6,7 @@
 use include_dir::{Dir, DirEntry, include_dir};
 use serde::Serialize;
 use std::fs;
+use std::io::Write;
 use std::path::Path;
 
 // ── Constants ─────────────────────────────
@@ -60,7 +61,14 @@ pub fn setup(root: &Path) -> Result<Setup, String> {
         return Err(format!("{} isn't a folder.", root.display()));
     }
     let mut report = Setup { written: Vec::new(), skipped: Vec::new() };
-    for (stored, contents) in files() {
+    let entries = files();
+    for (stored, _) in &entries {
+        let rel = real_name(stored);
+        if !crate::paths::safe(root, Path::new(&rel)) {
+            return Err(format!("Choose a plain destination without links: {rel}"));
+        }
+    }
+    for (stored, contents) in entries {
         let rel = real_name(&stored);
         let target = root.join(&rel);
         if target.exists() {
@@ -70,7 +78,8 @@ pub fn setup(root: &Path) -> Result<Setup, String> {
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent).map_err(|e| format!("Can't create {}: {e}", parent.display()))?;
         }
-        fs::write(&target, contents).map_err(|e| format!("Can't write {rel}: {e}"))?;
+        if !crate::paths::safe(root, Path::new(&rel)) { return Err(format!("Unsafe destination: {rel}")); }
+        fs::File::create_new(&target).and_then(|mut file| file.write_all(contents)).map_err(|e| format!("Can't write {rel}: {e}"))?;
         report.written.push(rel);
     }
     Ok(report)
@@ -94,11 +103,24 @@ mod tests {
         for (stored, contents) in files() {
             let name = stored.rsplit('/').next().unwrap();
             assert!(!name.starts_with('.') && name != "AGENTS.md", "{stored} is stored under its real name");
-            assert!(!name.starts_with("CLAUDE"), "{stored}: the kit's instructions are AGENTS.md files (ADR-0020)");
+            assert!(!stored.contains("/knowledge/") || stored.contains("/knowledge/kit/"), "{stored}: private notes");
             let text = String::from_utf8_lossy(contents);
             for personal in ["A:/", "A:\\", "//a/", "nyaridev", "nari-games"] {
                 assert!(!text.contains(personal), "{stored} mentions {personal}");
             }
+        }
+    }
+
+    #[test]
+    fn refuses_unsafe_paths() {
+        let temp = Temp::new();
+        assert!(!crate::paths::safe(&temp.0, Path::new("../outside")));
+        #[cfg(unix)]
+        {
+            temp.dir("elsewhere");
+            std::os::unix::fs::symlink(temp.0.join("elsewhere"), temp.0.join(".agents")).unwrap();
+            assert!(setup(&temp.0).is_err());
+            assert!(!temp.0.join("elsewhere/rules").exists());
         }
     }
 

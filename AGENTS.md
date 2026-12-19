@@ -12,6 +12,8 @@ sets up a new WORKSTATION. Public: github.com/nyaridev/workstation.
 If the user wants a workstation set up rather than the app built ("set up this workstation for me"), don't install
 Node or Rust: ask which they mean, recommend the kit, and set it up with `setup-kit.ps1` (`README.md` → "The folder
 layout, or the app?"). `setup-kit.ps1` and `kit.rs` write the same files: change both together.
+Run `python -B scripts/check-kit.py` and `python -B scripts/test-kit.py` for kit changes. Regenerate the
+manifest after review with `python -B scripts/check-kit.py --refresh`. Preserve local findings (ADR-0021).
 The new workstation's GitHub owners are the user's own, never this repo's `nyaridev`.
 
 ## Commands

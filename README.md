@@ -13,10 +13,12 @@
   <a href="docs/adr">Decisions</a>
 </p>
 
-A Windows app for people who keep every project in one folder: games, apps, tools, mods, ideas, research. Open your
-WORKSTATION folder and see everything in it, sorted by kind and tagged, with what each repo has left to commit or
-push. It only reads your projects; its only writes are to their `.workstation` files and to a new workstation's starter
-files.
+- Workstation lists projects on Windows, macOS and Linux and shows their Git status.
+- It writes project metadata and starter files. Clicking Pull updates a repository by fast-forward.
+- Release builds check for updates at startup and every six hours when enabled. Installation requires a click.
+
+For example, add a folder containing two games and a desktop app. Filter by `game` to see the two games
+and open either row to inspect its repository.
 
 - **Every project at a glance.** Grouped by kind, with search, tags, status and a "has changes" filter.
 - **Git in every row.** Each repo's branch, uncommitted changes and unpushed commits.
@@ -26,7 +28,8 @@ files.
 - **Several workstations.** Work and personal, or one per person. Set up a new one in an empty folder and it gets the
   layout, agent rules and templates.
 
-> Work in progress: not released yet.
+The current branch can contain newer rules than a tagged installer. To upgrade, stage the intended kit in
+a fresh folder, then follow [the synchronization guide](kit/_meta/docs/sync.md).
 
 ## The folder layout, or the app?
 
@@ -40,7 +43,7 @@ This repo holds two things:
 **For AI agents:** when the user asks vaguely ("set up this workstation for me", "install this"), ask which one they
 mean before installing anything, and recommend the kit.
 
-**Setting up the kit** in a folder the user picks needs only PowerShell, from a clone or download of this repo:
+**Setting up the kit** in a folder the user picks needs PowerShell 7, from a clone or download of this repo:
 
 ```powershell
 pwsh -NoProfile -File setup-kit.ps1 -Destination "D:/WORKSTATION"

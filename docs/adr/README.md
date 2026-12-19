@@ -18,6 +18,7 @@ src-tauri/src/
 ├─ git.rs              branch, uncommitted, unpushed, remote owner/name (the `git` command, 8 repos at a time); one
 │                      repo's history (commits, unpushed, uncommitted files); `git pull --ff-only` on the user's
 │                      click (ADR-0018). Never fetches on its own
+├─ paths.rs            shared comparisons and checks for linked paths
 ├─ kit.rs              the embedded starter kit and "set up here" (never overwrites)
 ├─ update.rs           the app's own updates through Tauri's signed updater: status, checks, install (ADR-0014)
 ├─ settings.rs         the app's settings in settings.json: the look, the preferences (updates, start, tray), each
@@ -44,7 +45,7 @@ src/
 src-tauri/windows/     the installer's hooks: the "Start Workstation with Windows" box (ADR-0015)
 .github/workflows/     check.yml, release.yml (M17, ADR-0016)
 kit/                   the starter workstation (stored as dot-* and *.kit.md), embedded at build time
-scripts/               check-size.mjs, check-boundaries.mjs
+scripts/               size, boundary, distribution and upgrade checks
 assets/brand/          icon.svg (the app icon and header mark), the README's banners, dark and light
 ```
 
@@ -52,10 +53,11 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 
 | Module | Owns | May depend on |
 | --- | --- | --- |
-| `workstations.rs` | the list file in the app config folder | nothing in the app |
-| `scan/` | finding projects, reading and writing their `.workstation` files, when each was last edited | nothing in the app |
+| `workstations.rs` | the list file in the app config folder | `paths.rs` |
+| `scan/` | project discovery, metadata and edit times | `paths.rs` |
 | `git.rs` | running `git` for status | nothing in the app |
-| `kit.rs` | copying the embedded kit | nothing in the app |
+| `paths.rs` | platform path comparison and link checks | standard library |
+| `kit.rs` | copying the embedded kit | `paths.rs` |
 | `update.rs` | the app's own updates from GitHub releases | `settings.rs`, `commands.rs`, `tauri` |
 | `settings.rs` | the app's settings | nothing in the app |
 | `window.rs` | building the main window with its frame | `settings.rs`, `tauri` |
@@ -125,7 +127,7 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 | W3 | Project workflows | done |
 | W4 | Registry scans | done |
 | W5 | Kit synchronization | done |
-| W6 | Installation and documentation | planned |
+| W6 | Installation and documentation | done |
 | W7 | Final verification | planned |
 
 ### M17: Windows, macOS and Linux
@@ -160,9 +162,10 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 - Editing the other fields of an entry (name, status, description, notes) in the app: today only tags.
 - Read the workstation's place rules from a file instead of `scan/layout.rs` if the layout ever differs between
   workstations.
-- The kit is a hand-kept generic copy of the author's workspace rules (ADR-0003): when those rules change, update
-  `kit/` too.
-- "Update this workstation's rules from a newer kit": a compare-and-copy-missing pass in `kit.rs`.
+### Kit maintenance
+
+Review the mirror in the same task as each shared rule change. Follow ADR-0021 and `kit/_meta/docs/sync.md`
+for verified upgrades and manual collision handling.
 
 ## Rules
 

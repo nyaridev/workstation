@@ -53,15 +53,7 @@ fn file(config_dir: &Path) -> PathBuf {
     config_dir.join(FILE_NAME)
 }
 
-/// A path as `os` compares it: case is ignored on Windows and macOS, `\` and `/` are alike on Windows only, and a
-/// trailing separator never counts.
-fn compare_form(os: &str, path: &str) -> String {
-    match os {
-        "windows" => path.replace('/', "\\").trim_end_matches('\\').to_lowercase(),
-        "macos" => path.trim_end_matches('/').to_lowercase(),
-        _ => path.trim_end_matches('/').to_string(),
-    }
-}
+use crate::paths::compare_form;
 
 fn same_root(a: &Path, b: &Path) -> bool {
     let form = |p: &Path| compare_form(std::env::consts::OS, &p.to_string_lossy());
@@ -116,7 +108,9 @@ fn insert(saved: &mut Saved, root: &Path) -> PathBuf {
 // ── Public API ────────────────────────────
 /// True when `root` holds a `.workstation`.
 pub fn is_workstation(root: &Path) -> bool {
-    root.join(MARKER).is_file()
+    crate::paths::safe(root, Path::new(MARKER)) && fs::read_to_string(root.join(MARKER)).ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text.trim_start_matches('\u{feff}')).ok())
+        .is_some_and(|v| v == serde_json::json!({"version": 1}))
 }
 
 /// The saved workstations, or an empty list on first run.
@@ -160,7 +154,7 @@ mod tests {
     impl Temp {
         /// Makes `<temp>/<name>` a workstation root and returns it.
         fn workstation(&self, name: &str) -> PathBuf {
-            self.file(&format!("{name}/{MARKER}"), "");
+            self.file(&format!("{name}/{MARKER}"), r#"{"version":1}"#);
             self.0.join(name)
         }
     }
@@ -245,7 +239,7 @@ mod tests {
         let config = temp.0.join("config");
         let home = temp.workstation("home");
         add(&config, &home).unwrap();
-        fs::remove_file(home.join(MARKER)).unwrap();
+        fs::rename(home.join(MARKER), home.join("held")).unwrap();
         assert!(!list(&config).unwrap().workstations[0].available);
     }
 

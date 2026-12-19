@@ -6,7 +6,7 @@
 - Tauri plugins (updater, autostart, single-instance) are called from Rust; the window gets no plugin permissions for
   them, only commands. The single-instance plugin is registered first.
 - Code that differs per system uses `cfg(target_os = ...)` or `cfg(windows)`, and compiles on Windows, macOS and Linux
-  (CI checks all three, ADR-0016). Compare paths with `workstations.rs`'s per-system rule, never by hand.
+  (CI checks all three, ADR-0016). Compare paths with the shared `paths.rs` comparison, never by hand.
 - The main window is built in `window.rs` with the frame `settings.rs`'s look picks (ADR-0009): `custom` is
   `decorations(false)`, `native` the system frame. Windows come from Rust, never from `tauri.conf.json`.
 - Hide the main window with `window::hide` and show it with `window::bring_forward`: they hide and show its webview

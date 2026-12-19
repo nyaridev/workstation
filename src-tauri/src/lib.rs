@@ -3,6 +3,7 @@
 mod commands;
 mod git;
 mod kit;
+mod paths;
 mod scan;
 mod settings;
 mod start;

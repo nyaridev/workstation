@@ -74,7 +74,7 @@ fn walk(root: &Path, rel: &str, depth: usize, out: &mut Vec<String>) {
     let Ok(read) = fs::read_dir(root.join(rel)) else { return };
     for entry in read.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        if !entry.file_type().is_ok_and(|t| t.is_dir()) || name.starts_with('_') || SKIP.contains(&name.as_str()) {
+        if !entry.file_type().is_ok_and(|t| t.is_dir()) || !crate::paths::plain(&entry.path()) || name.starts_with('_') || SKIP.contains(&name.as_str()) {
             continue;
         }
         let path = format!("{rel}{name}/");
@@ -95,6 +95,7 @@ fn file_of(root: &Path, path: &str) -> std::path::PathBuf {
 
 // One project's file as an entry, its path set from where it is.
 fn read_one(root: &Path, path: &str) -> Result<Entry, String> {
+    if !crate::paths::plain(&file_of(root, path)) { return Err("linked metadata".into()); }
     let text = fs::read_to_string(file_of(root, path)).map_err(|e| format!("can't be read: {e}"))?;
     let mut entry: Entry = serde_json::from_str(&text).map_err(|e| format!("can't be read: {e}"))?;
     entry.path = path.to_string();
@@ -108,7 +109,8 @@ fn write(root: &Path, path: &str, value: &Value) -> Result<(), String> {
     text.push('\n');
     let file = file_of(root, path);
     let temp = file.with_extension("tmp");
-    fs::write(&temp, text)
+    use std::io::Write;
+    fs::File::create_new(&temp).and_then(|mut f| f.write_all(text.as_bytes()))
         .and_then(|()| fs::rename(&temp, &file))
         .map_err(|e| format!("Can't save {path}{FILE_NAME}: {e}"))
 }
@@ -170,10 +172,9 @@ fn normalize_path(path: &str) -> Result<String, String> {
 }
 
 // ── Public API ────────────────────────────
-// shortcut: compares as Windows does (case and slashes ignored); fine until the app runs on another OS.
-/// True when two project paths name the same folder.
+/// Compare project paths with the same platform rules as workstation roots.
 pub fn same_path(a: &str, b: &str) -> bool {
-    let norm = |p: &str| p.replace('\\', "/").trim_end_matches('/').to_lowercase();
+    let norm = |p: &str| crate::paths::compare_form(std::env::consts::OS, p);
     norm(a) == norm(b)
 }
 
@@ -204,7 +205,7 @@ pub fn add(root: &Path, mut entry: Entry) -> Result<(), String> {
         return Err(format!("Unknown kind \"{}\" or status \"{}\".", entry.kind, entry.status));
     }
     check_tags(&entry.tags)?;
-    if !root.join(&entry.path).is_dir() {
+    if !crate::paths::safe(root, &Path::new(&entry.path).join(FILE_NAME)) || !root.join(&entry.path).is_dir() {
         return Err(format!("{} isn't a folder in this workstation.", entry.path));
     }
     if file_of(root, &entry.path).exists() {
@@ -218,6 +219,7 @@ pub fn add(root: &Path, mut entry: Entry) -> Result<(), String> {
 pub fn set_tags(root: &Path, path: &str, tags: Vec<String>) -> Result<(), String> {
     check_tags(&tags)?;
     let path = normalize_path(path)?;
+    if !crate::paths::safe(root, &Path::new(&path).join(FILE_NAME)) { return Err("Unsafe metadata path".into()); }
     let text = match fs::read_to_string(file_of(root, &path)) {
         Ok(text) => text,
         Err(e) if e.kind() == ErrorKind::NotFound => return Err(format!("{path} has no {FILE_NAME}.")),

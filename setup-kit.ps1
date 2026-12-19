@@ -14,7 +14,22 @@ $ErrorActionPreference = "Stop"
 
 $kit = Join-Path $PSScriptRoot "kit"
 $Destination = [IO.Path]::GetFullPath($Destination)
-New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+function Assert-PlainDestination([string]$path) {
+    $entry = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+    if ($entry -and ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Choose a destination without links: $path"
+    }
+}
+
+function Assert-KitTarget([string]$relative) {
+    Assert-PlainDestination $Destination
+    $path = $Destination
+    foreach ($part in $relative.Split('/')) {
+        if ($part -in @('', '.', '..') -or $part.Contains(':')) { throw "Invalid kit name $relative" }
+        $path = Join-Path $path $part
+        Assert-PlainDestination $path
+    }
+}
 
 # The real name of a stored kit path: dot-agents/rules -> .agents/rules, AGENTS.kit.md -> AGENTS.md
 function Get-RealName([string]$stored) {
@@ -30,12 +45,14 @@ $files = @(Get-ChildItem -LiteralPath $kit -Recurse -File | ForEach-Object {
 })
 $files += [pscustomobject]@{ Source = Join-Path $PSScriptRoot "docs/workstation-file.md"; Rel = "_meta/docs/workstation-file.md" }
 
+foreach ($file in $files) { Assert-KitTarget $file.Rel }
 $written = 0; $skipped = @()
 foreach ($file in $files) {
 	$target = Join-Path $Destination $file.Rel
 	if (Test-Path -LiteralPath $target) { $skipped += $file.Rel; continue }
 	New-Item -ItemType Directory -Force -Path (Split-Path $target -Parent) | Out-Null
-	Copy-Item -LiteralPath $file.Source -Destination $target
+	Assert-KitTarget $file.Rel
+	[IO.File]::Copy($file.Source, $target, $false)
 	$written++
 }
 

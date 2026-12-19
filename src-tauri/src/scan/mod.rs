@@ -17,10 +17,10 @@ use std::path::{Component, Path, PathBuf};
 
 // ── Constants ─────────────────────────────
 /// A folder with one of these has its own docs or agent rules, so it's worth showing inside its project.
-const IMPORTANT: [&str; 3] = ["README.md", "AGENTS.md", "CLAUDE.md"];
+const IMPORTANT: [&str; 2] = ["README.md", "AGENTS.md"];
 
 // ── Types ─────────────────────────────────
-/// A folder inside a project worth showing on its own: a repo, or one with its own README, AGENTS.md or CLAUDE.md.
+/// A folder inside a project worth showing on its own: a repo, or one with its own README or AGENTS.md.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Folder {
@@ -152,7 +152,7 @@ fn folders(root: &Path, project: &str, projects: &[String]) -> Vec<Folder> {
     }
     let mut folders: Vec<Folder> = read
         .flatten()
-        .filter(|e| e.path().is_dir())
+        .filter(|e| crate::paths::plain(&e.path()) && e.path().is_dir())
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
             let inner = e.path();
@@ -195,7 +195,7 @@ pub fn scan(root: &Path) -> Scan {
 pub fn folder(root: &Path, path: &str) -> Result<PathBuf, String> {
     let inside = Path::new(path).components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir));
     let full = root.join(path);
-    if !inside || !full.is_dir() {
+    if !inside || !crate::paths::safe(root, Path::new(path)) || !full.is_dir() {
         return Err(format!("{path} isn't a folder in this workstation."));
     }
     Ok(full)

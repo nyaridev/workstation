@@ -53,9 +53,9 @@ fn children(dir: &Path, skip_hidden: bool) -> Vec<String> {
     let Ok(entries) = fs::read_dir(dir) else { return Vec::new() };
     let mut names: Vec<String> = entries
         .filter_map(Result::ok)
-        .filter(|e| e.path().is_dir())
+        .filter(|e| crate::paths::plain(&e.path()) && e.path().is_dir())
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|name| !SKIP.contains(&name.as_str()) && !(skip_hidden && name.starts_with('.')))
+        .filter(|name| !name.starts_with('_') && !SKIP.contains(&name.as_str()) && !(skip_hidden && name.starts_with('.')))
         .collect();
     names.sort();
     names
@@ -63,6 +63,7 @@ fn children(dir: &Path, skip_hidden: bool) -> Vec<String> {
 
 // Relative folder paths `depth` levels below `rel` (which ends with a slash).
 fn walk(root: &Path, rel: &str, depth: usize) -> Vec<String> {
+    if !crate::paths::safe(root, Path::new(rel)) { return Vec::new(); }
     let names = children(&root.join(rel), true);
     if depth == 1 {
         return names.into_iter().map(|name| format!("{rel}{name}/")).collect();
@@ -202,6 +203,7 @@ mod tests {
             "emulators/nostale/_game",
             "apps/desktop/prepkit/src",
             "apps/web/.cache",
+            "tools/_dump",
             "tools/rename",
             "frameworks/agent-kit",
             "frameworks/ume/.github-private",
