@@ -139,6 +139,46 @@
       "name": "K3 Kit and scan check",
       "done": true,
       "description": "The kit ships it; scan-projects.ps1 checks it."
+    },
+    {
+      "name": "W0 Baseline checks",
+      "done": true,
+      "track": "Maintenance"
+    },
+    {
+      "name": "W1 Safe templates and moves",
+      "done": false,
+      "track": "Maintenance"
+    },
+    {
+      "name": "W2 Portable rules",
+      "done": false,
+      "track": "Maintenance"
+    },
+    {
+      "name": "W3 Project workflows",
+      "done": false,
+      "track": "Maintenance"
+    },
+    {
+      "name": "W4 Registry scans",
+      "done": false,
+      "track": "Maintenance"
+    },
+    {
+      "name": "W5 Kit synchronization",
+      "done": false,
+      "track": "Maintenance"
+    },
+    {
+      "name": "W6 Installation and documentation",
+      "done": false,
+      "track": "Maintenance"
+    },
+    {
+      "name": "W7 Final verification",
+      "done": false,
+      "track": "Maintenance"
     }
   ]
 }

@@ -91,30 +91,42 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 | [0018](0018-compact-rows-and-pull-by-hand.md) | Compact project rows, and pulling a repo by hand | Accepted |
 | [0019](0019-a-workstation-file-per-project.md) | Each project has its own .workstation file | Accepted |
 | [0020](0020-kit-instructions-for-any-agent.md) | The kit's instructions work with any agent | Accepted |
+| [0021](0021-kit-upgrades.md) | Preserve local work during kit upgrades | Accepted |
 
 ## Milestones
 
 | Milestone | Goal | Status |
 | --- | --- | --- |
-| M0 | Scaffold, ADRs, rules, size check | done |
-| M1 | Workstations: saved list, add, switch, remove, switcher | done |
-| M2 | Project list: scan + `projects.json`, grouped list, tag and text filters, flags, open folder | done |
-| M3 | Live updates: the watcher | done |
-| M4 | Registry writes: the Register button and the tag editor | done |
-| M5 | Git status per repo | done |
-| M6 | Starter kit and first-run setup | done |
-| M7 | Release prep: app icon, README, manual check list, release build | done |
-| M8 | Custom title bar | done (real window: `docs/manual-check.md` → 2) |
-| M9 | Self-update from GitHub releases | done (real install: `docs/manual-check.md` → 8, after the first release) |
-| M10 | Window and settings in Rust, the liquid backdrop (ADR-0009) | done (real window: the owner checks the frame and the liquid) |
-| M11 | Scrappy's header, views and the Settings view (ADR-0010) | done (real window: `docs/manual-check.md` → 2) |
-| M12 | Every control from iro-ui: rows, tooltips, context menus (ADR-0010, ADR-0011; iro-ui v1.3.0) | done |
-| M13 | Header and banners like Scrappy's (ADR-0012) | done |
-| M14 | Settings in tabs: Workstations, App (ADR-0013) | done |
-| M15 | Updates through Tauri's signed updater, the update banner (ADR-0014) | done (real update: `docs/manual-check.md` → 8, after the first release) |
-| M16 | Start with the system, close to the tray, one copy (ADR-0015) | done (start entry and installer box: `docs/manual-check.md` → 9, after M17) |
-| M17 | Windows, macOS and Linux: cross-platform fixes, installers, GitHub Actions (ADR-0016) | done (macOS and Linux checked by CI once pushed; installers: `docs/manual-check.md` → 7, 9) |
-| M18 | Verify and polish, then release | done (v1.0.0) |
+| M0 | Scaffold, ADRs and rules | done |
+| M1 | Workstations | done |
+| M2 | Project list | done |
+| M3 | Live updates | done |
+| M4 | Registry writes | done |
+| M5 | Git status | done |
+| M6 | Starter kit | done |
+| M7 | Release prep | done |
+| M8 | Custom title bar | done |
+| M9 | Self-update | done |
+| M10 | Window and settings in Rust | done |
+| M11 | Scrappy's header and views | done |
+| M12 | Every control from iro-ui | done |
+| M13 | Header and banners | done |
+| M14 | Settings in tabs | done |
+| M15 | Signed updates | done |
+| M16 | Tray and start with the system | done |
+| M17 | Installers for every system | done |
+| M18 | Verify, polish and release | done |
+| K1 | Milestones in the app | done |
+| K2 | Format and agent rules | done |
+| K3 | Kit and scan check | done |
+| W0 | Baseline checks | done |
+| W1 | Safe templates and moves | planned |
+| W2 | Portable rules | planned |
+| W3 | Project workflows | planned |
+| W4 | Registry scans | planned |
+| W5 | Kit synchronization | planned |
+| W6 | Installation and documentation | planned |
+| W7 | Final verification | planned |
 
 ### M17: Windows, macOS and Linux
 
