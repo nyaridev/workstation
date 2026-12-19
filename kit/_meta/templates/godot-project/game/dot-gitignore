@@ -8,4 +8,8 @@
 *.pck
 
 # Local
+.env
+.env.*
+!.env.example
+/_dump/
 .claude/settings.local.json

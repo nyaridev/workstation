@@ -68,19 +68,18 @@ Then fill in the HTML-comment prompts in the new `AGENTS.md`/`README.md` with wh
   templates, so check after them.
 - `scan-projects.ps1` must print no `not listed` line for the new project.
 
-## 5. Its .workstation and _dump/
+## 5. Register once
 
-Apply the `workstation-file` and `dump` templates to the project's main folder (the repo's root; the home's for a
-game, mod or emulator home; the folder itself otherwise), with `-Merge`, `-Title` and `-Owner`. `dump` writes its
-`_dump/` (`.agents/rules/safety.md`); when the main folder is a repo, check that its `.gitignore` lists `/_dump/`.
-Then fill in `kind`, `stack`, a one-sentence `description` and `tags` (`.agents/rules/registry.md`). Status is
-`concept` for ideas, `researching` for research and `prototyping` for everything else. If the recipe already made the
-repo's first commit, commit the `.workstation` on its own as `add .workstation`.
+Follow `.agents/rules/registry.md`. Skip sandbox experiments, library sets, brands and individual scripts.
+Register the shared scripts repo only once. Use the home for games, mods and emulators. Apply `workstation-file`
+with `-Merge` only when missing. Complete every field and validate before committing. Use `null` for plain folders,
+`local` for repos without a remote. Create `_dump/` on demand and ignore it at the repo root.
 
-## 6. Git (repos only)
+## 6. Finish Git once
 
-Run `git init` in the repo folder (`game/` for a game home). Commit everything (the repo's `.workstation` too) as
-`scaffold from the WORKSTATION templates`, with no AI co-author lines. Don't add a remote here.
+Follow the recipe within the intended repo. Initialize only when required and missing. Review paths, ignored
+secrets, ownership and the staged diff. Commit just the intended scaffold once, including eligible metadata.
+If already committed, commit only outstanding authorized files. Keep work local unless separately authorized.
 
 ## 7. Offer the next steps
 

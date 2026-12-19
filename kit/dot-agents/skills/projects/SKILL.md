@@ -14,11 +14,8 @@ argument-hint: "[category or filter]"
    - repos with uncommitted changes or unpushed commits;
    - sandbox folders untouched for 60+ days;
    - **not listed** folders: rules below a home or suite that its own agent files don't point to.
-3. **Fix the files** without asking (`.agents/rules/registry.md`): write a `.workstation` for each project without
-   one, with kind, stack and owner read from the folder, and correct files that disagree with the disk or GitHub. Say
-   what changed.
-   - Offer the rest: for each `not listed` folder, a row in that home's `AGENTS.md` map
-     (`.agents/rules/instructions.md`), and `/archive-project` for stale work.
+3. **Report only** for listings, searches and checks. Repair only the named scope when the user requests repairs.
+   Preserve unknown fields, local findings and milestones. Report conflicts, unreadable files and uncertain ownership.
 4. **Filters:** with a filter in `$ARGUMENTS` ("roblox", "partner", "in-development"), answer from the scan's
    `-Json` output (each project's tags, kind, status and owner) directly.
 5. **Other folders:** to see what's in a folder outside the workstation, run `scan-projects.ps1 -Root <folder>`.

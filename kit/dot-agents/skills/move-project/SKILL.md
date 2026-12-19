@@ -20,13 +20,17 @@ then do steps 6 and 8.
    - For a game home, create the home first:
      `new-from-template.ps1 -Template game-home,game-<engine> -Destination <home> -Name <name>`. If the project already
      has its own `AGENTS.md` or `CLAUDE.md` at its root, merge it into the templated `AGENTS.md`.
-   - Copy each piece with robocopy, skipping folders that can be rebuilt (exit codes 0–7 mean success):
-     `robocopy "<src>" "<dst>" /E /COPY:DAT /DCOPY:DAT /XD node_modules .venv venv target .godot __pycache__ /R:1 /W:1 /NFL /NDL /NP`
+   - Check the destination is new or contains only the planned scaffold. Stop on collisions. Inventory hidden
+     files and links first. Stop for linked worktrees, submodules or unclassified links. Never follow links.
+   - On Windows use `robocopy "<src>" "<dst>" /E /XJ /SL /XC /XN /XO /COPY:DAT /DCOPY:DAT /R:1 /W:1`
+     with `/XD` only for confirmed disposable outputs. Investigate extras and mismatches, stop on failures.
+     Elsewhere copy without dereferencing links or overwriting anything.
    - Loose files (`*.rbxl` saves, `.jsx` scripts) are copied, never moved.
 5. **Verify:**
    - each repo's `git rev-parse HEAD` matches the original;
    - `git status --short` matches;
-   - file counts match, apart from the skipped folders.
+   - compare the relative paths and sizes of all included files. Verify important source files by hash
+     when permitted. Account for every skipped file and report anything unverified.
 6. **Fix hard-coded paths.** Search the copy for its old location (both slash styles) in
    its agent files (`AGENTS.md`, `.agents/`, `CLAUDE.md`, `.claude/`), configs and scripts.
    - Replace them with the new paths. Inside a repo, follow `AGENTS.md` → Paths: paths become relative, and tool
@@ -38,4 +42,4 @@ then do steps 6 and 8.
 7. **Rebuild** what was skipped, if the user wants: `pnpm install`, `uv sync`, `rokit install`, a Godot import.
 8. **Its `.workstation`** (`.agents/rules/registry.md`): write one in the project's main folder if it has none, with
    where it came from in `notes` (by name, never a path).
-9. **The original stays.** Tell the user it's safe to remove it themselves once they've opened the new copy.
+9. **The original stays.** Report verification and any omissions. The user decides what to retain.

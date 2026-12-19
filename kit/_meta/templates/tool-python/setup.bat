@@ -1,5 +1,5 @@
 @echo off
-title {{Title}} - Setup
+title {{Name}} - Setup
 cd /d "%~dp0"
 
 where uv >nul 2>&1

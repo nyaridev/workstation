@@ -1,5 +1,5 @@
 @echo off
-title {{Title}}
+title {{Name}}
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (

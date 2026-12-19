@@ -6,15 +6,15 @@ the milestone format: read it before writing or editing one. New files start fro
 
 ## Keeping it current
 
-- **Update it without asking,** in any session, even one opened on a project folder: write, fix or update a
-  project's `.workstation` in the same task as the change, then say what changed in one line.
+- Listings and audits never write. Maintain the changed project's metadata with approved implementation work.
+  Report unrelated problems separately. Never silently reconstruct an unreadable file or change an archive.
 - **It matches reality.** When a file disagrees with the disk or GitHub, fix the file: `owner` is the main repo's
   GitHub owner (`local` with no remote), and the `public` tag is there exactly when that repo is public
-  (`gh repo view <owner>/<repo> --json visibility`). Fix a mismatch in the same task that causes or notices it.
+  (`gh repo view <owner>/<repo> --json visibility`). Report uncertainty when offline.
 - **It's committed, so it may be public:** `notes` never name paths on this machine (`AGENTS.md` → Paths).
 - **A mod or emulator home's** `notes` lists its mods or emulators.
 - **Tags:** reuse ones already in use before inventing new ones. Partner games get `partner`, client work `client`.
-- `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1` checks every file. Fix each "invalid" or "no .workstation"
+- `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1` checks every file. Report each "invalid" or "no .workstation"
   line it reports.
 
 ## Milestones

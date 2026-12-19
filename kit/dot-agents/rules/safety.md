@@ -5,9 +5,9 @@
 - **Agents delete nothing:** not projects, assets, saves, sandbox folders, or originals after a move. Say what can be
   removed, and let the user remove it.
 - **What a project no longer uses moves to its `_dump/`,** at the same path inside it (`src/old.ts` →
-  `_dump/src/old.ts`), so nothing gets overwritten. Code cut from inside a file is an ordinary edit. The user empties
+  `_dump/src/old.ts`), using a unique suffix on collision. Code cut from inside a file is an ordinary edit. The user empties
   it.
-  - Every project has a `_dump/` in its main folder, beside its `.workstation`; create it when it's missing.
+  - Keep discarded files in `_dump/` in its main folder, beside its `.workstation`; create it on first use.
   - It never goes in git: a repo lists `/_dump/` in `.gitignore`, or in `.git/info/exclude` when the user doesn't own
     the repo. A game home's `_dump/` sits beside `game/`, outside the repo.
   - When a test runner or linter would pick it up, exclude it in that tool's config.
@@ -19,6 +19,8 @@
   - **macOS and Linux:** `rm -rf "<path>"` in bash or zsh.
 
 ## Moving
+
+Check for links, target collisions, uncommitted changes and unpushed work before every move. Stop on uncertainty.
 
 - **Within the workstation** (archive, promote, re-file), `Move-Item` renames on the same drive. If a running app
   watches the folder (a dev server, a desktop app), copy instead and let the user remove the old one.
