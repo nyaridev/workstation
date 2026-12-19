@@ -12,13 +12,13 @@ then do steps 6 and 8.
 1. **Source and target.** Route the project with `AGENTS.md` and `_meta/docs/where-things-go.md`, and work out how
    its pieces split: repo → `game/`, art and sound sources → `assets/`, place saves → `saves/`, and so on.
 2. **Inspect** every repo inside the project:
-   - Run `git status --short`, and check for unpushed commits with `git log @{u}..` when there's an upstream.
+   - Run `git status --short`, and check for unpushed commits with `git log "@{u}.."` when there's an upstream.
    - If anything is dirty or unpushed, tell the user and ask before going on.
    - Note the size: `Get-ChildItem -Recurse -File | Measure-Object Length -Sum`.
 3. **Confirm once:** the piece-by-piece plan, the size, and (from outside) that the original stays untouched.
 4. **Copy.**
    - For a game home, create the home first:
-     `new-from-template.ps1 -Template game-home,game-<engine> -Destination <home> -Name <name>`. If the project already
+     `new-from-template.ps1 -Template game-home -Destination <home> -Name <name>`. Add an engine overlay only if it exists. If the project already
      has its own `AGENTS.md` at its root, merge it into the templated `AGENTS.md`.
    - Check the destination is new or contains only the planned scaffold. Stop on collisions. Inventory hidden
      files and links first. Stop for linked worktrees, submodules or unclassified links. Never follow links.

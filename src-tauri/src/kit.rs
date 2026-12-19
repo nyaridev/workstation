@@ -60,6 +60,9 @@ pub fn setup(root: &Path) -> Result<Setup, String> {
     if !root.is_dir() {
         return Err(format!("{} isn't a folder.", root.display()));
     }
+    if root.join(".workstation").try_exists().map_err(|e| e.to_string())? && !crate::workstations::is_workstation(root) {
+        return Err("This folder has a project record or an invalid workstation marker. Choose another folder.".into());
+    }
     let mut report = Setup { written: Vec::new(), skipped: Vec::new() };
     let entries = files();
     for (stored, _) in &entries {
@@ -122,6 +125,14 @@ mod tests {
             assert!(setup(&temp.0).is_err());
             assert!(!temp.0.join("elsewhere/rules").exists());
         }
+    }
+
+    #[test]
+    fn refuses_a_project_before_writing_anything() {
+        let temp = Temp::new();
+        temp.file(".workstation", r#"{"name":"Local project"}"#);
+        assert!(setup(&temp.0).is_err());
+        assert_eq!(fs::read_dir(&temp.0).unwrap().count(), 1);
     }
 
     #[test]

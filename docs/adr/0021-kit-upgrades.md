@@ -17,7 +17,7 @@ Replacing the installation is simpler but loses work. Preserving collisions requ
 ## Contract
 
 - `paths.rs` owns platform comparisons and checks for linked components. Installation validates destinations
-  and opens missing files exclusively. The root marker is `{"version":1}`. Never point setup at a project.
+  and opens missing files exclusively. The root marker is `{"version":1}`. Reject an existing project record or invalid marker before writing any file.
 - A clean distribution carries `_meta/kit-v1.json`. Its ordered path map covers the decoded contents and the
   registry guide. Checksums normalize CRLF. Verify provenance separately before using a distribution.
 - `sync-kit.py` previews first. With `--apply` it adds missing files. Only an explicit trusted `--previous`

@@ -4,7 +4,7 @@
 	  pwsh -NoProfile -File setup-kit.ps1 -Destination D:/WORKSTATION
 
 	Copies every file from kit/ under its real name (dot-agents/ -> .agents/, AGENTS.kit.md -> AGENTS.md) plus
-	docs/workstation-file.md as _meta/docs/workstation-file.md. Never overwrites a file that's already there, so it's safe to run on a folder that has content. Needs nothing installed beyond PowerShell.
+	docs/workstation-file.md as _meta/docs/workstation-file.md. Never overwrites a file that's already there, so it's safe to run on a folder that has content. Requires PowerShell 7.
 #>
 param(
 	[Parameter(Mandatory)][string]$Destination
@@ -29,6 +29,18 @@ function Assert-KitTarget([string]$relative) {
         $path = Join-Path $path $part
         Assert-PlainDestination $path
     }
+}
+
+Assert-KitTarget '.workstation'
+$marker = Join-Path $Destination '.workstation'
+if (Test-Path -LiteralPath $marker) {
+    $record = [System.Text.Json.JsonDocument]::Parse([IO.File]::ReadAllText($marker), [System.Text.Json.JsonDocumentOptions]::new())
+    try {
+        $fields = @($record.RootElement.EnumerateObject())
+        if ($fields.Count -ne 1 -or $fields[0].Name -cne 'version' -or $fields[0].Value.GetRawText() -cne '1') {
+            throw 'This folder has a project record or an invalid workstation marker. Choose another folder.'
+        }
+    } finally { $record.Dispose() }
 }
 
 # The real name of a stored kit path: dot-agents/rules -> .agents/rules, AGENTS.kit.md -> AGENTS.md

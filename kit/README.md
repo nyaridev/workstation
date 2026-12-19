@@ -3,8 +3,8 @@
 - This folder is your home for every project: games, mods, apps, tools, frameworks, assets, ideas and research.
 - Open your agent here and say what you want; one of seven skills puts it in the right place.
 - Every project has a fixed home by what it is, so anything can be found again by kind.
-- Nothing gets deleted, and nothing reaches GitHub without your yes; new repos are always private.
-- The layout and rules are a starting point: when you work differently, your agent updates the rule.
+- Nothing gets deleted, and GitHub writes require your yes; new repos are always private.
+- Adapt the starter rules to your workflow. Review shared changes and keep private findings separate.
 
 ## Example: a new Roblox game
 
@@ -14,15 +14,15 @@ You say "New Roblox game called Fish Dive". `/new-project` then:
    to continue a match instead.
 2. Shows one plan to confirm: `games/roblox/fish-dive/`, the owner from your `AGENTS.md`, and what gets created.
 3. Makes `games/roblox/` with its rules, since this is your first Roblox game.
-4. Writes the game home: `AGENTS.md`, `docs/`, `assets/`, `saves/` and `_dump/`.
+4. Writes the game home: `AGENTS.md`, `docs/`, `assets/` and `saves/`.
 5. Makes `game/` a Rojo project, builds the place `fish-dive.rbxl` and commits it.
 6. Registers the game in `fish-dive/.workstation`, and asks before creating a private GitHub repo.
 
 ## First steps
 
-1. Fill in the GitHub owners table in `AGENTS.md` (Names and owners) with your own account and orgs, and delete the
+1. Fill in the GitHub owners table in `AGENTS.md` (Names and owners) with your own account and orgs, and omit the
    rows you don't need. `gh api user --jq .login` shows your GitHub username.
-2. Delete the categories you won't use, and set your own stacks (Make it yours, below).
+2. Choose the categories you will use, and set your own stacks (Make it yours, below).
 3. Connect your machine to this folder (Set up a machine, below), so every session knows about it, not only the ones
    opened here.
 4. Open the Workstation app and add this folder, or keep using it with your agent alone.
@@ -69,7 +69,7 @@ Follow `_meta/docs/sync.md`. Stage a clean kit separately and preview the change
 
 ## Make it yours
 
-- **Folders:** keep the categories you use, delete the rest, and add your own. A new category gets an `AGENTS.md`
+- **Folders:** use the categories you need and add your own. A new category gets an `AGENTS.md`
   with its rules and a row in `_meta/docs/where-things-go.md`.
 - **Stacks and engines are defaults:** the app stack in `apps/AGENTS.md`, the Python shape in `tools/AGENTS.md`, and
   the Roblox and Godot recipes in `/new-project`. Swap in the tools you use.

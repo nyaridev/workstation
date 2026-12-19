@@ -25,7 +25,7 @@ made and versioned, and what git must ignore or commit for this engine. -->
 
 ## What's known about {{Engine}}
 
-What you learn about the engine (a quirk, a limit, how to do something) goes in `.agents/knowledge/`, one topic per file,
+What you learn about the engine (a quirk, a limit, how to do something) goes in `.agents/knowledge/local/`, one topic per file,
 so the next game has it. Read a file when its row fits the task:
 
 | Read `games/{{Name}}/.agents/knowledge/` | When |

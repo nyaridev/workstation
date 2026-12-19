@@ -22,12 +22,12 @@ before relying on them. Do not publish local notes automatically.
 
 - **Only what an agent can't see for itself.** No folder tours, restated configs or steps it would take anyway.
 - **Give the reason** with a rule that isn't obvious, so an agent can judge the case the rule didn't foresee.
-- **A check beats a sentence.** What a linter, test or permission can enforce goes there instead.
+- **Automate recurring risks.** Prefer reliable existing checks. Keep safety boundaries and judgment calls explicit.
 - **Each rule lives once, at its own level.** Never repeat a parent's rule, copy a repo's rules into its home, or
   `@import` a subfolder's file into a parent's: imports load in every session below, and different repos' rules clash.
 - **Keep an `AGENTS.md` under 200 lines.** Move what only some tasks need to `.agents/`, and add its row: the file, and
   when to read it.
-- **Remove what's outdated** when you notice it: a workaround for a fixed bug, a path that moved.
+- **Correct outdated guidance** within scope. Preserve local findings with their version and flag conflicting advice.
 
 ## Keeping it findable
 

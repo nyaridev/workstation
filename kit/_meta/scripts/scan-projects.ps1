@@ -17,7 +17,7 @@
 	Each project's .workstation (in its main folder) is read and checked; sandbox experiments get none, and archived
 	folders aren't flagged for having none.
 
-	It also checks that each game home, mod home, emulator home and suite lists, in its AGENTS.md, every
+	With -Details it also checks that each game home, mod home, emulator home and suite lists, in its AGENTS.md, every
 	folder below it that has its own agent files (.agents/rules/instructions.md), since those don't load from there.
 #>
 param(
@@ -33,7 +33,7 @@ $ErrorActionPreference = "Stop"
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $inventory = [bool]$Root
 if (-not $Root) { $Root = $workspace }
-$Root = [IO.Path]::GetFullPath($Root).TrimEnd("\","/")
+$Root = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($Root))
 
 $skipNames = @("node_modules", ".venv", "venv", "__pycache__", ".godot", "target", ".git", "Library", "Temp", "obj", "_dump")
 $results = [System.Collections.Generic.List[object]]::new()
@@ -41,13 +41,14 @@ $results = [System.Collections.Generic.List[object]]::new()
 #%%%%%%%%%%%%%%%%%%%% Helpers
 
 # The path from the scanned root, with forward slashes and a trailing slash
-function Get-Relative([string]$path) { ($path.Substring($Root.Length).TrimStart("\","/") -replace "\\", "/") + "/" }
+function Get-Relative([string]$path) { ([IO.Path]::GetRelativePath($Root, $path) -replace "\\", "/") + "/" }
 
 function Test-Repo([string]$path) { Test-Path -LiteralPath (Join-Path $path ".git") }
 
 # The visible sub-folders of a folder, or nothing when it doesn't exist
 function Get-Children([string]$path) {
-	if (-not (Test-Path -LiteralPath $path)) { return @() }
+	if (-not (Test-Path -LiteralPath $path -PathType Container)) { return @() }
+    if ((Get-Item -LiteralPath $path -Force).LinkType) { return @() }
 	@(Get-ChildItem -LiteralPath $path -Directory -Force | Where-Object { -not $_.LinkType -and $_.Name -notmatch "^[_.]" -and $skipNames -notcontains $_.Name })
 }
 
@@ -152,7 +153,7 @@ function Find-Projects([string]$base, [bool]$archived) {
 			foreach ($repo in Find-Repos $framework.FullName 1) { Add-Project $repo "${prefix}framework" "repo" }
 		}
 	}
-	if (& $wanted "assets") {
+	if ((& $wanted "assets") -and (Test-Path -LiteralPath (Join-Path $base assets)) -and -not (Get-Item -LiteralPath (Join-Path $base assets) -Force).LinkType) {
 		foreach ($pack in Get-Children (Join-Path $base "assets\packs")) { Add-Project $pack.FullName "${prefix}asset-pack" "plain" }
 	}
 	if (& $wanted "ideas") {
@@ -175,7 +176,10 @@ if ($inventory) {
 }
 else {
 	Find-Projects $Root $false
-	if (-not $Category -or $Category -eq "archive") { Find-Projects (Join-Path $Root "archive") $true }
+	$archive = Join-Path $Root "archive"
+    if ((-not $Category -or $Category -eq "archive") -and (Test-Path -LiteralPath $archive) -and -not (Get-Item -LiteralPath $archive -Force).LinkType) {
+        Find-Projects $archive $true
+    }
 	if (-not $Category -or $Category -eq "sandbox") {
 		foreach ($experiment in Get-Children (Join-Path $Root "sandbox")) { Add-Project $experiment.FullName "sandbox" "plain" }
 	}
@@ -193,7 +197,13 @@ $invalid = @()
 $unregistered = @()
 $stale = @()
 if (-not $inventory) {
-	if (-not (Test-Path -LiteralPath (Join-Path $Root ".workstation"))) { $invalid += ".workstation: none at the root, which marks the workstation" }
+	try {
+        $marker = Get-Item -LiteralPath (Join-Path $Root ".workstation") -Force
+        if ($marker.LinkType) { throw "linked marker" }
+        $version = Get-Content -Raw -LiteralPath $marker.FullName | ConvertFrom-Json -NoEnumerate
+        if ($version -isnot [pscustomobject] -or @($version.PSObject.Properties).Count -ne 1 -or
+            $version.PSObject.Properties.Name -cne 'version' -or $version.version -isnot [long] -or $version.version -ne 1) { throw "invalid version" }
+    } catch { $invalid += '.workstation: expected a plain version 1 workstation marker' }
 	foreach ($project in $results | Where-Object { $_.Kind -ne "sandbox" }) {
 		$label = "$($project.Path).workstation"
 		$file = Join-Path $Root $label
@@ -236,6 +246,11 @@ if (-not $inventory) {
 				$id = "$($milestone.track)|$($milestone.name)"
                 if ($seen.ContainsKey($id)) { $invalid += "$label duplicate milestone in track" }
                 $seen[$id] = $true
+                foreach ($optional in "track","description") {
+                    if ($milestone.PSObject.Properties[$optional] -and $milestone.$optional -isnot [string]) {
+                        $invalid += "$label milestone $i expects text for $optional"
+                    }
+                }
                 if ($milestone.name -isnot [string]) { $invalid += "$label milestone name must be text" }
                 if ($milestone.PSObject.Properties["done"] -and $milestone.done -isnot [bool]) { $invalid += "${label}: milestone '$($milestone.name)': 'done' must be true or false" }
 			}
@@ -252,15 +267,26 @@ if (-not $inventory) {
 
 # Each home or suite's AGENTS.md must name, in backticks, every folder below it with its own instructions
 $unlisted = @()
+$legacy = @()
 if ($Details -and -not $inventory) {
 	$homes = $results | Where-Object { @("game home", "mod home", "emulator home", "suite") -contains $_.Shape -and $_.Kind -notlike "archived *" }
 	foreach ($project in $homes) {
 		$homePath = [IO.Path]::GetFullPath((Join-Path $Root $project.Path)).TrimEnd("\","/")
-		$text = "AGENTS.md" | ForEach-Object { Join-Path $homePath $_ } | Where-Object { Test-Path -LiteralPath $_ } |
-			ForEach-Object { Get-Content -LiteralPath $_ -Raw } | Out-String
+        $map = Join-Path $homePath 'AGENTS.md'
+        $text = ""
+        if ((Test-Path -LiteralPath $map -PathType Leaf) -and -not (Get-Item -LiteralPath $map -Force).LinkType) {
+            $text = [string](Get-Content -LiteralPath $map -Raw)
+        }
+        # A local wrapper may still carry part of the map. Report it separately for manual migration.
+        $extra = Get-ChildItem -LiteralPath $homePath -File -Filter '*.md' |
+            Where-Object { -not $_.LinkType -and $_.Name -cmatch '^[A-Z]+\.md$' -and $_.Name -ne 'AGENTS.md' } |
+            Where-Object { (Get-Content -LiteralPath $_.FullName -TotalCount 1) -eq '@AGENTS.md' } |
+            ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw } | Out-String
 		foreach ($folder in Find-InstructionFolders $homePath 3) {
 			$relative = ($folder.Substring($homePath.Length).TrimStart("\","/") -replace "\\", "/") + "/"
-			if (-not $text.Contains("``$relative``")) { $unlisted += "$($project.Path)$relative" }
+			if ($text.Contains("``$relative``")) { continue }
+            if ($extra.Contains("``$relative``")) { $legacy += "$($project.Path)$relative" }
+            else { $unlisted += "$($project.Path)$relative" }
 		}
 	}
 }
@@ -275,6 +301,7 @@ if ($Json) {
 		NoFile       = $unregistered
 		Stale        = @($stale | ForEach-Object { $_.Path })
 		Unlisted     = $unlisted
+        LocalOnly    = $legacy
 	} | ConvertTo-Json -Depth 4
 	return
 }
@@ -296,5 +323,6 @@ if (-not $inventory) {
 	if (-not $Details) { return }
 	Write-Host "Instructions: rules below each home or suite, listed in its AGENTS.md"
 	foreach ($path in $unlisted) { Write-Host "  not listed     $path" }
-	if (-not $unlisted) { Write-Host "  every home lists its rules" }
+	foreach ($path in $legacy) { Write-Host "  local map only  $path" }
+    if (-not ($legacy -or $unlisted)) { Write-Host "  every home lists its rules" }
 }

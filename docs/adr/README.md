@@ -128,7 +128,7 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 | W4 | Registry scans | done |
 | W5 | Kit synchronization | done |
 | W6 | Installation and documentation | done |
-| W7 | Final verification | planned |
+| W7 | Final verification | done |
 
 ### M17: Windows, macOS and Linux
 

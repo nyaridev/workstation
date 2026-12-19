@@ -14,6 +14,7 @@ argument-hint: "[category or filter]"
    - **invalid**: files that don't parse or miss a field;
    - repos with uncommitted changes or unpushed commits;
    - sandbox folders untouched for 60+ days;
+   - **local map only** folders listed by a legacy wrapper. Preserve local instructions and report for review.
    - **not listed** folders: rules below a home or suite that its own agent files don't point to.
 3. **Report only** for listings, searches and checks. Repair only the named scope when the user requests repairs.
    Preserve unknown fields, local findings and milestones. Report conflicts, unreadable files and uncertain ownership.

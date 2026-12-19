@@ -11,6 +11,6 @@ with `scripts/new-from-template.ps1`, and `scripts/scan-projects.ps1` then check
 | `templates/` | Project templates (`templates/README.md` lists them) |
 | `scripts/new-from-template.ps1` | Applies templates to a new folder; used by `/new-project` |
 | `scripts/scan-projects.ps1` | Lists projects and checks each one's `.workstation`; used by `/projects` |
-| `docs/adr/` | Decisions about the workspace, one ADR per decision |
+| `scripts/sync-kit.py` | Preview upgrades and preserve local findings (`docs/sync.md`) |
 | `docs/where-things-go.md` | Where each kind of project and asset goes |
 | `docs/workstation-file.md` | The `.workstation` format, template and tag list |

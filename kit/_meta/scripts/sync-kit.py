@@ -3,7 +3,6 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
-import os
 from pathlib import Path
 import stat
 import sys
@@ -42,7 +41,7 @@ def checked(root, name):
 def manifest(path):
     plain(path)
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data["format"] != 1 or not isinstance(data["files"], dict):
+    if not isinstance(data, dict) or type(data.get("format")) is not int or data["format"] != 1 or not isinstance(data.get("files"), dict):
         raise ValueError("use a supported kit manifest")
     return data["files"]
 
@@ -54,11 +53,14 @@ def create(path, data):
 
 
 def plan(source, root, previous=None):
+    plain(source)
+    plain(root)
     if source == root or source in root.parents or root in source.parents:
         raise ValueError("stage the kit separately, outside the destination")
     if not checked(root, ".workstation").is_file():
         raise ValueError("select an existing workstation root")
-    if json.loads((root / ".workstation").read_text("utf-8-sig")) != {"version": 1}:
+    marker = json.loads((root / ".workstation").read_text("utf-8-sig"))
+    if marker != {"version": 1} or type(marker["version"]) is not int:
         raise ValueError("expected a version 1 workstation marker")
     incoming = manifest(checked(source, MANIFEST))
     prior = manifest(previous) if previous else {}
@@ -86,7 +88,7 @@ def plan(source, root, previous=None):
             rows.append(row)
             try:
                 dst = checked(root, rel)
-                if "/knowledge/" in rel and "/knowledge/kit/" not in rel:
+                if "/knowledge/" in rel.casefold() and "/knowledge/kit/" not in rel:
                     row.update(action="keep", reason="local knowledge")
                 elif not dst.exists():
                     row.update(action="add", reason="missing")

@@ -84,7 +84,7 @@ Defer recipe commits until registration whenever possible. Skip any step already
 
 - **A private GitHub repo:** `gh repo create <owner>/<name> --private --source <repo folder> --push`, only after the
   user says yes.
-- **Switch the session** into the new folder (the desktop app's change-directory tool, or `/cd`). For a game, switch
+- **Switch the session** into the new folder (if your runtime supports it). For a game, switch
   to the game home itself.
 - Anything the recipe lists as next (`rokit install`, a Godot import…).
 

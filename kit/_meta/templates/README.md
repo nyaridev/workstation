@@ -37,9 +37,8 @@ top using `-Merge`.
 
 ## Writing templates
 
-- Keep them short: a project's files say only what's specific to it, since the category's `AGENTS.md` already loads.
+- Read the category’s `AGENTS.md` first. Include only project-specific guidance in a project template.
 - HTML comments (`<!-- -->`) in the Markdown are prompts to fill in.
-- Agent files are `AGENTS.md` and `.agents/` only, so every agent can use them. The guardrails aren't copied in: they
-  live in the user settings (`.agents/rules/instructions.md` → Harness config).
+- Agent files are `AGENTS.md` and `.agents/` only, so every agent can use them. Keep runtime settings local. See `~/.agents/SAFEGUARDS.md`.
 - A template that becomes a committed repo (`godot-project/game/`) holds no paths to this machine (`AGENTS.md` →
   Paths).

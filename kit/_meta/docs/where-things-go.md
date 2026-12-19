@@ -29,7 +29,7 @@ Routing tables for creating, cloning, moving and filing projects and assets in t
 | A quick test, tutorial or experiment | `sandbox/<name>/` |
 | Something finished or abandoned | `archive/<original sub-path>/` |
 | A file or folder a project no longer uses | that project's `_dump/`, at the same path inside it (`.agents/rules/safety.md`) |
-| A fact, tip or how-to about an engine or a kind of project | that category's or engine's `.agents/knowledge/`, with a row in its `AGENTS.md` |
+| A fact, tip or how-to about an engine or a kind of project | that category's or engine's `.agents/knowledge/local/`, with a row in its `AGENTS.md` |
 
 - A repo the user or a partner studio owns goes by what it is, never to `external/`.
 - When two rows fit, pick one and say why. Ask only when it's truly 50/50.

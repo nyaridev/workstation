@@ -1,5 +1,6 @@
 """Exercise setup, collisions, retained findings and invalid inputs in a fresh scratch tree."""
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -17,6 +18,7 @@ def ps(script, *args, ok=True):
     result = subprocess.run(["pwsh", "-NoProfile", "-File", str(script), *map(str, args)], capture_output=True)
     if (result.returncode == 0) != ok:
         raise AssertionError(result.stderr.decode(errors="replace") or "invalid input accepted")
+    return result.stdout
 
 
 def put(f, content):
@@ -26,6 +28,32 @@ def put(f, content):
 
 setup = ROOT / "setup-kit.ps1"
 ps(setup, "-Destination", incoming)
+project = work / "project"
+put(project / ".workstation", '{"name":"Local project"}')
+ps(setup, "-Destination", project, ok=False)
+assert list(project.iterdir()) == [project / ".workstation"]
+outside = work / "outside"
+outside.mkdir()
+linked = work / "linked"
+linked.mkdir()
+link = linked / ".agents"
+if os.name == "nt":
+    subprocess.run(["pwsh", "-NoProfile", "-Command",
+                    "New-Item -ItemType Junction -Path $env:TEST_LINK -Target $env:TEST_TARGET | Out-Null"],
+                   env={**os.environ, "TEST_LINK": str(link), "TEST_TARGET": str(outside)}, check=True)
+else:
+    link.symlink_to(outside, target_is_directory=True)
+ps(setup, "-Destination", linked, ok=False)
+assert not any(outside.iterdir()) and not (linked / "README.md").exists()
+put(linked / ".workstation", '{"version":true}')
+try:
+    sync["plan"](incoming, linked)
+except ValueError:
+    pass
+else:
+    raise AssertionError("boolean marker accepted")
+put(linked / ".workstation", '{"version":1}')
+assert any(r["action"] == "review" and "linked path" in r["reason"] for r in sync["plan"](incoming, linked))
 put(local / ".workstation", '{"version":1}\n')
 put(local / "AGENTS.md", "personal instructions")
 note = local / "games/godot/.agents/knowledge/local/notes.md"
@@ -60,6 +88,17 @@ tool = incoming / "tools/demo"
 assert json.loads((tool / ".workstation").read_text("utf-8"))["name"] == 'A "test" & tool'
 ast.parse((tool / "app/__init__.py").read_text("utf-8"))
 assert "&" not in (tool / "run.bat").read_text()
+scan = incoming / "_meta/scripts/scan-projects.ps1"
+assert json.loads(ps(scan, "-Json"))["Invalid"]
+record = json.loads((tool / ".workstation").read_text("utf-8"))
+record.update(kind="tool", description="Sample", owner="sample-owner", milestones=[{"name": "First"}])
+put(tool / ".workstation", json.dumps(record))
+report = json.loads(ps(scan, "-Json", "-Details"))
+assert not report["Invalid"] and not report["NoFile"], report
+assert report["Projects"][0]["Owner"] == "sample-owner" and report["Projects"][0]["Dirty"] is None
+record["milestones"] *= 2
+put(tool / ".workstation", json.dumps(record))
+assert any("duplicate milestone" in e for e in json.loads(ps(scan, "-Json"))["Invalid"])
 for slug, dest in [("Upper", "bad"), ("ok", "../escape")]:
     ps(script, "-Template", "idea", "-Name", slug, "-Destination", dest, ok=False)
 for bad in ("../escape", "/absolute", "a/.git/x", "a\\b", "C:/bad"):
@@ -75,4 +114,4 @@ except ValueError:
     pass
 else:
     raise AssertionError("tampered source accepted")
-print("Kit setup, repeat run, conflict, retention, update, backup and template checks passed")
+print("Kit setup, links, registry, repeat run, conflict, retention, update, backup and template checks passed")

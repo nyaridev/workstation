@@ -12,7 +12,7 @@ KIT = ROOT / "kit"
 def check(path, text):
     problems = []
     private = r"(?i)(?:\b[A-Z]:[/\\](?:users|workstation)[/\\]|[/\\](?:users|home)[/\\][^<>/\s]+[/\\]|nyaridev|nari-games|ume-roblox|game-forge|foumacraft|shelst-hq|paradisesociety|(?<!\w)nari\b)"
-    if re.search(private, text) or re.search(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069]", text):
+    if re.search(private, path + "\n" + text) or re.search(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069]", text):
         problems.append("remove private identifiers or invisible control characters")
     if any(p.startswith(".") or p == "AGENTS.md" for p in path.split("/")):
         problems.append("use neutral stored names")
@@ -26,8 +26,11 @@ def distribution():
     result = {}
     seen = set()
     for path in KIT.rglob("*"):
-        if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+        if path.is_symlink() or getattr(path.lstat(), "st_file_attributes", 0) & 1024:
             raise ValueError(f"linked kit entry {path}")
+        decoded = re.sub("^dot-", ".", path.name.casefold())
+        if decoded in {".git", ".ssh", ".aws"} or decoded.startswith(".env") or path.name.startswith("."):
+            raise ValueError(f"unexpected private or hidden kit entry {path}")
         if not path.is_file() or path == KIT / "_meta/kit-v1.json":
             continue
         rel = "/".join("AGENTS.md" if x == "AGENTS.kit.md" else re.sub("^dot-", ".", x)
@@ -52,6 +55,10 @@ def verify_manifest(errors):
     if not file.exists() or expected != json.loads(file.read_text("utf-8")):
         errors.append("review kit changes and run python scripts/check-kit.py --refresh")
     for p in paths:
+        if "/knowledge/" in p and "/knowledge/kit/" not in p:
+            errors.append(f"{p}: keep local knowledge out of the kit")
+        if p.endswith("AGENTS.md") and len(paths[p].read_text("utf-8").splitlines()) >= 200:
+            errors.append(f"{p}: move task-specific guidance into a routed topic")
         if p.endswith("SKILL.md"):
             for name in re.findall(r"`(types/[\w-]+\.md)`", paths[p].read_text("utf-8")):
                 if p.rsplit("/", 1)[0] + "/" + name not in paths and ".agents/skills/new-project/" + name not in paths:
@@ -69,7 +76,9 @@ def main():
     if not check("example", "git clean -fd") or not check("example", "C:/Users/example/private"):
         raise AssertionError("safety checks failed to reject planted mistakes")
     errors = []
-    files = [p for p in KIT.rglob("*") if p.is_file()]
+    files = [p for p in distribution().values() if KIT in p.parents]
+    if (KIT / "_meta/kit-v1.json").is_file():
+        files.append(KIT / "_meta/kit-v1.json")
     for path in files + [ROOT / "docs/workstation-file.md"]:
         name = path.relative_to(KIT).as_posix() if path in files else "_meta/docs/workstation-file.md"
         errors.extend(f"{name}: {reason}" for reason in check(name, path.read_text("utf-8")))

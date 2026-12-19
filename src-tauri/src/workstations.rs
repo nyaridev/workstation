@@ -106,7 +106,7 @@ fn insert(saved: &mut Saved, root: &Path) -> PathBuf {
 }
 
 // ── Public API ────────────────────────────
-/// True when `root` holds a `.workstation`.
+/// True for a plain version 1 workstation marker. Project records are not root markers.
 pub fn is_workstation(root: &Path) -> bool {
     crate::paths::safe(root, Path::new(MARKER)) && fs::read_to_string(root.join(MARKER)).ok()
         .and_then(|text| serde_json::from_str::<serde_json::Value>(text.trim_start_matches('\u{feff}')).ok())

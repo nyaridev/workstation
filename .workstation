@@ -177,7 +177,7 @@
     },
     {
       "name": "W7 Final verification",
-      "done": false,
+      "done": true,
       "track": "Maintenance"
     }
   ]

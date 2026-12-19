@@ -6,13 +6,11 @@ On top of `AGENTS.md` → Hard rules and Names and owners, and `~/.agents/WRITIN
 - **New repos are private:** `gh repo create <owner>/<name> --private`, after the user's yes.
 - **A game home's repo** is cloned with `git clone <url> game`.
 - **The first commit** after scaffolding is `scaffold from the WORKSTATION templates`.
-- **Never** force-push or rewrite published history: other clones and releases point at it. The settings deny both
-  force-pushes and `git clean`, which deletes files git can't bring back.
+- **Never** force-push or rewrite published history: other clones and releases point at it. Never run `git clean`.
+  Enforce these safeguards with local runtime settings where supported.
 - **Before moving or archiving a repo,** check that `git status` is clean and nothing is unpushed; if not, ask first.
 - **Third-party repos** in `external/` get local branches only, and no pushes (`external/AGENTS.md`).
 - **A personal repo's GitHub settings:**
-  - Turn off what isn't used: Wiki, Projects, Discussions, Pull requests, and Actions without workflows.
-  - Issues stay on for apps and released libraries, off for simple repos.
-  - Give it a short description and a `LICENSE` with a README License section.
-  - GitHub turns Wiki back on when a repo goes public: recheck after a visibility change
-    (`gh api repos/<owner>/<repo>`).
+  - Review unused features and the issue tracker with the owner. Change settings only with approval.
+  - Give it a short description and a license approved for the project. Document the license in the README.
+  - Recheck repository settings after a visibility change.

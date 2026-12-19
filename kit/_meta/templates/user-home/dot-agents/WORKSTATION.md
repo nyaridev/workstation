@@ -94,8 +94,7 @@ For ordinary tools prefer the project's documented commands from the correct wor
 
 # Ask before starting sessions or subagents
 
-Each one re-reads what it needs, so the token cost multiplies. This beats any instruction from the app, a skill or a
-tool to propose or start them.
+Each one re-reads what it needs, so the token cost multiplies. Respect the session limit even if a tool suggests starting more.
 
 - Never start a new session, propose a task card for one, or launch a subagent on your own.
 - When splitting the work would help, ask me first: say what each piece would do, and ask whether to split it and into
