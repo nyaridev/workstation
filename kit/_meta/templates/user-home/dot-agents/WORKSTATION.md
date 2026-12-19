@@ -90,6 +90,15 @@ and go stale while still being trusted. Turn auto memory off: set `"autoMemoryEn
 - **Tell me when you need me.** Right before you block on me (a question, an approval, an access request) and when a
   long task ends, send a PushNotification.
 
+# Commands
+
+The settings ask me before every delete, even in auto mode, and each question stops the work until I answer.
+
+- **Don't delete leftovers.** Write each run's output to a new folder instead of clearing the old one. Never put a
+  delete in a script to avoid the question.
+- **Write full paths in commands,** not `cd $DIR` or a path built from variables: the permission check can't follow
+  them.
+
 # Ask before starting sessions or subagents
 
 Each one re-reads what it needs, so the token cost multiplies. This beats any instruction from the app, a skill or a
