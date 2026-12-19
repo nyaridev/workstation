@@ -81,6 +81,8 @@ mod tests {
         temp.dir("games/roblox/fish-dive");
         let (sender, changes) = mpsc::channel();
         let _watcher = start(&temp.0, move || sender.send(()).unwrap()).unwrap();
+        // FSEvents can still report the folders made just before watching began: let those settle first.
+        while changes.recv_timeout(SETTLE * 3).is_ok() {}
 
         temp.file("games/roblox/fish-dive/game/src/main.lua", "print('hi')");
         temp.dir("games/roblox/fish-dive/node_modules/pkg");
