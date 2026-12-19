@@ -124,7 +124,7 @@ assets/brand/          icon.svg (the app icon and header mark), the README's ban
 | W2 | Portable rules | done |
 | W3 | Project workflows | done |
 | W4 | Registry scans | done |
-| W5 | Kit synchronization | planned |
+| W5 | Kit synchronization | done |
 | W6 | Installation and documentation | planned |
 | W7 | Final verification | planned |
 

@@ -31,3 +31,5 @@ so the next game has it. Read a file when its row fits the task:
 | Read `games/{{Name}}/.agents/knowledge/` | When |
 |---|---|
 | <!-- `engine-facts.md` --> | <!-- what you're about to do when it helps --> |
+
+Read shipped `.agents/knowledge/kit/` topics alongside existing notes. Save new findings under `.agents/knowledge/local/`.

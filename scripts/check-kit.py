@@ -2,6 +2,8 @@
 from pathlib import Path
 import re
 import sys
+import hashlib
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "kit"
@@ -19,6 +21,50 @@ def check(path, text):
     return problems
 
 
+def distribution():
+    """Return decoded, portable paths. Keep generated state outside its own digest."""
+    result = {}
+    seen = set()
+    for path in KIT.rglob("*"):
+        if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+            raise ValueError(f"linked kit entry {path}")
+        if not path.is_file() or path == KIT / "_meta/kit-v1.json":
+            continue
+        rel = "/".join("AGENTS.md" if x == "AGENTS.kit.md" else re.sub("^dot-", ".", x)
+                       for x in path.relative_to(KIT).parts)
+        if rel.casefold() in seen or "/knowledge/" in rel and "/knowledge/kit/" not in rel:
+            raise ValueError(f"duplicate target or local knowledge {rel}")
+        if rel == "_meta/docs/workstation-file.md" or any(x in (".", "..") or ":" in x for x in rel.split("/")):
+            raise ValueError(f"invalid stored name {rel}")
+        seen.add(rel.casefold())
+        result[rel] = path
+    result["_meta/docs/workstation-file.md"] = ROOT / "docs/workstation-file.md"
+    return result
+
+
+def verify_manifest(errors):
+    paths = distribution()
+    expected = {"format": 1, "files": {r: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                                      for r, p in paths.items()}}
+    file = KIT / "_meta/kit-v1.json"
+    if sys.argv[1:] == ["--refresh"] and not errors:
+        file.write_text(json.dumps(expected, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    if not file.exists() or expected != json.loads(file.read_text("utf-8")):
+        errors.append("review kit changes and run python scripts/check-kit.py --refresh")
+    for p in paths:
+        if p.endswith("SKILL.md"):
+            for name in re.findall(r"`(types/[\w-]+\.md)`", paths[p].read_text("utf-8")):
+                if p.rsplit("/", 1)[0] + "/" + name not in paths and ".agents/skills/new-project/" + name not in paths:
+                    errors.append(f"{p}: missing recipe {name}")
+    root = paths["AGENTS.md"].read_text("utf-8")
+    for name in re.findall(r"`/([\w-]+)`", root):
+        if f".agents/skills/{name}/SKILL.md" not in paths:
+            errors.append(f"missing routed skill {name}")
+    if json.loads(paths[".workstation"].read_text("utf-8")) != {"version": 1}:
+        errors.append("invalid workstation marker")
+    return paths
+
+
 def main():
     if not check("example", "git clean -fd") or not check("example", "C:/Users/example/private"):
         raise AssertionError("safety checks failed to reject planted mistakes")
@@ -30,6 +76,7 @@ def main():
     for path in ("AGENTS.kit.md", "dot-workstation", "dot-agents/rules/safety.md"):
         if not (KIT / path).is_file():
             errors.append(f"restore {path}")
+    verify_manifest(errors)
     for error in errors:
         print(error)
     print(f"Kit: {len(files)} stored files, {len(errors)} errors")

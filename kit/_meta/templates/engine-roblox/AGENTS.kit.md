@@ -22,7 +22,7 @@ Follow `/new-project` → `types/roblox.md`.
 
 ## What's known about Roblox
 
-Read a file in `games/roblox/.agents/knowledge/` when its row fits the task, and add what you learn to it:
+Use this topic table with the knowledge locations below.
 
 | File | Read it before you… |
 |---|---|
@@ -39,3 +39,9 @@ Read a file in `games/roblox/.agents/knowledge/` when its row fits the task, and
   `saves/<YYYY-MM-DD>_<note>.rbxl`.
 - **Assets:** design and export in `assets/`, upload to Roblox, then write the `rbxassetid` on the asset's card before
   using it in code. Images from AI tools start in `assets/_inbox/`.
+
+## Knowledge locations
+
+Read matching topics in `.agents/knowledge/kit/`, then existing `.agents/knowledge/` notes and
+`.agents/knowledge/local/`. Record new observations only in `local/`. Preserve differing observations
+with their version and environment. Flag conflicts for review before using them.

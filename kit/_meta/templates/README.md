@@ -12,6 +12,7 @@ pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template game-home,ga
 
 | Template | For | Used with |
 |---|---|---|
+| `engine-rust/` | Rust engine rules when available | first Rust game |
 | `engine/` | An engine folder's `AGENTS.md` (`games/<engine>/`), with prompts to fill in for that engine | alone, with an engine's first game |
 | `engine-roblox/`, `engine-godot/` | The same, already filled in for Roblox (Rojo) and Godot | instead of `engine/` |
 | `game-home/` | Any game home | first, for every game |

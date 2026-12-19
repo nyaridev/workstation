@@ -9,6 +9,7 @@ Paths start at the workstation root.
 
 | Before you… | Read |
 |---|---|
+| synchronize or upgrade the kit | `_meta/docs/sync.md` and `.agents/rules/instructions.md` |
 | create, clone, move or file a project or asset | `_meta/docs/where-things-go.md`, then the skill below |
 | commit, push, or create or change a GitHub repo | `.agents/rules/git-github.md` |
 | write or change a `.workstation`, or a project's milestones | `.agents/rules/registry.md` |

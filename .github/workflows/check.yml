@@ -32,6 +32,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -B scripts/check-kit.py
+      - run: python -B scripts/test-kit.py
       - run: pnpm install --frozen-lockfile
       # The Rust build embeds the window's files from dist/.
       - run: pnpm build

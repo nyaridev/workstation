@@ -27,9 +27,13 @@ You say "New Roblox game called Fish Dive". `/new-project` then:
    opened here.
 4. Open the Workstation app and add this folder, or keep using it with your agent alone.
 
+## Upgrade an existing workstation
+
+Follow `_meta/docs/sync.md`. Stage a clean kit separately and preview the changes before applying them.
+
 ## Set up a machine
 
-1. Keep one copy of `WORKSTATION.md` and `WRITING.md` in `~/.agents/`. Use the files in `_meta/templates/user-home/.agents/` on a new machine and replace `<workstation>` with the absolute root.
+1. Keep one copy of `WORKSTATION.md`, `WRITING.md` and `SAFEGUARDS.md` in `~/.agents/`. Use the files in `_meta/templates/user-home/.agents/` on a new machine and replace `<workstation>` with the absolute root.
    Compare and merge existing files by hand. Keep local preferences and safety settings.
 2. Point your runtime's global instructions at `~/.agents/WORKSTATION.md`. Require reading `~/.agents/WRITING.md`
    before writing. Load `AGENTS.md` along the direct project path. If imports are unavailable, use a short

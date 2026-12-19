@@ -23,7 +23,7 @@ own folder; never overwrite a version a game still uses.
 
 ## What's known about Godot
 
-Read a file in `games/godot/.agents/knowledge/` when its row fits the task, and add what you learn to it:
+Use this topic table with the knowledge locations below.
 
 | File | Read it before you… |
 |---|---|
@@ -45,3 +45,9 @@ Read a file in `games/godot/.agents/knowledge/` when its row fits the task, and 
   takes focus from the user, even off-screen. Run windowed checks on a hidden desktop (a small script that starts Godot there)
   with output to a scratch log; headless runs need nothing.
 - If `game/assets/` grows large, turn on Git LFS for it in that game only, and say so in its `AGENTS.md`.
+
+## Knowledge locations
+
+Read matching topics in `.agents/knowledge/kit/`, then existing `.agents/knowledge/` notes and
+`.agents/knowledge/local/`. Record new observations only in `local/`. Preserve differing observations
+with their version and environment. Flag conflicts for review before using them.

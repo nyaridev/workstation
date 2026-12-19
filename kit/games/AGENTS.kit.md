@@ -48,8 +48,8 @@ A game home can keep its status in `docs/game.json` too. It runs `planning` → 
   `game/<folder>/` when it has its own rules): git features work there.
 - A game home's `AGENTS.md` map names the rules below it, which a session on the home doesn't load by itself. Keep it
   current (`.agents/rules/instructions.md`).
-- **What you learn about an engine** (a quirk, a limit, how to do something) goes in `games/<engine>/.agents/knowledge/`,
-  in the file that covers it, so the next game has it. A new file gets a row in the engine's `AGENTS.md`.
+- Record new engine observations under `games/<engine>/.agents/knowledge/local/`. Read existing topic
+  notes and shipped `knowledge/kit/` references as well. Keep local observations private.
 - For a partner studio's game, nothing personal goes inside `game/`. The user's art, saves and tools stay in the game
   home.
 - Before a risky change, snapshot the place (Roblox) or commit (Godot).
