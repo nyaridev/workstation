@@ -3,7 +3,7 @@
 A repo's own rules come first: its commit lint, `CONTRIBUTING.md`, `AGENTS.md` and release skill. In someone else's
 repo with nothing written down, match its recent commits and releases. Everywhere else:
 
-- **Branch:** commit on `main`, even when a tool's default says to branch first. Make a branch only when I ask.
+- **Branch:** respect the current branch and repository policy. Ask before switching or creating a branch.
 - **Commit subject:** `area: what changes`, such as `tray: open the menu toward the screen's middle`. Leave the area
   out when the change covers the whole repo. Lowercase unless it's a name (`README`, `GitHub`), no period, about 50
   characters and never over 72. One change per commit.
@@ -12,13 +12,12 @@ repo with nothing written down, match its recent commits and releases. Everywher
   to do something. Start at 0.1.0; the first version people use is 1.0.0.
 - **Tags** are `v<version>`, annotated, on the commit `release v<version>`. Never move or reuse one: the next patch
   fixes a bad release. **The release title** is the tag and nothing else.
-- **Release notes** are one sentence on what the version brings, then `### 🔴 Before you update` (what users must do or
-  have first), `### 🟢 New`, `### 🟡 Changed` and `### 🔵 Fixed`, only the ones with something in them. No other emoji.
+- **Release notes** are one sentence on what the version brings, then `### 🔴 Before you update` (prerequisites and risks), `### 🟢 New`, `### 🟡 Changed` and `### 🔵 Fixed`, only the ones with something in them. No other emoji.
   When one thing changed, the sentence is enough.
 - **Release bullets** name the tool or part in bold, then say what was done: `**Scraper:** Fixed missing links`,
   `**Export:** Added a PDF option`. One line per change, no period. Never a verb with nothing in front of it, like
   `Comes with …` or `Adds …`.
-- **Never in release notes:** install or update steps, file names, what didn't change, or work users can't see. Install
+- **Never in release notes:** step-by-step install or update procedures, file names, what didn't change, or work users can't see. Install
   steps live in the README: check they're there.
 - **Any text a user reads** says what they see, in the words on their screen, and stays short. No class names, ports or
   selling words.

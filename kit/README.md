@@ -1,7 +1,7 @@
 # WORKSTATION
 
 - This folder is your home for every project: games, mods, apps, tools, frameworks, assets, ideas and research.
-- Open your agent here (Claude Code, Codex…) and say what you want; one of seven skills puts it in the right place.
+- Open your agent here and say what you want; one of seven skills puts it in the right place.
 - Every project has a fixed home by what it is, so anything can be found again by kind.
 - Nothing gets deleted, and nothing reaches GitHub without your yes; new repos are always private.
 - The layout and rules are a starting point: when you work differently, your agent updates the rule.
@@ -29,49 +29,15 @@ You say "New Roblox game called Fish Dive". `/new-project` then:
 
 ## Set up a machine
 
-These steps connect a machine's agents and tools to this folder. Run the commands from this folder: PowerShell on
-Windows, a shell on macOS and Linux. They add what's missing and never overwrite a file.
-
-After moving the workstation, remove the old links from both `skills` folders and run step 2 again. Then fix the path in
-every copy of `WORKSTATION.md` and in Cargo's `config.toml`.
-
-1. **Global rules.** Copy `WORKSTATION.md` and `WRITING.md` from `_meta/templates/user-home/.agents/` to `~/.agents/`, and
-   replace every `<workstation>` in the first with this folder's path. Then point each agent's own global file at both:
-
-   | Agent | Global file | What goes in it |
-   |---|---|---|
-   | Claude Code | `~/.claude/CLAUDE.md` | the lines `@~/.agents/WORKSTATION.md` and `@~/.agents/WRITING.md` |
-   | Codex | `~/.codex/AGENTS.md` | a copy of both files, one after the other |
-   | Any other | its own global rules file | a copy of both files |
-
-2. **Skills,** linked so `/new-project` and the others work in every session, not only the ones opened here.
-
-   Windows:
-
-   ```powershell
-   foreach ($skill in Get-ChildItem .agents\skills -Directory) {
-     foreach ($to in "$HOME\.claude\skills", "$HOME\.agents\skills") {
-       New-Item -ItemType Directory -Force $to | Out-Null
-       if (-not (Test-Path "$to\$($skill.Name)")) { New-Item -ItemType Junction -Path "$to\$($skill.Name)" -Target $skill.FullName | Out-Null }
-     }
-   }
-   ```
-
-   macOS and Linux:
-
-   ```sh
-   for to in ~/.claude/skills ~/.agents/skills; do
-     mkdir -p "$to"
-     for skill in .agents/skills/*/; do
-       name=$(basename "$skill")
-       [ -e "$to/$name" ] || ln -s "$PWD/.agents/skills/$name" "$to/$name"
-     done
-   done
-   ```
-
-3. **Claude Code settings.** Merge `_meta/templates/user-home/.claude/settings.json` into `~/.claude/settings.json`: the
-   guardrails (ask before a push, a delete or a git command that throws work away, never a force-push…), auto memory off,
-   no AI attribution in commits, and the setting that reads every `AGENTS.md`.
+1. Keep one copy of `WORKSTATION.md` and `WRITING.md` in `~/.agents/`. Use the files in `_meta/templates/user-home/.agents/` on a new machine and replace `<workstation>` with the absolute root.
+   Compare and merge existing files by hand. Keep local preferences and safety settings.
+2. Point your runtime's global instructions at `~/.agents/WORKSTATION.md`. Require reading `~/.agents/WRITING.md`
+   before writing. Load `AGENTS.md` along the direct project path. If imports are unavailable, use a short
+   instruction to read those files. Verify the paths from a nested project.
+3. Register each folder under `.agents/skills/` in your runtime's skills directory. Use a directory link where
+   supported. Check existing targets before linking. Otherwise follow the skill paths in `AGENTS.md` directly.
+   Apply the safeguards from the global instructions in local runtime settings. Disable persistent memory.
+   Run the following optional commands from the workstation root.
 4. **Cargo,** if you use Rust: your Cargo config includes the shared one (`.configs/README.md`).
 
    Windows:
@@ -158,6 +124,5 @@ games/roblox/fish-dive/
 - Each category's `AGENTS.md` (`games/AGENTS.md`…) has the rules for that kind of project.
 - `.agents/` holds the workstation's rules and skills, and `games/<engine>/.agents/knowledge/` what's known about an
   engine.
-- `~/.agents/` has your rules for every session (`WORKSTATION.md`, and `WRITING.md` for commits, releases and docs), and
-  `~/.claude/settings.json` the guardrails.
+- `~/.agents/` holds the global rules and writing guide.
 - Each project's `.workstation` describes it (`_meta/docs/workstation-file.md`); the Workstation app lists them.

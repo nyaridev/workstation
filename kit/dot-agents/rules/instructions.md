@@ -1,40 +1,22 @@
-# Instructions: where they live, what loads, how to write them
+# Shared instructions
 
-Every agent reads plain Markdown, so instructions live in `AGENTS.md` files and `.agents/` folders, never in one
-harness's own format. Projects that still have a `CLAUDE.md` or `.claude/` keep working as they are; move one over only
-when the user asks.
+Read `AGENTS.md` on the direct path before working in any folder. Load only relevant rules and knowledge.
+Discovery varies by runtime. List each task, rule and skill explicitly. Read existing legacy guidance when
+working in an older project. Do not migrate unrelated projects.
 
-| Where | Holds |
+| Location | Scope |
 |---|---|
-| `AGENTS.md` | What every task in that folder needs, and a table of what else to read and when |
-| `.agents/rules/` | Rules only some tasks need, one topic per file |
-| `.agents/knowledge/` | Facts and how-tos: engine quirks, tool limits, recipes. Made with the first thing to store |
-| `.agents/skills/<name>/SKILL.md` | Step-by-step procedures |
-| `~/.agents/WORKSTATION.md` | The user's rules for every session on this machine. `~/.claude/CLAUDE.md` only imports it and the next one |
-| `~/.agents/WRITING.md` | How to write commits, releases, text users read, and docs |
+| `~/.agents/WORKSTATION.md` | Global practices and safeguards |
+| `~/.agents/WRITING.md` | Commits, releases, user-facing text and docs |
+| `AGENTS.md` | Essentials and task routing, under 200 lines |
+| `.agents/rules/` | One topic per task area |
+| `.agents/skills/<name>/SKILL.md` | Procedures, with `$ARGUMENTS` supplied by the request |
+| `.agents/knowledge/kit/` | Shipped references |
+| `.agents/knowledge/local/` | New private findings, outside the distribution |
 
-## What loads by itself
-
-- **`AGENTS.md`:** Claude Code loads the one in the session folder and every one above it, and a subfolder's after
-  reading a file there. Codex loads them from the repo's root down to the session folder, so in a game's repo it
-  doesn't see the workstation's.
-- **`.agents/rules/` and `.agents/knowledge/`:** never. A file that no `AGENTS.md` lists is never read.
-- **Workspace skills:** linked into `~/.claude/skills/` and `~/.agents/skills/`, so they work in every session. A new
-  one needs its links: run the command in `README.md` → Set up a machine.
-- **A project's own `.agents/skills/`:** Claude Code doesn't look there, so the project's `AGENTS.md` lists each skill
-  with when to use it.
-
-## Before working in a subfolder
-
-Before editing in a folder below the session folder that has its own instructions (`game/` and `game/<folder>/` in a
-game home, each repo in a mod home, emulator home or suite):
-
-1. Read its `AGENTS.md`, or its `CLAUDE.md` and what that imports.
-2. Read the files in its `.agents/` (or `.claude/rules/`) that cover what you'll change. When unsure, read them all.
-3. When its skills folder has a skill for the task, read that `SKILL.md` and follow it.
-4. Do the same for every level between the session folder and the files.
-
-For long code work in one repo, suggest opening the session on that repo instead.
+Read existing notes directly under `.agents/knowledge/` as local findings too. For a topic, consult the shipped
+reference and both local locations. Preserve differing observations with their scope and versions. Flag conflicts
+before relying on them. Do not publish local notes automatically.
 
 ## Writing them
 
@@ -55,20 +37,6 @@ For long code work in one repo, suggest opening the session on that repo instead
 - **A game home, mod home, emulator home or suite** names every folder below it that has its own instructions, in
   backticks, in its `AGENTS.md` map (`Rules: AGENTS.md, .agents/rules/`). `scan-projects.ps1` prints `not listed` for
   one it misses.
-
-## Harness config
-
-Only what a harness can't read anywhere else goes in its own folder, such as `.claude/launch.json` (the dev server
-Claude Code previews).
-
-- **The guardrails live once, in `~/.claude/settings.json`** (merged from
-  `_meta/templates/user-home/.claude/settings.json`), so every Claude Code session on this machine gets them: ask before
-  a push, a delete, a GitHub write or a git command that throws work away; deny force-pushes, `git clean`, `gh repo
-  delete`, `gh api` DELETE, Roblox Studio's `upload_image`, and reading keys and `.env` files (not `.env.example` or
-  `.env.test`). Auto mode checks the rest. Add no allow rules: they skip its check.
-- **The same file sets `claude-md-and-agents-md`.** Without it, one project's `CLAUDE.md` turns off every `AGENTS.md`
-  above it. Claude Code needs to be 2.1.277 or newer.
-- **MCP servers** for one kind of project are set in the user config for that folder, not in per-folder copies.
 
 ## Changing the workstation's instructions
 

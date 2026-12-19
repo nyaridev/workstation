@@ -28,5 +28,5 @@ in projects.json". The owner wants `projects.json` to list only active work.
 
 - **Easier:** `projects.json` is the list of live work; nothing to keep in step when archiving.
 - **Harder:** an archived project's description and tags are gone with its entry; its own README has to say what it was.
-- **Rules:** the workstation's `.claude/rules/registry.md`, the archive and promote skills, `archive/CLAUDE.md` and
+- **Rules:** the workstation's `.agents/rules/registry.md`, the archive and promote skills, `archive/AGENTS.md` and
   `scan-projects.ps1`, in the workspace and in `kit/`.

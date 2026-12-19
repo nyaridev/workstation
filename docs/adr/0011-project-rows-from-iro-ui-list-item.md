@@ -36,4 +36,4 @@ and `Checkbox`es with a search box and counts; `MultiSelect` has counts but no s
 - **Easier:** rows look and behave like every other iro-ui list; the row CSS leaves `styles.css`. Scrappy can use the
   same props.
 - **Harder:** the app needs iro-ui v1.3.0 or later.
-- **Rules:** `.claude/rules/architecture/frontend.md`.
+- **Rules:** `.agents/rules/architecture/frontend.md`.

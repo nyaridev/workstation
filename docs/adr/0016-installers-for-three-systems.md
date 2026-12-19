@@ -38,4 +38,4 @@ updater (ADR-0014, ADR-0015) also want a real install.
 - **Harder:** releases wait on CI (about 15 minutes); macOS builds are unsigned by Apple, so the first open needs
   right-click → Open.
 - **Later:** Apple signing and notarization when there's a developer account.
-- **Rules:** `.claude/rules/architecture/release.md`.
+- **Rules:** `.agents/rules/architecture/release.md`.

@@ -12,4 +12,4 @@
 .env.*
 !.env.example
 /_dump/
-.claude/settings.local.json
+**/settings.local.json

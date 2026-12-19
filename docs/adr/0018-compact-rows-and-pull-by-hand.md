@@ -10,7 +10,7 @@ its parts lined up in columns like a table but without a header. They also want 
 row, and a button that pulls a repo so it matches GitHub, for when they want to update one by hand.
 
 Until now the app only read git, and wrote nothing in a workstation besides `projects.json` and kit files (the rules
-in `.claude/rules/architecture/overview.md`). A pull changes a repo's files and talks to its remote.
+in `.agents/rules/architecture/overview.md`). A pull changes a repo's files and talks to its remote.
 
 ## Decision
 
@@ -39,4 +39,4 @@ in `.claude/rules/architecture/overview.md`). A pull changes a repo's files and 
 - **Easier:** more projects fit on screen, and a repo can be brought up to date without a terminal.
 - **Harder:** the description and tags no longer show on the row; a pull can fail on credentials, which git asks for
   in its own credential window, if at all.
-- **Rules:** `.claude/rules/architecture/overview.md`, `backend.md`.
+- **Rules:** `.agents/rules/architecture/overview.md`, `backend.md`.

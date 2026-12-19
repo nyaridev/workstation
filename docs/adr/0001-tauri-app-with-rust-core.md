@@ -36,4 +36,4 @@ changes, running `git`. The sister app PrepKit already ships as a portable Tauri
   `backend.ts`.
 - **Later:** a CLI for agents (`workstation scan --json`) moves the logic modules into `crates/` and adds a binary; a
   tray icon goes in `lib.rs`.
-- **Rules:** `.claude/rules/architecture/overview.md`, `.claude/rules/architecture/backend.md`.
+- **Rules:** `.agents/rules/architecture/overview.md`, `.agents/rules/architecture/backend.md`.

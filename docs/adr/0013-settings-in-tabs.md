@@ -31,4 +31,4 @@ card, which reads well as settings grow.
 
 - **Easier:** a new setting goes in the section it belongs to; a new section in the tab that fits, or a new tab.
 - **Harder:** a setting is one click further away.
-- **Rules:** `.claude/rules/architecture/frontend.md` → How to add a setting.
+- **Rules:** `.agents/rules/architecture/frontend.md` → How to add a setting.

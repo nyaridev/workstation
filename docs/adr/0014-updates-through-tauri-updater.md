@@ -38,4 +38,4 @@ header.
 
 - **Easier:** one way to update on every system, with signatures.
 - **Harder:** losing the private key means old installs can't take new updates; keep the file safe.
-- **Rules:** `.claude/rules/architecture/backend.md`, `.claude/rules/architecture/release.md`.
+- **Rules:** `.agents/rules/architecture/backend.md`, `.agents/rules/architecture/release.md`.

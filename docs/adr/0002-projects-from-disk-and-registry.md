@@ -42,4 +42,4 @@ as they appear, and never fall out of step with that registry.
   together.
 - **Later:** a new kind of project is one row in `scan/layout.rs`; a new registry column is a field in
   `scan/registry.rs` and a column in the list.
-- **Rules:** `.claude/rules/architecture/backend.md` (How to add a project kind).
+- **Rules:** `.agents/rules/architecture/backend.md` (How to add a project kind).

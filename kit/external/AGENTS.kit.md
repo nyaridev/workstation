@@ -4,7 +4,7 @@ Other people's repos, cloned to study, run or patch, at `external/<owner>/<repo>
 that serves one emulator home only can live in that home's `_external/<owner>/<repo>/` instead; these rules apply
 there too.
 
-- **Their rules apply.** Read the repo's own `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` before changing anything.
+- **Their rules apply.** Read the repo's own `AGENTS.md` or `CONTRIBUTING.md` before changing anything.
 - **Read and run first.** Make changes on a local branch (`local/<topic>`), never on their default branch.
 - **Never push** to their remote. To contribute, the user forks the repo on GitHub; the fork becomes `origin` and
   theirs stays as `upstream`.

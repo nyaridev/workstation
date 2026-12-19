@@ -1,6 +1,6 @@
 # AGENTS.md — Workstation
 
-Guide for AI agents (Claude Code, Cursor, Codex…) working in this repo. It covers only what's specific here.
+Guide for AI agents working in this repo. It covers only what's specific here.
 
 ## What this is
 

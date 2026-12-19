@@ -19,7 +19,7 @@ then do steps 6 and 8.
 4. **Copy.**
    - For a game home, create the home first:
      `new-from-template.ps1 -Template game-home,game-<engine> -Destination <home> -Name <name>`. If the project already
-     has its own `AGENTS.md` or `CLAUDE.md` at its root, merge it into the templated `AGENTS.md`.
+     has its own `AGENTS.md` at its root, merge it into the templated `AGENTS.md`.
    - Check the destination is new or contains only the planned scaffold. Stop on collisions. Inventory hidden
      files and links first. Stop for linked worktrees, submodules or unclassified links. Never follow links.
    - On Windows use `robocopy "<src>" "<dst>" /E /XJ /SL /XC /XN /XO /COPY:DAT /DCOPY:DAT /R:1 /W:1`
@@ -32,7 +32,7 @@ then do steps 6 and 8.
    - compare the relative paths and sizes of all included files. Verify important source files by hash
      when permitted. Account for every skipped file and report anything unverified.
 6. **Fix hard-coded paths.** Search the copy for its old location (both slash styles) in
-   its agent files (`AGENTS.md`, `.agents/`, `CLAUDE.md`, `.claude/`), configs and scripts.
+   its agent files (`AGENTS.md`, `.agents/`), configs and scripts.
    - Replace them with the new paths. Inside a repo, follow `AGENTS.md` → Paths: paths become relative, and tool
      paths (a Godot exe…) become the tool's command name (`godot`), served by the `_toolchains/bin/` shims.
    - Show the changes, and commit them inside a repo only if the user agrees.

@@ -25,7 +25,6 @@ The kit's starting choice, not a requirement: replace it with your own stack, an
 
 - Windows launchers at the root (`start-web.bat`, `start-app.bat`, `start-dev.bat`, saved with CRLF line endings), so
   the app runs with a double-click.
-- A `.claude/launch.json` entry for the dev server: Claude Code previews the app from it and reads it nowhere else.
 - Secrets live in `.env` (git-ignored), with a committed `.env.example`.
 - One `check` script (typecheck + lint + tests) that must pass before a task is done.
 - For client work, the client's org owns the repo. Note it in the project's `.workstation` (`client` tag, client in `notes`).

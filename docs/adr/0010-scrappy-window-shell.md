@@ -37,4 +37,4 @@ selection are on, so it feels like a web page. The owner wants Workstation to lo
 - **Easier:** a new screen is a folder and one line in `views.ts`; Workstation and Scrappy feel like one family.
 - **Harder:** the window glyphs (minimize, maximize, restore) are drawn in both apps until iro-ui has them.
 - **Later:** a Workstations view (add, set up, remove) is one more entry in `MAIN_VIEWS`, which also turns the tabs on.
-- **Rules:** `.claude/rules/architecture/frontend.md`, `.claude/rules/architecture/overview.md`.
+- **Rules:** `.agents/rules/architecture/frontend.md`, `.agents/rules/architecture/overview.md`.

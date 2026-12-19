@@ -29,7 +29,7 @@ pwsh -NoProfile -File _meta/scripts/new-from-template.ps1 -Template game-home,ga
 | `idea/` | An idea's `README.md`: pitch, audience, open questions | alone |
 | `workstation-file/` | A project's `.workstation` | last, for every project (`-Merge`) |
 | `dump/` | A project's `_dump/` (`.agents/rules/safety.md`) | last, with `workstation-file` (`-Merge`) |
-| `user-home/` | Files for your home folder: where projects live, how you work and how to write (`.agents/`), the guardrails (`.claude/`) | by hand, once per machine (`README.md` → Set up a machine) |
+| `user-home/` | Files for your home folder: where projects live, how you work and how to write (`.agents/`) | by hand, once per machine (`README.md` → Set up a machine) |
 
 Roblox repos come from `rojo init`, and web and desktop apps from their official generators, with `repo-base` added on
 top using `-Merge`.
@@ -37,7 +37,7 @@ top using `-Merge`.
 ## Writing templates
 
 - Keep them short: a project's files say only what's specific to it, since the category's `AGENTS.md` already loads.
-- HTML comments (`<!-- -->`) in the Markdown are prompts to fill in; Claude Code strips them from its context.
+- HTML comments (`<!-- -->`) in the Markdown are prompts to fill in.
 - Agent files are `AGENTS.md` and `.agents/` only, so every agent can use them. The guardrails aren't copied in: they
   live in the user settings (`.agents/rules/instructions.md` → Harness config).
 - A template that becomes a committed repo (`godot-project/game/`) holds no paths to this machine (`AGENTS.md` →

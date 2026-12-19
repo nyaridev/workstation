@@ -23,4 +23,4 @@ Scrappy's holds: the name, the view tabs, the Settings button and the window but
 
 - **Easier:** the header is Scrappy's, with room to spare at the smallest window.
 - **Harder:** switching takes Settings, then Open; the header no longer says which workstation is open.
-- **Rules:** `.claude/rules/architecture/frontend.md`.
+- **Rules:** `.agents/rules/architecture/frontend.md`.

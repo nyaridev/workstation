@@ -14,7 +14,7 @@ up git. The rules are in `AGENTS.md`.
 From `$ARGUMENTS` and the conversation, settle these:
 
 - **Kind and path**, from the routing table in `_meta/docs/where-things-go.md`. If two rows fit, pick one and say why.
-  Ask (AskUserQuestion, with your pick first) only when it's truly 50/50.
+  Ask with your recommendation first only when it's truly 50/50.
 - **Name**: a kebab-case slug (`fish-dive`) and a title (`Fish Dive`). Suggest one if the user gave none.
 - **Owner** (repos only), from `AGENTS.md` → Names and owners. Default to the games owner for games and
   the personal owner for everything else. Ask for partner or client work, or while the table shows placeholders.

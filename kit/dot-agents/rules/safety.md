@@ -32,7 +32,6 @@ Check for links, target collisions, uncommitted changes and unpushed work before
 - **Roblox places and saves** are copied, never moved, and keep their original name plus a date.
 - **Long paths:** keep folder names short, and set `git config core.longpaths true` in repos that need it.
 
-## Read-only places
+## Protected sources
 
-- **Folders projects come from** change only when the user asks. To make edits there ask first, add them to the user
-  settings, `~/.claude/settings.json` (`Edit(//d/Old/**)` under `ask`).
+Keep original folders read-only unless the user approves the specific edit. Configure local permission prompts too.

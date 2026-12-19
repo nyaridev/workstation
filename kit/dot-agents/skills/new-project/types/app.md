@@ -19,7 +19,6 @@
 3. **Apply the house conventions** from `apps/AGENTS.md`:
    - Biome and Vitest, plus a `check` script;
    - `start-*.bat` launchers, saved with CRLF;
-   - `.claude/launch.json` for the dev server;
    - `.env.example`.
 4. **Finish:** run `pnpm install` (it's the user's own project, so that's fine) and `check` once, then `git init`
    and commit.

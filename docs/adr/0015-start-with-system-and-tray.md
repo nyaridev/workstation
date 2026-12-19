@@ -37,4 +37,4 @@ as Scrappy does (Scrappy's ADR-0036, ADR-0038, ADR-0041).
 
 - **Easier:** the app can watch workstations all day without a window open.
 - **Harder:** closing no longer quits by default; "Quit Workstation" in the tray does.
-- **Rules:** `.claude/rules/architecture/backend.md`, `.claude/rules/architecture/release.md`.
+- **Rules:** `.agents/rules/architecture/backend.md`, `.agents/rules/architecture/release.md`.

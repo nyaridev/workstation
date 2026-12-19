@@ -19,9 +19,9 @@ agent rules the author uses, without cloning anything.
 - **Adding one:** pick a folder in the app. When the exe starts from inside a workstation (walking up from its own
   folder), that one is added on its own.
 - **Switching** stops the watcher, scans the new root and starts a new watcher. One workstation is open at a time.
-- **Starter kit:** the repo's `kit/` holds a generic workstation: the category folders, `AGENTS.md`, `CLAUDE.md`,
-  `README.md`, an empty `PROJECTS.md`, `_meta/docs/where-things-go.md`, the category `CLAUDE.md` files,
-  `.claude/rules/`, `.claude/skills/`, `_meta/templates/` and `_meta/scripts/`. It's embedded in the exe at build
+- **Starter kit:** the repo's `kit/` holds a generic workstation: the category folders, `AGENTS.md`,
+  `README.md`, an empty `PROJECTS.md`, `_meta/docs/where-things-go.md`, the category `AGENTS.md` files,
+  `.agents/rules/`, `.agents/skills/`, `_meta/templates/` and `_meta/scripts/`. It's embedded in the exe at build
   time. "Set up a workstation here" copies it into a folder, skips every file that already exists, and adds the
   workstation to the list.
 - **The kit is generic:** no owner names, no drive letters, no migration notes. Personal values become placeholders the
@@ -43,4 +43,4 @@ agent rules the author uses, without cloning anything.
   change.
 - **Later:** updating an existing workstation's rules from a newer kit is a "compare and copy missing" pass in
   `kit.rs`; a per-workstation colour or icon is a field in the list file.
-- **Rules:** `.claude/rules/architecture/overview.md`, `.claude/rules/architecture/backend.md`.
+- **Rules:** `.agents/rules/architecture/overview.md`, `.agents/rules/architecture/backend.md`.

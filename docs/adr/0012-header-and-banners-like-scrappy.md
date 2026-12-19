@@ -33,4 +33,4 @@ banner under it. Workstation's notices are full-width iro-ui Banners in three pl
 
 - **Easier:** the header has room again, and every notice looks the same; a new notice is one `NoticeBanner`.
 - **Harder:** switching between workstations is in the header, but managing them is in Settings.
-- **Rules:** `.claude/rules/architecture/frontend.md`.
+- **Rules:** `.agents/rules/architecture/frontend.md`.

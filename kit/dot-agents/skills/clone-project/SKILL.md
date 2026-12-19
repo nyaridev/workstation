@@ -36,7 +36,7 @@ argument-hint: "<url or owner/repo>"
 4. **Clone:** `git clone <url> <path>`, where `<path>` ends in `game` for a game home. Private repos use the user's
    `gh` login.
 5. **Agent files:**
-   - If it's the user's own repo and has neither an `AGENTS.md` nor a `CLAUDE.md`, offer to add `AGENTS.md` from
+   - If it's the user's own repo and has no `AGENTS.md`, offer to add `AGENTS.md` from
      `_meta/templates/repo-base`. Commit it only if the user asks.
    - **Cloned into a game home, mod home, emulator home or suite:** list the repo, and every folder in it with its
      own instructions, in the home's `AGENTS.md` map (`.agents/rules/instructions.md` → Keeping it findable).

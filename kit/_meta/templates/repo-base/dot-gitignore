@@ -11,7 +11,7 @@ target/
 .env
 .env.*
 !.env.example
-.claude/settings.local.json
+**/settings.local.json
 
 # Files the project no longer uses, kept until deleted by hand
 /_dump/

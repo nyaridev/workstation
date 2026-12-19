@@ -38,4 +38,4 @@ Scrappy's background effect, which also needs a setting.
 - **Harder:** switching the frame needs a restart. Hovering maximize doesn't open Windows 11 snap layouts.
 - **Later:** a theme or accent setting is a field in the look group, passed to `IroRoot`; a macOS build adds
   `overlay` to `window.rs`, as Scrappy does.
-- **Rules:** `.claude/rules/architecture/backend.md`, `.claude/rules/architecture/frontend.md`.
+- **Rules:** `.agents/rules/architecture/backend.md`, `.agents/rules/architecture/frontend.md`.

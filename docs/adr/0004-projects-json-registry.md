@@ -41,4 +41,4 @@ handle JSON as easily as Markdown.
   both report the parse error with its line instead of guessing.
 - **Later:** a new field is a key in `docs/projects-json.md`, a field in `scan/registry.rs` and in `src/lib/types.ts`;
   a fixed tag vocabulary would be a `tags` map at the top of the file.
-- **Rules:** `.claude/rules/architecture/overview.md`, `.claude/rules/architecture/backend.md`.
+- **Rules:** `.agents/rules/architecture/overview.md`, `.agents/rules/architecture/backend.md`.

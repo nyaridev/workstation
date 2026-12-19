@@ -38,4 +38,4 @@ descriptions stayed on one PC.
 - **Easier:** moving, archiving and cloning need no registry edit; milestones and descriptions travel with the repo.
 - **Harder:** the list is spread over many files, so a scan reads one per project (still a few ms); a committed file
   is public in a public repo, so notes never name paths on a PC.
-- **Rules:** the workstation's `.claude/rules/registry.md`, its skills, `scan-projects.ps1`, and the kit's copies.
+- **Rules:** the workstation's `.agents/rules/registry.md`, its skills, `scan-projects.ps1`, and the kit's copies.
