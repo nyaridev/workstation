@@ -9,7 +9,7 @@ import ast
 
 ROOT = Path(__file__).resolve().parents[1]
 sync = runpy.run_path(str(ROOT / "kit/_meta/scripts/sync-kit.py"))
-work = Path(tempfile.mkdtemp(prefix="kit-test-"))
+work = Path(tempfile.mkdtemp(prefix="kit-test-")).resolve(strict=True)
 incoming = work / "incoming"
 local = work / "local"
 
@@ -123,6 +123,43 @@ for bad in ("../escape", "/absolute", "a/.git/x", "a\\b", "C:/bad"):
     except ValueError:
         continue
     raise AssertionError(bad)
+# Simulate a sandbox promotion, archive and restore using our own scratch tree only.
+experiment = incoming / "sandbox/orbit"
+active = incoming / "tools/orbit"
+archived = incoming / "archive/tools/orbit"
+put(experiment / "README.md", "original notes")
+put(experiment / ".agents/knowledge/local/notes.md", "keep this finding")
+put(experiment / "data/sample.txt", "original sample")
+subprocess.run(["git", "init", "-q", str(experiment)], check=True)
+
+
+def relocate_scratch(source, target):
+    root = incoming.resolve(strict=True)
+    if root not in source.resolve(strict=True).parents or root not in target.resolve().parents or target.exists():
+        raise ValueError("unexpected scratch path")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.parent.resolve(strict=True) != target.parent.absolute():
+        raise ValueError("unexpected linked parent")
+    source.rename(target)
+
+
+relocate_scratch(experiment, active)
+ps(script, "-Template", "repo-base,workstation-file", "-Destination", "tools/orbit", "-Name", "orbit", "-Merge")
+project_data = json.loads((active / ".workstation").read_text("utf-8"))
+project_data.update(kind="tool", description="Orbit", status="on-hold", extra={"preserve": 1})
+put(active / ".workstation", json.dumps(project_data))
+for source, target, category in ((active, archived, "archive"), (archived, active, "tools")):
+    relocate_scratch(source, target)
+    report = json.loads(ps(scan, "-Json", "-Category", category))
+    location = target.relative_to(incoming).as_posix() + "/"
+    matches = [p for p in report["Projects"] if p["Path"] == location]
+    assert len(matches) == 1 and matches[0]["Status"] == "on-hold" and not source.exists()
+    assert matches[0]["Kind"] == ("archived tool" if category == "archive" else "tool")
+    assert json.loads((target / ".workstation").read_text("utf-8")) == project_data
+    assert (target / ".agents/knowledge/local/notes.md").read_text() == "keep this finding"
+    assert (target / "README.md").read_text() == "original notes"
+    assert (target / "data/sample.txt").read_text() == "original sample" and (target / ".git").is_dir()
+
 # Run the recipe combinations without invoking engines or installing dependencies.
 batch = work / "recipes.ps1"
 put(batch, r"""
@@ -181,4 +218,4 @@ except ValueError:
     pass
 else:
     raise AssertionError("tampered source accepted")
-print("Kit setup, links, registry, repeat run, conflict, retention, update, backup and template checks passed")
+print("Kit setup, links, registry, repeat run, conflict, retention, update, backup, template and transition checks passed")

@@ -20,17 +20,42 @@
 
 ## Moving
 
-Check for links, target collisions, uncommitted changes and unpushed work before every move. Stop on uncertainty.
+Apply these checks to each source and final target before moving, promoting, restoring or archiving a project.
+For a single file, check the affected paths and repository only. Preserve originals from outside the workstation.
 
-- **Within the workstation** (archive, promote, re-file), `Move-Item` renames on the same drive. If a running app
-  watches the folder (a dev server, a desktop app), copy instead and let the user remove the old one.
-- **Links:** `Move-Item` can walk into a junction or symlink and move the files it points to. Before moving a folder,
-  look for links inside it (`Get-ChildItem -Recurse -Attributes ReparsePoint`); if there are any, rename it with
-  `[IO.Directory]::Move` or leave it in place. pnpm stores keep junctions to projects.
-- **From outside the workstation,** a project is always copied: verify it, reinstall what was skipped, then register.
-  `/move-project` has the robocopy command.
-- **Roblox places and saves** are copied, never moved, and keep their original name plus a date.
-- **Long paths:** keep folder names short, and set `git config core.longpaths true` in repos that need it.
+### Before writing
+
+1. Resolve absolute paths, including existing ancestors and the planned child under its verified parent.
+   Check permissions, case aliases, containment, available space and path length. Reject source/target
+   overlap, existing targets, hidden collisions and links in either route. Never merge directory trees
+   as a way to resolve a move collision.
+2. Inventory hidden, ignored and ordinary entries by relative path, type and file size including Git data.
+   Use metadata only for sensitive files. Never read credentials or enter protected stores. Walk without
+   following links. Identify junctions, nested repos, linked worktrees, submodules and external Git storage.
+   Stop on unresolved dependencies or incomplete coverage. A verified disposable linked cache may be
+   excluded from a copy by agreement. Never follow it or omit source material.
+3. For each repository use read-only Git checks, including `git --no-optional-locks status --porcelain=v2 --branch`.
+   Record the root, branch or detached state, HEAD or unborn state, local refs, pending changes, sanitized
+   remote identities and upstream differences. Check other local branches too. Missing or stale tracking
+   information is unknown. Follow `.agents/rules/git-github.md` and get a decision on dirty, unpushed
+   or uncertain work before proceeding. Never assume permission to clean, commit, push or switch.
+4. Show the plan, size, exclusions, risks and expected checks. Honor prior approval covering those facts.
+   Recheck paths and source stability immediately before writing. Pause on intervening changes.
+
+### Transfer and verification
+
+- Rename an unwatched internal folder on the same volume into an absent destination. On Windows,
+  `[IO.Directory]::Move` avoids a recursive fallback. Never traverse a link.
+- For imports, cross-volume transfers and watched folders, use the copy procedure in `/move-project`.
+  Prefer pausing active writers with permission. Never treat a changing source as a verified copy.
+  Preserve the source. If two indexed copies remain, report both paths and the incomplete transition.
+  Agree which is authoritative before further edits. Only the user retires an original.
+- Loose files, including individual places and saves, are copied. Use a dated, collision-free name for
+  backups. Keep internal filenames unchanged when moving a whole project.
+- Before any edits compare the included inventory and Git evidence to the baseline. Verify critical
+  readable sources by hash where permitted. Account for all differences and recheck the original on a copy.
+  On interruption or mismatch preserve all copies, identify the last verified step and stop changes
+  to that project. Never overwrite partial output or repeat a completed operation blindly.
 
 ## Protected sources
 

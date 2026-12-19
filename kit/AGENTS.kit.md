@@ -23,7 +23,7 @@ Paths start at the workstation root.
 | asks to create a project, asset or saved idea | `/new-project` |
 | asks to clone a repository or update an existing checkout | `/clone-project` |
 | asks where something should go, or whether it exists | `/where` |
-| wants an idea, experiment or fork to become a real project | `/promote` |
+| wants to promote an idea, experiment or fork, or restore an archive | `/promote` |
 | wants a project brought in from elsewhere, or re-filed | `/move-project` |
 | asks to archive a project | `/archive-project` |
 | asks what's here, or to check the registry | `/projects` |
@@ -41,7 +41,7 @@ Read `~/.agents/SAFEGUARDS.md` or the bundled `_meta/templates/user-home/.agents
 1. **Never delete.** What a project no longer uses goes to its `_dump/`; whole projects go to `archive/`. Much of this
    isn't in git, so a wrong delete can't be undone: deleting is the user's job.
 2. **A project from outside is copied in,** then verified (matching Git history, status and file inventory) and registered. The
-   original stays until the user removes it, in case the copy missed something. Inside the workstation, projects move.
+   original stays until the user removes it. Follow `.agents/rules/safety.md` for internal moves and watched folders.
 3. **Every registered project has a current `.workstation`** in its main folder, updated in the same task as the change: the
    Workstation app and every search for a project read it.
 4. **Pushing, creating a remote or changing a repo's visibility** needs the user's yes in this conversation: what was

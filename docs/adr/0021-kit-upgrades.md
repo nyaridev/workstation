@@ -26,3 +26,6 @@ Replacing the installation is simpler but loses work. Preserving collisions requ
   stay intact. Update installed engine references only for engines already in use.
 - Run `python -B scripts/check-kit.py` and `python -B scripts/test-kit.py` in CI. The private mirror check
   belongs to the maintainer's workstation. Older installations without a baseline require a first manual review.
+- Keep placement and listing read-only. Creation, cloning and transitions use shared registration and
+  movement rules. Review routing and recovery with [the skill checks](../skill-checks.md) when procedures
+  change. Test previews, repeat runs, preserved local findings and archive round trips in a scratch tree.
