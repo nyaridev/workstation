@@ -1,21 +1,22 @@
 ---
 name: where
-description: Answer where something belongs in the workstation, or whether it already exists, without creating anything. Use when the user asks where to put, keep, make or find a project, file, asset, mod, idea or repo ("where should a Discord bot go?", "where do UGC hats live?", "do I already have a mining game?").
-argument-hint: "<what you want to make or store>"
+description: Find an existing workstation project or asset, check for duplicates or recommend a destination. Use for placement and lookup questions without creating or changing files.
 ---
 
-# Where does it go?
+# Find a project or choose a home
 
-Answer from `_meta/docs/where-things-go.md` and the target category's `AGENTS.md`. Change nothing.
+Work read-only. Resolve paths from the workstation root. Read `_meta/docs/where-things-go.md` and the
+applicable category rules. Respect the user's search boundary and avoid linked or private destinations.
 
-1. **Classify** `$ARGUMENTS`: its kind, then the full path with a suggested kebab-case name
-   (`games/roblox/fish-dive/`).
-2. **Search** the project files (`scan-projects.ps1 -Json`: each project's name, description and tags) and the
-   target folder for the same thing under any name. If something matches, lead with it ("You already have this
-   at …").
-3. **Reply in 2–4 lines:**
-   - the path;
-   - a one-line reason (which routing rule applies);
-   - the project shape (repo / game home / mod home / emulator home / suite / plain folder);
-   - the command to create it (`/new-project …` or `/clone-project …`).
-4. If two homes fit, give your pick first, then the runner-up and what would change your mind.
+1. For a lookup or proposed new project, use `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1 -Json`.
+   Use the unfiltered registry when checking for previous work across categories and archives. For an
+   unregistered item like a library asset or one-file script, inspect its expected parent directly.
+2. Rank evidence. A verified path or matching repository identity is strongest. Next compare normalized
+   titles and slugs, then descriptions, tags and related terms. Keep owner, engine, status and category
+   visible when they distinguish projects. Similar words suggest candidates, never a confirmed duplicate.
+3. Lead with the strongest result. Label archived matches and mention restoration only when relevant.
+   With several plausible matches, show the distinguishing fact and ask only if a decision is needed.
+   State search gaps such as invalid records or inaccessible paths. Never claim absence beyond coverage.
+4. For placement, give a root-relative path and the rule that determines it. Distinguish a home from
+   its nested repository. Offer creation only for a new item, and promotion or moving only when appropriate.
+   For a pure lookup, stop with the answer.

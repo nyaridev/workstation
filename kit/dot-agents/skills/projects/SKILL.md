@@ -1,23 +1,31 @@
 ---
 name: projects
-description: Show what's in the workstation and check every project's .workstation file — projects without one or with a broken one, uncommitted or unpushed repos, stale sandbox folders. Use when the user asks what projects they have, wants an overview or status, or asks to check, refresh or clean up the registry.
-argument-hint: "[category or filter]"
+description: List workstation projects, filter the registry, check Git status or audit project records and instruction maps. Listings are read-only. Use for inventory and project health, not individual placement questions.
 ---
 
-# Projects overview
+# Project inventory
 
-1. **Run** `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1`. Add `-Category <name>` to narrow it
-   down, or `-Json` for structured output.
-   Add `-GitStatus` for repository checks or `-Details` for instruction maps and sandbox ages. Unknown upstream counts remain unknown.
-2. **Report briefly.** Start with the counts per category. Then list the problems:
-   - **no .workstation**: project folders without one;
-   - **invalid**: files that don't parse or miss a field;
-   - repos with uncommitted changes or unpushed commits;
-   - sandbox folders untouched for 60+ days;
-   - **local map only** folders listed by a legacy wrapper. Preserve local instructions and report for review.
-   - **not listed** folders: rules below a home or suite that its own agent files don't point to.
-3. **Report only** for listings, searches and checks. Repair only the named scope when the user requests repairs.
-   Preserve unknown fields, local findings and milestones. Report conflicts, unreadable files and uncertain ownership.
-4. **Filters:** with a filter in `$ARGUMENTS` ("roblox", "partner", "in-development"), answer from the scan's
-   `-Json` output (each project's tags, kind, status and owner) directly.
-5. **Other folders:** to see what's in a folder outside the workstation, run `scan-projects.ps1 -Root <folder>`.
+Run `pwsh -NoProfile -File _meta/scripts/scan-projects.ps1 -Json` from the workstation root.
+Use the narrowest applicable mode. Add `-Category <folder>` for a known category. A tag, engine,
+owner or status is a result filter, not a category. Include the archive separately if relevant.
+
+| Request | Options | Coverage |
+|---|---|---|
+| List, search or count | Default | Registry fields and missing or invalid metadata |
+| Working tree or unpushed work | `-GitStatus` | Local Git status of direct repos and discovered nested repos |
+| Instruction maps and sandbox ages | `-Details` | Local-only and missing map entries, nested paths and age |
+| Comprehensive audit | `-GitStatus -Details` | All the above, subject to scope and recorded gaps |
+| Explicit outside inventory | `-Root <folder>` | Repository locations only, at most five levels below that root |
+
+- Read `Projects` for locations and `Repositories` for Git results. Count each repository once.
+  A home can contain multiple repos. Nested discovery stops at a repository boundary and searches
+  up to three levels below a non-repo home. Skipped dependencies and links are outside coverage.
+- Use paths to filter engines. Compare tag tokens, owner and status as whole values. Separate archived
+  records, unregistered folders, untracked experiments and invalid metadata from active project counts.
+- Summarize the requested result first. Report unavailable checks and relevant `Skipped` entries.
+  Unknown upstream, unavailable status and unrequested checks are never evidence of a clean repo.
+  Compare against local tracking refs only. No fetch. Distinguish stale experiments, `LocalOnly` and
+  `Unlisted`. Preserve local maps and knowledge.
+- Listings and audits never repair. For explicit repairs, follow `.agents/rules/registry.md`, preview
+  the exact targets and preserve unknown fields, milestones and edits. Skip unreadable or ambiguous
+  records until resolved. Respect archive restrictions. Recheck only the affected scope.

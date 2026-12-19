@@ -96,6 +96,22 @@ put(tool / ".workstation", json.dumps(record))
 report = json.loads(ps(scan, "-Json", "-Details"))
 assert not report["Invalid"] and not report["NoFile"], report
 assert report["Projects"][0]["Owner"] == "sample-owner" and report["Projects"][0]["Dirty"] is None
+assert report["DetailsRequested"] and not report["GitRequested"] and not report["Repositories"]
+game = incoming / "games/sample/forest"
+put(game / ".workstation", json.dumps({**record, "name": "Forest", "kind": "game", "owner": None}))
+put(game / "game/README.md", "uncommitted")
+put(game / "wiki/README.md", "uncommitted")
+for repo in (game / "game", game / "wiki"):
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+put(game / "worktree/.git", "gitdir: unavailable")
+report = json.loads(ps(scan, "-Category", "games", "-Json", "-GitStatus"))
+assert report["GitRequested"] and not report["DetailsRequested"] and len(report["Projects"]) == 1
+by_path = {row["Path"]: row for row in report["Repositories"]}
+assert len(by_path) == 3 and by_path["games/sample/forest/worktree/"]["GitIssue"]
+for name in ("game", "wiki"):
+    status = by_path[f"games/sample/forest/{name}/"]
+    assert status["Dirty"] == 1 and status["Unpushed"] is None, status
+ps(scan, "-Category", "not-a-category", ok=False)
 record["milestones"] *= 2
 put(tool / ".workstation", json.dumps(record))
 assert any("duplicate milestone" in e for e in json.loads(ps(scan, "-Json"))["Invalid"])

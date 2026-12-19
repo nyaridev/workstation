@@ -2,7 +2,7 @@
 	Lists the projects in the workstation and checks each one's .workstation file.
 
 	  (no options)          Read metadata only
-      -GitStatus          Add local Git status without printing remote URLs
+      -GitStatus          Check direct and nested repositories without printing remote URLs
       -Details            Inspect home maps, nested repositories and sandbox ages
 	  -Category games       Only one top-level folder (games, mods, emulators, apps, tools, frameworks, assets, ideas, research,
 	                        external, sandbox, archive)
@@ -32,9 +32,18 @@ $ErrorActionPreference = "Stop"
 
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $inventory = [bool]$Root
+if ($inventory -and $Category) { throw "Use either -Root or -Category." }
+if ($Category -and $Category -notin @("apps","tools","games","emulators","mods","frameworks","assets","ideas","external","sandbox","archive","research")) {
+    throw "Unknown category. Use a top-level category and filter tags or engines in JSON."
+}
 if (-not $Root) { $Root = $workspace }
 $Root = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($Root))
 
+if (-not (Test-Path -LiteralPath $Root -PathType Container) -or (Get-Item -LiteralPath $Root -Force).LinkType) {
+    throw "Choose an accessible root folder without links."
+}
+$repositoryStatus = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+$skipped = [Collections.Generic.HashSet[string]]::new()
 $skipNames = @("node_modules", ".venv", "venv", "__pycache__", ".godot", "target", ".git", "Library", "Temp", "obj", "_dump")
 $results = [System.Collections.Generic.List[object]]::new()
 
@@ -48,15 +57,18 @@ function Test-Repo([string]$path) { Test-Path -LiteralPath (Join-Path $path ".gi
 # The visible sub-folders of a folder, or nothing when it doesn't exist
 function Get-Children([string]$path) {
 	if (-not (Test-Path -LiteralPath $path -PathType Container)) { return @() }
-    if ((Get-Item -LiteralPath $path -Force).LinkType) { return @() }
-	@(Get-ChildItem -LiteralPath $path -Directory -Force | Where-Object { -not $_.LinkType -and $_.Name -notmatch "^[_.]" -and $skipNames -notcontains $_.Name })
+    if ((Get-Item -LiteralPath $path -Force).LinkType) { [void]$skipped.Add((Get-Relative $path)); return @() }
+	@(Get-ChildItem -LiteralPath $path -Directory -Force | Where-Object { if ($_.LinkType) { [void]$skipped.Add((Get-Relative $_.FullName)); return $false }; $_.Name -notmatch "^[_.]" -and $skipNames -notcontains $_.Name })
 }
 
 # Git repos under a folder (not inside other repos), up to a depth
 function Find-Repos([string]$path, [int]$depth) {
 	if ($depth -lt 0) { return }
-	foreach ($dir in Get-ChildItem -LiteralPath $path -Directory -Force -ErrorAction SilentlyContinue) {
-		if ($dir.LinkType -or $dir.Name.StartsWith("_") -or $skipNames -contains $dir.Name) { continue }
+	try { $folders = Get-ChildItem -LiteralPath $path -Directory -Force -ErrorAction Stop }
+    catch { [void]$skipped.Add((Get-Relative $path)); return }
+    foreach ($dir in $folders) {
+        if ($dir.LinkType) { [void]$skipped.Add((Get-Relative $dir.FullName)); continue }
+		if ($dir.Name.StartsWith("_") -or $skipNames -contains $dir.Name) { continue }
 		if (Test-Repo $dir.FullName) { $dir.FullName; continue }
 		Find-Repos $dir.FullName ($depth - 1)
 	}
@@ -80,8 +92,11 @@ function Get-LastChange([string]$path) {
 # Folders below a home or suite with their own instructions, in the .agents/ layout
 function Find-InstructionFolders([string]$path, [int]$depth) {
 	if ($depth -lt 0) { return }
-	foreach ($dir in Get-ChildItem -LiteralPath $path -Directory -Force -ErrorAction SilentlyContinue) {
-		if ($dir.LinkType -or $dir.Name.StartsWith("_") -or $skipNames -contains $dir.Name -or @(".agents", ".github", ".vscode", ".idea") -contains $dir.Name) { continue }
+	try { $folders = Get-ChildItem -LiteralPath $path -Directory -Force -ErrorAction Stop }
+    catch { [void]$skipped.Add((Get-Relative $path)); return }
+    foreach ($dir in $folders) {
+        if ($dir.LinkType) { [void]$skipped.Add((Get-Relative $dir.FullName)); continue }
+		if ($dir.Name.StartsWith("_") -or $skipNames -contains $dir.Name -or @(".agents", ".github", ".vscode", ".idea") -contains $dir.Name) { continue }
 		$own = @("AGENTS.md", ".agents\rules", ".agents\skills", ".agents\knowledge") |
 			Where-Object { Test-Path -LiteralPath (Join-Path $dir.FullName $_) }
 		if ($own) { $dir.FullName }
@@ -89,21 +104,45 @@ function Find-InstructionFolders([string]$path, [int]$depth) {
 	}
 }
 
+function Get-RepositoryStatus([string]$path) {
+    $relative = Get-Relative $path
+    if ($repositoryStatus.ContainsKey($relative)) { return $repositoryStatus[$relative] }
+    $item = [pscustomobject]@{ Path=$relative; Branch=""; Dirty=$null; Unpushed=$null; GitIssue="" }
+    $repositoryStatus.Add($relative, $item)
+    try {
+        $marker = Get-Item -LiteralPath (Join-Path $path '.git') -Force
+        if ($marker.LinkType -or -not $marker.PSIsContainer) {
+            $item.GitIssue = 'Linked repository metadata needs separate review'
+            return $item
+        }
+        $status = @(git --no-optional-locks -c core.fsmonitor=false -C $path status --porcelain=v2 --branch 2>$null)
+        if ($LASTEXITCODE) { throw 'status failed' }
+        $item.Dirty = 0
+        foreach ($line in $status) {
+            if ($line -match '^# branch.head (.+)') { $item.Branch = $Matches[1] }
+            elseif ($line -match '^# branch.ab \+(\d+) ') { $item.Unpushed = [int]$Matches[1] }
+            elseif (-not $line.StartsWith('# ')) { $item.Dirty++ }
+        }
+    } catch { $item.GitIssue = "Git status unavailable"; $item.Dirty = $null; $item.Unpushed = $null }
+    return $item
+}
+
 function Add-Project([string]$path, [string]$kind, [string]$shape) {
     $branch = ""; $dirty = $null; $unpushed = $null; $issue = ""
-    if ($GitStatus -and (Test-Repo $path)) {
-        $status = @(git --no-optional-locks -C $path status --porcelain=v2 --branch 2>$null)
-        if ($LASTEXITCODE) { $issue = "Git status unavailable" }
-        else {
-            $dirty = 0
-            foreach ($line in $status) {
-                if ($line -match '^# branch.head (.+)') { $branch = $Matches[1] }
-                elseif ($line -match '^# branch.ab \+(\d+) ') { $unpushed = [int]$Matches[1] }
-                elseif (-not $line.StartsWith('# ')) { $dirty++ }
+    $inner = @()
+    if ($GitStatus -or $Details) {
+        if (Test-Repo $path) {
+            if ($GitStatus) {
+                $info = Get-RepositoryStatus $path
+                $branch = $info.Branch; $dirty = $info.Dirty; $unpushed = $info.Unpushed; $issue = $info.GitIssue
             }
+        } elseif ($Details -or $shape -in @("game home","mod home","emulator home","suite")) {
+            $inner = @(foreach ($repo in Find-Repos $path 2) {
+                Get-Relative $repo
+                if ($GitStatus) { [void](Get-RepositoryStatus $repo) }
+            })
         }
     }
-	$inner = if (-not $Details -or (Test-Repo $path)) { @() } else { @(Find-Repos $path 2 | ForEach-Object { Get-Relative $_ }) }
 	$changed = if ($Details -and $kind -eq "sandbox") { (Get-LastChange $path).ToString("yyyy-MM-dd") } else { "" }
 	$results.Add([pscustomobject]@{
 		Path       = Get-Relative $path
@@ -302,10 +341,20 @@ if ($Json) {
 		Stale        = @($stale | ForEach-Object { $_.Path })
 		Unlisted     = $unlisted
         LocalOnly    = $legacy
+        GitRequested = [bool]$GitStatus
+        DetailsRequested = [bool]$Details
+        Repositories = @($repositoryStatus.Values | Sort-Object Path)
+        Skipped      = @($skipped | Sort-Object)
 	} | ConvertTo-Json -Depth 4
 	return
 }
 
+foreach ($path in $skipped) { Write-Host "  skipped  $path" }
+if ($GitStatus -and $repositoryStatus.Count) {
+    $repositoryStatus.Values | Sort-Object Path | Format-Table Path, Branch, Dirty, Unpushed, GitIssue -AutoSize |
+        Out-String -Width 400 | Write-Host
+    Write-Host "Blank counts mean unknown. Status uses local tracking refs only."
+}
 if ($results.Count -eq 0) { Write-Host "No projects found under $Root." }
 else {
 	$results | Format-Table Path, Name, Kind, Status, Shape, Branch, Dirty, Unpushed, Owner, Changed, GitIssue, Repos -AutoSize |
@@ -319,10 +368,10 @@ if (-not $inventory) {
 	foreach ($project in $stale) { Write-Host "  stale sandbox  $($project.Path) (last change $($project.Changed))" }
 	foreach ($project in $results | Where-Object { $_.Dirty -gt 0 }) { Write-Host "  uncommitted    $($project.Path) ($($project.Dirty) change(s))" }
 	foreach ($project in $results | Where-Object { $_.Unpushed -gt 0 }) { Write-Host "  unpushed       $($project.Path) ($($project.Unpushed) commit(s))" }
-	if (-not ($invalid -or $unregistered -or $stale)) { Write-Host "  every project has a valid .workstation" }
+	if (-not ($invalid -or $unregistered -or $stale)) { Write-Host "  no registry errors among checked records" }
 	if (-not $Details) { return }
 	Write-Host "Instructions: rules below each home or suite, listed in its AGENTS.md"
 	foreach ($path in $unlisted) { Write-Host "  not listed     $path" }
 	foreach ($path in $legacy) { Write-Host "  local map only  $path" }
-    if (-not ($legacy -or $unlisted)) { Write-Host "  every home lists its rules" }
+    if (-not ($legacy -or $unlisted)) { Write-Host "  no gaps in the checked instruction maps" }
 }
