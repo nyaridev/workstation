@@ -77,8 +77,8 @@ Use current, reviewable project instructions. Never rely on old memory files or 
   as separate options.
 - **Ask about an unclear picture** I send: ask which part is the problem instead of "fixing" everything in it.
 - **An approved plan runs without a yes per milestone.** When a milestone is done and checked, commit only reviewed task changes
-  in the approved repositories and go straight on to the next. Still ask before a push, publishing or saving a live place, and ask real
-  product questions. On "run all milestones", build every approved milestone back to back, each committed as a
+  in the approved repositories and go straight on to the next. Still ask before pushing, publishing or changing a live project.
+  Ask real product questions. On "run all milestones", build every approved milestone back to back, each committed as a
   rollback point, with the tracker, rules and `.workstation` kept current. Leave steps that need a download, an
   account or a change outside the workstation for one ask at the end (file, source and size looked up), and end with a
   report of what isn't done or verified.
