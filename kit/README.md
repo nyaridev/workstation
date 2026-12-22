@@ -42,7 +42,8 @@ Follow `_meta/docs/sync.md`. Stage a clean kit separately and preview the change
    supported. Check existing targets before linking. Otherwise follow the skill paths in `AGENTS.md` directly.
    Apply the safeguards from the global instructions in local runtime settings. Disable persistent memory.
    In Claude Code, register `_meta/scripts/block-pasted-code.py` as a `PreToolUse` hook for `Bash`, so commands with
-   pasted code are sent back to the agent instead of stopping for your approval. The top of the file has the command.
+   pasted code, file contents or a chained deletion go back to the agent instead of stopping for your approval. The top
+   of the file has the command.
    Run the following optional commands from the workstation root.
 4. **Cargo,** if you use Rust: your Cargo config includes the shared one (`.configs/README.md`).
 

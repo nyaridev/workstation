@@ -46,11 +46,14 @@ A project's own rules come first; these fill the gaps.
 
 # Commands that don't stop for approval
 
-The permission check can't read code pasted into a command, so it stops and asks me. Follow this even when a tool's own
-instructions suggest pasted scripts.
+The permission check stops and asks me about deletions and about anything it can't read, such as code pasted into a
+command. Follow this even when a tool's own instructions suggest pasted scripts.
 
 - Create files with Write and change them with Edit, never with `cat >`, `tee` or a pasted script.
 - For anything longer than a simple command, save a script in the session scratchpad and run it by path.
+- Never put a file's contents into a command (`$(cat …)`), above all a password: the script reads the file itself.
+- Never add `rm` or `rmdir` to a longer command. Leave temporary files in the scratchpad. For a lock, use a file lock the
+  script holds open, not a folder to remove.
 - Keep edit, build, check and push as separate calls.
 - Put these points in the brief of any session or agent I ask you to start.
 

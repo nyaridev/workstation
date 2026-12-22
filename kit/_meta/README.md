@@ -12,6 +12,6 @@ with `scripts/new-from-template.ps1`, and `scripts/scan-projects.ps1` then check
 | `scripts/new-from-template.ps1` | Applies templates to a new folder; used by `/new-project` |
 | `scripts/scan-projects.ps1` | Lists projects and checks each one's `.workstation`; used by `/projects` |
 | `scripts/sync-kit.py` | Preview upgrades and preserve local findings (`docs/sync.md`) |
-| `scripts/block-pasted-code.py` | Claude Code hook: rejects commands with pasted code before they stop for approval |
+| `scripts/block-pasted-code.py` | Claude Code hook: rejects pasted code, file contents and chained deletions before they stop for approval |
 | `docs/where-things-go.md` | Where each kind of project and asset goes |
 | `docs/workstation-file.md` | The `.workstation` format, template and tag list |
