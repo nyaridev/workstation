@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import runpy
 import subprocess
+import sys
 import tempfile
 import ast
 
@@ -28,6 +29,7 @@ def put(f, content):
 
 setup = ROOT / "setup-kit.ps1"
 ps(setup, "-Destination", incoming)
+subprocess.run([sys.executable, "-B", str(incoming / "_meta/scripts/block-pasted-code.py"), "--selftest"], check=True)
 project = work / "project"
 put(project / ".workstation", '{"name":"Local project"}')
 ps(setup, "-Destination", project, ok=False)

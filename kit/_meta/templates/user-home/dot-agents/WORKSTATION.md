@@ -44,6 +44,16 @@ A project's own rules come first; these fill the gaps.
   calibration real hardware needs, or anything I asked for.
 - **End with one or two lines:** what you skipped or did not check, and any risk I must know.
 
+# Commands that don't stop for approval
+
+The permission check can't read code pasted into a command, so it stops and asks me. Follow this even when a tool's own
+instructions suggest pasted scripts.
+
+- Create files with Write and change them with Edit, never with `cat >`, `tee` or a pasted script.
+- For anything longer than a simple command, save a script in the session scratchpad and run it by path.
+- Keep edit, build, check and push as separate calls.
+- Put these points in the brief of any session or agent I ask you to start.
+
 # Rules, not memories
 
 Use current, reviewable project instructions. Never rely on old memory files or write new ones.
