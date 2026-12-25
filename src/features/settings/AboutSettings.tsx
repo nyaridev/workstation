@@ -5,10 +5,10 @@
 import { Button, Icon, Panel, ProgressBar, PropertyList, SectionTitle, Switch } from "iro-ui";
 import { ArrowUpCircleIcon, InfoIcon, RefreshIcon } from "iro-ui/icons";
 import { useEffect, useState } from "react";
+import type { AppInfo, Preferences, UpdateStatus } from "../../../shared/types";
 import { useSettings } from "../../app/SettingsProvider";
 import { useUpdate } from "../../app/useUpdate";
 import { appInfo, checkForUpdate, installUpdate } from "../../lib/backend";
-import type { AppInfo, Preferences, UpdateStatus } from "../../lib/types";
 import { ago } from "../history/format";
 
 // ── Private helpers ───────────────────────

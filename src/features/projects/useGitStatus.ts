@@ -2,8 +2,8 @@
 // (commits happen inside .git, which the watcher ignores on purpose).
 
 import { useEffect, useState } from "react";
+import type { GitStatuses, Project } from "../../../shared/types";
 import { gitStatus } from "../../lib/backend";
-import type { GitStatuses, Project } from "../../lib/types";
 
 /** The git status of `projects` by path; empty until the first read finishes, and when git isn't available. */
 export function useGitStatus(root: string, projects: Project[] | undefined) {

@@ -1,7 +1,7 @@
 // Filter: the pure logic behind the project list — the filters, grouping by kind, and the values in use for the
 // pickers.
 
-import type { GitStatus, GitStatuses, Project } from "../../lib/types";
+import type { GitStatus, GitStatuses, Project } from "../../../shared/types";
 
 // ── Constants ─────────────────────────────
 /** Group headings in display order; archived projects always go to the last group. */

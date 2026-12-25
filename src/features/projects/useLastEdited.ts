@@ -2,8 +2,8 @@
 // scan, and whenever the window gets focus again (edits happen in other apps).
 
 import { useEffect, useState } from "react";
+import type { Project } from "../../../shared/types";
 import { lastEdited } from "../../lib/backend";
-import type { Project } from "../../lib/types";
 
 /** Unix seconds by project path; empty while `wanted` is false or before the first read. */
 export function useLastEdited(root: string, projects: Project[], wanted: boolean) {

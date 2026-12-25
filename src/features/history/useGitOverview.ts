@@ -3,8 +3,8 @@
 // either on request. A refresh (the button, or the window coming back into focus) rereads what's on screen.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Commit, FileDiff, GitOverview } from "../../../shared/types";
 import { gitCommits, gitDiffs, gitOverview } from "../../lib/backend";
-import type { Commit, FileDiff, GitOverview } from "../../lib/types";
 
 // ── Constants ─────────────────────────────
 /** Files and commits shown at first, and added by each "Load more". */

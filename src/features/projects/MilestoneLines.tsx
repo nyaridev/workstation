@@ -3,7 +3,7 @@
 
 import { Button, Icon, ProgressBar } from "iro-ui";
 import { FlagIcon } from "iro-ui/icons";
-import type { Milestone } from "../../lib/types";
+import type { Milestone } from "../../../shared/types";
 import { tracksOf } from "./milestones";
 
 interface Props {

@@ -3,7 +3,7 @@
 
 import { CodeBlock, Spinner } from "iro-ui";
 import type { CSSProperties } from "react";
-import type { FileDiff } from "../../lib/types";
+import type { FileDiff } from "../../../shared/types";
 import { diffRows } from "./diff";
 
 interface Props {

@@ -2,6 +2,7 @@
 // state (`useWorkstationState`) and shares it through `WorkstationsContext`, so Settings can add and remove too.
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type { Listing } from "../../shared/types";
 import {
   addWorkstation,
   listWorkstations,
@@ -10,7 +11,6 @@ import {
   removeWorkstation,
   setupWorkstation,
 } from "../lib/backend";
-import type { Listing } from "../lib/types";
 
 // shortcut: recognizes Rust's "isn't a workstation" error by its text; give the command a typed error if it grows more.
 const NOT_A_WORKSTATION = "has no .workstation file";

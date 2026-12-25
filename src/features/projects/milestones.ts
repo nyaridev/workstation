@@ -1,7 +1,7 @@
 // Milestones: where a project stands in its plans, for its row and the milestones panel. A project has one plan, or
 // several tracks of milestones ("Server", "Rewrite") named by each milestone's `track`.
 
-import type { Milestone } from "../../lib/types";
+import type { Milestone } from "../../../shared/types";
 
 /** A plan's progress: the milestone being worked on (the first not done), its place, and how many are done. */
 export interface Progress {

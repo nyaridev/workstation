@@ -3,7 +3,7 @@
 
 import { Button, Chip, Dialog, Notice, TextField } from "iro-ui";
 import { useState } from "react";
-import type { Project } from "../../lib/types";
+import type { Project } from "../../../shared/types";
 import { toTag } from "./fields";
 import { useSaveTags } from "./useSaveTags";
 

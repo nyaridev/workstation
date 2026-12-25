@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { Project } from "../../../shared/types";
 import { fakeProjects } from "../../lib/fakeProjects";
-import type { Project } from "../../lib/types";
 import {
   filterProjects,
   gitOf,

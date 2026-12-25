@@ -2,8 +2,8 @@
 // banner and Settings → About show it.
 
 import { useEffect, useState } from "react";
+import type { UpdateStatus } from "../../shared/types";
 import { onUpdateChanged, updateStatus } from "../lib/backend";
-import type { UpdateStatus } from "../lib/types";
 
 /** The updater's status; `null` until it's read. */
 export function useUpdate(): UpdateStatus | null {

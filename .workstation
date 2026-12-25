@@ -188,7 +188,7 @@
     },
     {
       "name": "E2 Core in TypeScript",
-      "done": false,
+      "done": true,
       "track": "Electron",
       "description": "Scanning, Git, settings and the kit, checked against Rust."
     },

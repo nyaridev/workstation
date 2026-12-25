@@ -2,12 +2,12 @@
 
 import { Button, EmptyState, Icon, Notice, Panel, SectionTitle, Spinner, toast } from "iro-ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { STATUSES } from "../../../shared/entry";
 import { NoticeBanner } from "../../app/NoticeBanner";
 import { useSettings } from "../../app/SettingsProvider";
 import { gitPull, openFolder, openRepoPage } from "../../lib/backend";
 import { HistoryPanel } from "../history/HistoryPanel";
 import { MilestonesPanel } from "../milestones/MilestonesPanel";
-import { STATUSES } from "./fields";
 import {
   ANY,
   type Filters,

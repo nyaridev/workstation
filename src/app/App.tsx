@@ -8,8 +8,8 @@
 import { AlertDialog, Icon, IconButton, Notice, Spinner, Tabs, Tooltip } from "iro-ui";
 import { useEffect, useState } from "react";
 import icon from "../../assets/brand/icon.svg";
+import type { AppInfo } from "../../shared/types";
 import { appInfo } from "../lib/backend";
-import type { AppInfo } from "../lib/types";
 import { AppBackdrop } from "./AppBackdrop";
 import { FirstRun } from "./FirstRun";
 import { SettingsProvider } from "./SettingsProvider";

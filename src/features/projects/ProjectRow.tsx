@@ -7,7 +7,7 @@
 import { Badge, ContextMenu, Icon, IconButton, ListItem, type MenuEntry, Tooltip } from "iro-ui";
 import { ArrowDownIcon, FilePlusIcon, FolderOpenIcon, GemIcon, TagIcon } from "iro-ui/icons";
 import { type CSSProperties, useRef, useState } from "react";
-import type { GitStatuses, Project } from "../../lib/types";
+import type { GitStatuses, Project } from "../../../shared/types";
 import { FolderRow } from "./FolderRow";
 import { statusColor } from "./fields";
 import { gitOf, registryFlag } from "./filter";

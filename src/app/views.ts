@@ -3,9 +3,9 @@
 import type { IconData } from "iro-ui/icons";
 import { FoldersIcon, SettingsIcon } from "iro-ui/icons";
 import type { ComponentType } from "react";
+import type { Workstation } from "../../shared/types";
 import { ProjectsView } from "../features/projects/ProjectsView";
 import { SettingsView } from "../features/settings/SettingsView";
-import type { Workstation } from "../lib/types";
 
 // ── Types ─────────────────────────────────
 /** What every view gets: the open workstation. */

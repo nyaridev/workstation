@@ -5,8 +5,8 @@
 import { Button, Icon, ProgressBar } from "iro-ui";
 import { ArrowUpCircleIcon } from "iro-ui/icons";
 import { useState } from "react";
+import type { UpdateStatus } from "../../shared/types";
 import { installUpdate } from "../lib/backend";
-import type { UpdateStatus } from "../lib/types";
 import { NoticeBanner } from "./NoticeBanner";
 
 // ── Private helpers ───────────────────────

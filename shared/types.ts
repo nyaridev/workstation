@@ -1,6 +1,6 @@
-// Types shared with Rust, matching the serde names of the Rust structs.
+// Types that cross between the window and the main process.
 
-/** A saved workstation (`workstations::Entry`). */
+/** A saved workstation. */
 export interface Workstation {
   name: string;
   root: string;
@@ -8,13 +8,13 @@ export interface Workstation {
   available: boolean;
 }
 
-/** Every workstation and which one is open (`workstations::Listing`). */
+/** Every workstation and which one is open. */
 export interface Listing {
   workstations: Workstation[];
   open: string | null;
 }
 
-/** What setting up a workstation did (`commands::SetupResult`). */
+/** What setting up a workstation did. */
 export interface SetupResult {
   listing: Listing;
   /** Kit files written. */
@@ -23,7 +23,7 @@ export interface SetupResult {
   skipped: number;
 }
 
-/** A project: a folder with a `.workstation`, or where the place rules say one belongs (`scan::Project`). */
+/** A project: a folder with a `.workstation`, or where the place rules say one belongs. */
 export interface Project {
   /** From the workstation root, forward slashes, trailing slash. */
   path: string;
@@ -47,7 +47,7 @@ export interface Project {
   milestones: Milestone[];
 }
 
-/** One step of a project's plan (`scan::Milestone`). */
+/** One step of a project's plan. */
 export interface Milestone {
   name: string;
   done: boolean;
@@ -57,14 +57,14 @@ export interface Milestone {
   description: string | null;
 }
 
-/** A folder inside a project worth showing: a repo, or one with its own docs or rules (`scan::Folder`). */
+/** A folder inside a project worth showing: a repo, or one with its own docs or rules. */
 export interface Folder {
   path: string;
   name: string;
   repo: boolean;
 }
 
-/** What git says about a project's repo (`git::Status`). */
+/** What git says about a project's repo. */
 export interface GitStatus {
   branch: string;
   uncommitted: number;
@@ -81,7 +81,7 @@ export interface GitStatus {
 /** Git status by project path; projects that aren't repos have no key. */
 export type GitStatuses = Record<string, GitStatus>;
 
-/** A new `.workstation` (`scan::Entry`), in the documented key order; `path` says which folder gets it. */
+/** A new `.workstation`, in the documented key order; `path` says which folder gets it. */
 export interface NewEntry {
   name: string;
   path: string;
@@ -93,17 +93,17 @@ export interface NewEntry {
   tags: string[];
 }
 
-/** Every project of a workstation (`scan::Scan`). */
+/** Every project of a workstation. */
 export interface Scan {
   projects: Project[];
   /** One line per `.workstation` that couldn't be read; its project is still listed. */
   errors: string[];
 }
 
-/** What the updater is doing (`update::UpdateStep`). */
+/** What the updater is doing. */
 export type UpdateStep = "checking" | "downloading" | "installing";
 
-/** The running version and what GitHub has (`update::UpdateStatus`, ADR-0014). */
+/** The running version and what GitHub has. */
 export interface UpdateStatus {
   current: string;
   /** A newer version, once a check found one. */
@@ -113,13 +113,13 @@ export interface UpdateStatus {
   progress: number | null;
   /** Why the last check or install failed. */
   error: string | null;
-  /** A release build; a debug build never checks. */
+  /** An installed build; a development run never checks. */
   canUpdate: boolean;
   /** When the last check finished, in Unix seconds. */
   checkedAt: number | null;
 }
 
-/** One commit (`git::Commit`). */
+/** One commit. */
 export interface Commit {
   hash: string;
   short: string;
@@ -131,7 +131,7 @@ export interface Commit {
   unpushed: boolean;
 }
 
-/** A repo's overview (`git::Overview`): where it stands, what isn't committed, and how many commits it has. Diffs
+/** A repo's overview: where it stands, what isn't committed, and how many commits it has. Diffs
  * and commits come a page at a time (`gitDiffs`, `gitCommits`). */
 export interface GitOverview {
   branch: string;
@@ -147,7 +147,7 @@ export interface GitOverview {
   commits: number;
 }
 
-/** One uncommitted file's changes (`git::FileDiff`); all null for untracked files, `diff` null for binary ones. */
+/** One uncommitted file's changes; all null for untracked files, `diff` null for binary ones. */
 export interface FileDiff {
   path: string;
   added: number | null;
@@ -156,12 +156,12 @@ export interface FileDiff {
 }
 
 /**
- * How the window is framed (`window::Frame`): `custom` draws its own title bar, `overlay` has macOS's buttons over the
+ * How the window is framed: `custom` draws its own title bar, `overlay` has macOS's buttons over the
  * header, `native` has the system's title bar.
  */
 export type Frame = "custom" | "overlay" | "native";
 
-/** The running version, the system and the window's frame (`commands::AppInfo`). */
+/** The running version, the system and the window's frame. */
 export interface AppInfo {
   version: string;
   /** `windows`, `macos` or `linux`. */
@@ -169,7 +169,7 @@ export interface AppInfo {
   frame: Frame;
 }
 
-/** How the window looks (`settings::Look`). */
+/** How the window looks. */
 export interface Look {
   /** The system's own title bar; applies at the next start. */
   nativeFrame: boolean;
@@ -177,7 +177,7 @@ export interface Look {
   liquidBackground: boolean;
 }
 
-/** How the app behaves (`settings::Preferences`). */
+/** How the app behaves. */
 export interface Preferences {
   /** Look for a newer release at start and every 6 hours. */
   checkForUpdates: boolean;
@@ -187,7 +187,7 @@ export interface Preferences {
   closeToTray: boolean;
 }
 
-/** The app's settings (`settings::Settings`). */
+/** The app's settings. */
 export interface Settings {
   look: Look;
   preferences: Preferences;

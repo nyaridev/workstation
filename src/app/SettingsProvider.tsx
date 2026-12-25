@@ -2,8 +2,8 @@
 
 import { toast } from "iro-ui";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import type { Look, Preferences, Settings } from "../../shared/types";
 import { getSettings, setFilters, setLook, setPanelWidth, setPreferences } from "../lib/backend";
-import type { Look, Preferences, Settings } from "../lib/types";
 
 // ── Types ─────────────────────────────────
 interface SettingsState {

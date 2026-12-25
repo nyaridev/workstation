@@ -5,8 +5,8 @@
 import { Badge, Icon, ListItem, Panel, ProgressBar, SectionTitle, Sheet, Tabs } from "iro-ui";
 import { CheckCircleIcon, FlagIcon } from "iro-ui/icons";
 import { useState } from "react";
+import type { Project } from "../../../shared/types";
 import { useSettings } from "../../app/SettingsProvider";
-import type { Project } from "../../lib/types";
 import { type Track, tracksOf } from "../projects/milestones";
 import "./milestones.css";
 

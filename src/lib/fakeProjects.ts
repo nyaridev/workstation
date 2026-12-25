@@ -1,6 +1,6 @@
 // Fake projects for `pnpm dev` in a plain browser, covering every flag and a few kinds.
 
-import type { Project } from "./types";
+import type { Project } from "../../shared/types";
 
 const base = {
   archived: false,

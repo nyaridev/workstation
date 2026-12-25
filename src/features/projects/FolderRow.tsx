@@ -6,7 +6,7 @@
 import { ContextMenu, Icon, IconButton, ListItem, type MenuEntry } from "iro-ui";
 import { ArrowDownIcon, FolderIcon, FolderOpenIcon } from "iro-ui/icons";
 import { useState } from "react";
-import type { Folder, GitStatus } from "../../lib/types";
+import type { Folder, GitStatus } from "../../../shared/types";
 import { GitBadges } from "./GitBadges";
 
 interface Props {

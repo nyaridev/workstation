@@ -2,8 +2,8 @@
 // (after the app itself wrote a .workstation, so the list updates even if the watcher isn't running).
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Scan } from "../../../shared/types";
 import { onProjectsChanged, scanWorkstation } from "../../lib/backend";
-import type { Scan } from "../../lib/types";
 
 /** The scan of `root`, or null while the first scan loads; `error` when a scan itself failed; `reload` rescans. */
 export function useProjects(root: string) {

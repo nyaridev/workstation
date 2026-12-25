@@ -2,9 +2,10 @@
 
 import { Button, Field, Notice, Panel, Select, TextField } from "iro-ui";
 import { type FormEvent, useEffect, useState } from "react";
+import { KINDS, STATUSES } from "../../../shared/entry";
+import type { GitStatus, NewEntry, Project } from "../../../shared/types";
 import { guessStack, registerProject } from "../../lib/backend";
-import type { GitStatus, NewEntry, Project } from "../../lib/types";
-import { KINDS, STATUSES, startingStatus } from "./fields";
+import { startingStatus } from "./fields";
 import { TagInput } from "./TagInput";
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
 
 const options = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
 
-/** The entry fields; Rust checks them again before writing. */
+/** The entry fields; they're checked again before writing. */
 export function RegisterForm({ root, project, git, suggestions, onDone }: Props) {
   const [entry, setEntry] = useState<NewEntry>({
     name: project.name,

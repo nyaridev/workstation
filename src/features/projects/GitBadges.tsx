@@ -3,7 +3,7 @@
 
 import { Badge, Icon, Tooltip } from "iro-ui";
 import { BranchIcon } from "iro-ui/icons";
-import type { GitStatus } from "../../lib/types";
+import type { GitStatus } from "../../../shared/types";
 
 /** Nothing for projects that aren't repos and hold none. */
 export function GitBadges({ git }: { git: GitStatus | undefined }) {

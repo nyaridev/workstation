@@ -1,33 +1,5 @@
-// Fields: the allowed kinds and statuses of a .workstation file, and turning typed text into a tag.
-// Rust checks the same rules when it writes (`scan/registry.rs`).
-
-/** Every allowed `kind`, in the order the list groups them. */
-export const KINDS = [
-  "game",
-  "mod",
-  "emulator",
-  "app",
-  "tool",
-  "framework",
-  "suite",
-  "asset-pack",
-  "research",
-  "idea",
-  "external",
-] as const;
-
-/** Every allowed `status`, from first idea to done (meanings: `docs/workstation-file.md` → Statuses). */
-export const STATUSES = [
-  "concept",
-  "planning",
-  "researching",
-  "prototyping",
-  "in-development",
-  "released",
-  "maintained",
-  "complete",
-  "on-hold",
-] as const;
+// Fields: how a .workstation file's fields show and start (its allowed values are in `shared/entry.ts`), and turning
+// typed text into a tag.
 
 /** Each status's color: an iro-ui token, `--iro-<color>`. On-hold has none. */
 const STATUS_COLORS: Record<string, string> = {

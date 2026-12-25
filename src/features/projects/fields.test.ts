@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { STATUSES, startingStatus, statusColor, toTag } from "./fields";
+import { STATUSES } from "../../../shared/entry";
+import { startingStatus, statusColor, toTag } from "./fields";
 
 describe("statuses", () => {
   it("gives each status but on-hold its own color, and none to on-hold or the unknown", () => {
