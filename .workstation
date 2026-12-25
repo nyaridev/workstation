@@ -194,7 +194,7 @@
     },
     {
       "name": "E3 Electron window",
-      "done": false,
+      "done": true,
       "track": "Electron",
       "description": "The window, tray, start with the system and one copy."
     },

@@ -1,7 +1,7 @@
-// useSaveTags: saves a registered project's tags to its .workstation, with the saving state and Rust's error.
+// useSaveTags: saves a registered project's tags to its .workstation, with the saving state and the error.
 
 import { useState } from "react";
-import { setTags } from "../../lib/backend";
+import { backend } from "../../lib/backend";
 
 /** `save` resolves true when the tags were written; then `onSaved` rescans. */
 export function useSaveTags(root: string, path: string, onSaved: () => void) {
@@ -12,7 +12,7 @@ export function useSaveTags(root: string, path: string, onSaved: () => void) {
     setSaving(true);
     setError(null);
     try {
-      await setTags(root, path, tags);
+      await backend.setTags(root, path, tags);
       onSaved();
       return true;
     } catch (reason) {

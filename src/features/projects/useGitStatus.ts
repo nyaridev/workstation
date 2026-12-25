@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import type { GitStatuses, Project } from "../../../shared/types";
-import { gitStatus } from "../../lib/backend";
+import { backend } from "../../lib/backend";
 
 /** The git status of `projects` by path; empty until the first read finishes, and when git isn't available. */
 export function useGitStatus(root: string, projects: Project[] | undefined) {
@@ -18,7 +18,7 @@ export function useGitStatus(root: string, projects: Project[] | undefined) {
       ...projects.flatMap((p) => p.folders.filter((f) => f.repo).map((f) => f.path)),
     ];
     const load = () =>
-      gitStatus(root, paths).then(
+      backend.gitStatus(root, paths).then(
         (result) => current && setStatuses(result),
         () => {},
       );

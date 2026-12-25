@@ -1,15 +1,14 @@
-// App: Scrappy's header (ADR-0012, ADR-0017): the mark and name (Home); the view tabs in the middle once there are
-// two; the Settings button and the window buttons. Under it the notices, then the selected view, on the backdrop.
-// Until a workstation is listed, the first-run screen takes the views' place. The header is also the title bar,
-// following the frame Rust gave the window (ADR-0009, ADR-0016: overlay on macOS). The browser's own right-click menu
-// is off, except in text fields and selectable text. A view stays mounted once opened, hidden while another shows.
-// The workstation state lives here and reaches the views through `WorkstationsContext`.
+// App: the header: the mark and name (Home); the view tabs in the middle once there are two; the Settings button and
+// the window buttons. Under it the notices, then the selected view, on the backdrop. Until a workstation is listed, the
+// first-run screen takes the views' place. The header is also the title bar, following the window's frame. A view
+// stays mounted once opened, hidden while another shows. The workstation state lives here and reaches the views through
+// `WorkstationsContext`.
 
 import { AlertDialog, Icon, IconButton, Notice, Spinner, Tabs, Tooltip } from "iro-ui";
 import { useEffect, useState } from "react";
 import icon from "../../assets/brand/icon.svg";
 import type { AppInfo } from "../../shared/types";
-import { appInfo } from "../lib/backend";
+import { backend } from "../lib/backend";
 import { AppBackdrop } from "./AppBackdrop";
 import { FirstRun } from "./FirstRun";
 import { SettingsProvider } from "./SettingsProvider";
@@ -23,13 +22,6 @@ import { WindowControls } from "./WindowControls";
 // ── Constants ─────────────────────────────
 const ALL_VIEWS = [...MAIN_VIEWS, ...HEADER_VIEWS];
 const TABS = MAIN_VIEWS.map(({ id, label, icon }) => ({ value: id, label, icon: <Icon icon={icon} /> }));
-// Where the browser's menu stays: it has copy and paste.
-const KEEPS_BROWSER_MENU = "input, textarea, [contenteditable], .selectable";
-
-// ── Private helpers ───────────────────────
-function blockBrowserMenu(event: MouseEvent) {
-  if (!(event.target instanceof Element && event.target.closest(KEEPS_BROWSER_MENU))) event.preventDefault();
-}
 
 // ── Public API ────────────────────────────
 /** The whole window. */
@@ -40,29 +32,22 @@ export function App() {
   const update = useUpdate();
   const [view, setView] = useState(MAIN_VIEWS[0].id);
   const [opened, setOpened] = useState<string[]>([]);
-  useEffect(() => void appInfo().then(setInfo), []);
+  useEffect(() => void backend.appInfo().then(setInfo), []);
   useEffect(() => setOpened((all) => (all.includes(view) ? all : [...all, view])), [view]);
-  useEffect(() => {
-    document.addEventListener("contextmenu", blockBrowserMenu);
-    return () => document.removeEventListener("contextmenu", blockBrowserMenu);
-  }, []);
 
   const banner = <StatusBanner error={error} notice={notice} offerSetup={offerSetup} onSetup={setup} />;
   const current = listing?.workstations.find((w) => w.root === listing.open) ?? listing?.workstations[0];
-  // Native until Rust answers, so a system-framed window never shows a second set of buttons.
+  // Native until the answer comes, so a system-framed window never shows a second set of buttons.
   const frame = info?.frame ?? "native";
-  // Only the header's empty parts drag the window; the name and the controls stay clickable.
-  const drag = frame !== "native" || undefined;
 
   return (
     <SettingsProvider>
       <WorkstationsContext value={workstations}>
         <div className="app">
           <AppBackdrop />
-          <header className="header" data-frame={frame} data-tauri-drag-region={drag}>
-            <div className="header-start" data-tauri-drag-region={drag}>
-              {/* The name and mark open Home, as a site's logo does: a button, not part of the drag area, since a drag
-                starts on mouse-down and a click would never arrive. The room around it still drags. */}
+          <header className="header" data-frame={frame}>
+            <div className="header-start">
+              {/* The name and mark open Home, as a site's logo does. */}
               <Tooltip content="Home">
                 <button type="button" className="brand brand-home" onClick={() => setView(MAIN_VIEWS[0].id)}>
                   <img className="brand-icon" src={icon} alt="" draggable={false} />

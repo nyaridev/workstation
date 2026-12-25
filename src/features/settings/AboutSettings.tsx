@@ -1,6 +1,5 @@
-// AboutSettings: which build is running and on which system, its own updates from GitHub (the status, Check now,
-// Update and restart: ADR-0014), and how it behaves: checking for updates, starting with the system and closing to the
-// tray (ADR-0015).
+// AboutSettings: which build is running and on which system, its own updates from GitHub (the status, Check now, Update
+// and restart), and how it behaves: checking for updates, starting with the system and closing to the tray.
 
 import { Button, Icon, Panel, ProgressBar, PropertyList, SectionTitle, Switch } from "iro-ui";
 import { ArrowUpCircleIcon, InfoIcon, RefreshIcon } from "iro-ui/icons";
@@ -8,7 +7,7 @@ import { useEffect, useState } from "react";
 import type { AppInfo, Preferences, UpdateStatus } from "../../../shared/types";
 import { useSettings } from "../../app/SettingsProvider";
 import { useUpdate } from "../../app/useUpdate";
-import { appInfo, checkForUpdate, installUpdate } from "../../lib/backend";
+import { backend } from "../../lib/backend";
 import { ago } from "../history/format";
 
 // ── Private helpers ───────────────────────
@@ -32,7 +31,7 @@ export function AboutSettings() {
   const { settings, savePreferences } = useSettings();
   const status = useUpdate();
   const [installError, setInstallError] = useState<string | null>(null);
-  useEffect(() => void appInfo().then(setInfo), []);
+  useEffect(() => void backend.appInfo().then(setInfo), []);
   const preferences = settings?.preferences;
   const busy = status?.step != null;
   const failed = Boolean(status?.error || installError);
@@ -45,7 +44,7 @@ export function AboutSettings() {
 
   async function install() {
     setInstallError(null);
-    await installUpdate().catch((error) => setInstallError(String(error)));
+    await backend.installUpdate().catch((error) => setInstallError(String(error)));
   }
 
   return (
@@ -73,7 +72,7 @@ export function AboutSettings() {
                 icon={<Icon icon={RefreshIcon} />}
                 loading={status.step === "checking"}
                 disabled={busy}
-                onClick={() => void checkForUpdate()}
+                onClick={() => void backend.checkForUpdate()}
               >
                 Check now
               </Button>
@@ -86,7 +85,7 @@ export function AboutSettings() {
                   disabled={busy}
                   onClick={() => void install()}
                 >
-                  Update and restart
+                  {status.byHand ? "Download" : "Update and restart"}
                 </Button>
               )}
             </div>

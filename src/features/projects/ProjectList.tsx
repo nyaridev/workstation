@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { STATUSES } from "../../../shared/entry";
 import { NoticeBanner } from "../../app/NoticeBanner";
 import { useSettings } from "../../app/SettingsProvider";
-import { gitPull, openFolder, openRepoPage } from "../../lib/backend";
+import { backend } from "../../lib/backend";
 import { HistoryPanel } from "../history/HistoryPanel";
 import { MilestonesPanel } from "../milestones/MilestonesPanel";
 import {
@@ -81,7 +81,7 @@ export function ProjectList({ root, saved }: Props) {
 
   // Pulls a repo by fast-forward (ADR-0018), says how it went, then rescans so its badges catch up.
   const pull = (path: string, name: string) =>
-    gitPull(root, path).then(
+    backend.gitPull(root, path).then(
       (pulled) => {
         toast({
           tone: "success",
@@ -96,12 +96,12 @@ export function ProjectList({ root, saved }: Props) {
     );
 
   const openPage = (path: string) =>
-    void openRepoPage(root, path).catch((error) =>
-      toast({ tone: "error", title: "Couldn't open the repo's page", description: String(error) }),
-    );
+    void backend
+      .openRepoPage(root, path)
+      .catch((error) => toast({ tone: "error", title: "Couldn't open the repo's page", description: String(error) }));
 
   const open = (path: string) =>
-    openFolder(root, path).then(
+    backend.openFolder(root, path).then(
       () => setOpenError(null),
       (e) => setOpenError(String(e)),
     );

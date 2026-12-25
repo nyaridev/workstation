@@ -4,7 +4,7 @@ import { Button, Field, Notice, Panel, Select, TextField } from "iro-ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { KINDS, STATUSES } from "../../../shared/entry";
 import type { GitStatus, NewEntry, Project } from "../../../shared/types";
-import { guessStack, registerProject } from "../../lib/backend";
+import { backend } from "../../lib/backend";
 import { startingStatus } from "./fields";
 import { TagInput } from "./TagInput";
 
@@ -38,7 +38,7 @@ export function RegisterForm({ root, project, git, suggestions, onDone }: Props)
   const set = (change: Partial<NewEntry>) => setEntry((e) => ({ ...e, ...change }));
 
   useEffect(() => {
-    guessStack(root, project.path).then(
+    backend.guessStack(root, project.path).then(
       (stack) => setStackText(stack.join(", ")),
       () => {},
     );
@@ -52,7 +52,7 @@ export function RegisterForm({ root, project, git, suggestions, onDone }: Props)
       .map((s) => s.trim())
       .filter(Boolean);
     try {
-      await registerProject(root, { ...entry, stack, owner: entry.owner?.trim() || null });
+      await backend.registerProject(root, { ...entry, stack, owner: entry.owner?.trim() || null });
       onDone(true);
     } catch (err) {
       setError(String(err));

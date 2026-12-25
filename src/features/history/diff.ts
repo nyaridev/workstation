@@ -1,4 +1,4 @@
-// Diff rows: a file's hunks from Rust, split into lines with their old and new line numbers, as an editor's diff
+// Diff rows: a file's hunks, split into lines with their old and new line numbers, as an editor's diff
 // view shows them.
 
 // ── Types ─────────────────────────────────

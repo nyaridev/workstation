@@ -1,10 +1,10 @@
-// WindowControls: minimize, maximize or restore, and close, for the frameless window (ADR-0009). The window glyphs
-// (a line, a square, two squares) are drawn here: iro-ui has none.
+// WindowControls: minimize, maximize or restore, and close, for the frameless window. The window glyphs (a line, a
+// square, two squares) are drawn here: iro-ui has none.
 
 import { Icon, IconButton } from "iro-ui";
 import { CloseIcon, icon } from "iro-ui/icons";
 import { useEffect, useState } from "react";
-import { closeWindow, minimizeWindow, onMaximizedChange, toggleMaximizeWindow } from "../lib/backend";
+import { backend, onEvent } from "../lib/backend";
 
 // ── Constants ─────────────────────────────
 const path = (d: string) => `<path d="${d}"/>`;
@@ -22,17 +22,25 @@ const RestoreIcon = icon("window-restore", {
 /** The window buttons at the header's right end. */
 export function WindowControls() {
   const [maximized, setMaximized] = useState(false);
-  useEffect(() => onMaximizedChange(setMaximized), []);
+  useEffect(() => {
+    void backend.isMaximized().then(setMaximized);
+    return onEvent("maximized-changed", setMaximized);
+  }, []);
 
   return (
     <div className="window-controls">
-      <IconButton icon={<Icon icon={MinimizeIcon} />} label="Minimize" onClick={minimizeWindow} />
+      <IconButton icon={<Icon icon={MinimizeIcon} />} label="Minimize" onClick={() => void backend.minimizeWindow()} />
       <IconButton
         icon={<Icon icon={maximized ? RestoreIcon : MaximizeIcon} />}
         label={maximized ? "Restore down" : "Maximize"}
-        onClick={toggleMaximizeWindow}
+        onClick={() => void backend.toggleMaximizeWindow()}
       />
-      <IconButton className="window-close" icon={<Icon icon={CloseIcon} />} label="Close" onClick={closeWindow} />
+      <IconButton
+        className="window-close"
+        icon={<Icon icon={CloseIcon} />}
+        label="Close"
+        onClick={() => void backend.closeWindow()}
+      />
     </div>
   );
 }

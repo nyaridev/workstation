@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Commit, FileDiff, GitOverview } from "../../../shared/types";
-import { gitCommits, gitDiffs, gitOverview } from "../../lib/backend";
+import { backend } from "../../lib/backend";
 
 // ── Constants ─────────────────────────────
 /** Files and commits shown at first, and added by each "Load more". */
@@ -27,7 +27,7 @@ export function useGitOverview(root: string, path: string) {
   const readDiffs = useCallback(
     (token: number, files: string[]) => {
       if (files.length === 0) return;
-      gitDiffs(root, path, files).then(
+      backend.gitDiffs(root, path, files).then(
         (found) => {
           if (token !== generation.current) return;
           setDiffs((old) => new Map([...old, ...found.map((d): [string, FileDiff] => [d.path, d])]));
@@ -40,7 +40,7 @@ export function useGitOverview(root: string, path: string) {
 
   const refresh = useCallback(() => {
     const token = ++generation.current;
-    gitOverview(root, path).then(
+    backend.gitOverview(root, path).then(
       (found) => {
         if (token !== generation.current) return;
         setOverview(found);
@@ -49,7 +49,7 @@ export function useGitOverview(root: string, path: string) {
           token,
           found.changes.slice(0, sizes.current.files).map((c) => c.path),
         );
-        gitCommits(root, path, 0, sizes.current.commits).then(
+        backend.gitCommits(root, path, 0, sizes.current.commits).then(
           (page) => token === generation.current && setCommits(page),
           (e) => token === generation.current && setError(String(e)),
         );
@@ -87,7 +87,8 @@ export function useGitOverview(root: string, path: string) {
     if (!commits) return;
     const token = generation.current;
     setLoadingCommits(true);
-    gitCommits(root, path, commits.length, PAGE)
+    backend
+      .gitCommits(root, path, commits.length, PAGE)
       .then(
         (page) => {
           if (token !== generation.current) return;

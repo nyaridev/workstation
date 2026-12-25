@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import type { Project } from "../../../shared/types";
-import { lastEdited } from "../../lib/backend";
+import { backend } from "../../lib/backend";
 
 /** Unix seconds by project path; empty while `wanted` is false or before the first read. */
 export function useLastEdited(root: string, projects: Project[], wanted: boolean) {
@@ -14,7 +14,7 @@ export function useLastEdited(root: string, projects: Project[], wanted: boolean
     let current = true;
     const paths = projects.map((p) => p.path);
     const load = () =>
-      lastEdited(root, paths).then(
+      backend.lastEdited(root, paths).then(
         (result) => current && setEdited(result),
         () => {},
       );

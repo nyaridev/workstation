@@ -1,12 +1,12 @@
-// UpdateBanner: an accent notice under the header once a newer Workstation is out (ADR-0014): both versions, the
-// download's progress or the error, "Update and restart" and "Later". Later hides it until the next start, or until a
-// still newer version is found.
+// UpdateBanner: an accent notice under the header once a newer Workstation is out: both versions, the download's
+// progress or the error, "Update and restart" (or "Download" where the app can't replace itself) and "Later". Later hides
+// it until the next start, or until a still newer version is found.
 
 import { Button, Icon, ProgressBar } from "iro-ui";
 import { ArrowUpCircleIcon } from "iro-ui/icons";
 import { useState } from "react";
 import type { UpdateStatus } from "../../shared/types";
-import { installUpdate } from "../lib/backend";
+import { backend } from "../lib/backend";
 import { NoticeBanner } from "./NoticeBanner";
 
 // ── Private helpers ───────────────────────
@@ -33,7 +33,7 @@ export function UpdateBanner({ status }: { status: UpdateStatus | null }) {
 
   async function install() {
     setError(null);
-    await installUpdate().catch((reason) => setError(String(reason)));
+    await backend.installUpdate().catch((reason) => setError(String(reason)));
   }
 
   return (
@@ -49,7 +49,7 @@ export function UpdateBanner({ status }: { status: UpdateStatus | null }) {
             disabled={status.step != null}
             onClick={() => void install()}
           >
-            Update and restart
+            {status.byHand ? "Download" : "Update and restart"}
           </Button>
           {!busy && (
             <Button size="sm" variant="ghost" onClick={() => setHidden(latest)}>

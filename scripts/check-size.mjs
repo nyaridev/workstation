@@ -1,5 +1,5 @@
 // Size check: fails when a source file is over 1200 lines and warns over 1000 (code-organization rule).
-// Usage: node scripts/check-size.mjs [folder...]   (default: src src-tauri/src)
+// Usage: node scripts/check-size.mjs [folder...]   (default: src electron shared)
 
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -7,10 +7,10 @@ import { extname, join } from "node:path";
 // ── Constants ─────────────────────────────
 const WARN = 1000;
 const FAIL = 1200;
-const EXTENSIONS = new Set([".rs", ".ts", ".tsx", ".css", ".mjs"]);
+const EXTENSIONS = new Set([".ts", ".tsx", ".css"]);
 
 // ── Check ─────────────────────────────────
-const roots = process.argv.length > 2 ? process.argv.slice(2) : ["src", "src-tauri/src"];
+const roots = process.argv.length > 2 ? process.argv.slice(2) : ["src", "electron", "shared"];
 let failed = false;
 for (const root of roots) {
   for (const file of readdirSync(root, { recursive: true })) {

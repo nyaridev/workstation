@@ -115,6 +115,8 @@ export interface UpdateStatus {
   error: string | null;
   /** An installed build; a development run never checks. */
   canUpdate: boolean;
+  /** This system can't replace the app itself, so installing opens the download page. */
+  byHand: boolean;
   /** When the last check finished, in Unix seconds. */
   checkedAt: number | null;
 }

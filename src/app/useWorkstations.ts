@@ -2,18 +2,9 @@
 // state (`useWorkstationState`) and shares it through `WorkstationsContext`, so Settings can add and remove too.
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { NOT_A_WORKSTATION } from "../../shared/contract";
 import type { Listing } from "../../shared/types";
-import {
-  addWorkstation,
-  listWorkstations,
-  openWorkstation,
-  pickFolder,
-  removeWorkstation,
-  setupWorkstation,
-} from "../lib/backend";
-
-// shortcut: recognizes Rust's "isn't a workstation" error by its text; give the command a typed error if it grows more.
-const NOT_A_WORKSTATION = "has no .workstation file";
+import { backend } from "../lib/backend";
 
 /** Loads the workstation list once and exposes add, set up (pick, then confirm), open and remove. Only `App` calls it. */
 export function useWorkstationState() {
@@ -38,17 +29,17 @@ export function useWorkstationState() {
   }, []);
 
   useEffect(() => {
-    void run(listWorkstations);
+    void run(backend.listWorkstations);
   }, [run]);
 
   const add = useCallback(async () => {
-    const root = await pickFolder();
-    if (root) await run(() => addWorkstation(root), root);
+    const root = await backend.pickFolder();
+    if (root) await run(() => backend.addWorkstation(root), root);
   }, [run]);
 
   /** Picks where to set up a starter workstation: `known`, or a folder the user picks. `confirmSetup` writes it. */
   const setup = useCallback(async (known?: string) => {
-    const root = known ?? (await pickFolder());
+    const root = known ?? (await backend.pickFolder());
     if (root) setPendingSetup(root);
   }, []);
 
@@ -57,7 +48,7 @@ export function useWorkstationState() {
     const root = pendingSetup;
     if (!root) return;
     await run(async () => {
-      const result = await setupWorkstation(root);
+      const result = await backend.setupWorkstation(root);
       setNotice(
         `Set up ${root}: ${result.written} files written${result.skipped ? `, ${result.skipped} already there and kept` : ""}.`,
       );
@@ -67,8 +58,8 @@ export function useWorkstationState() {
   }, [pendingSetup, run]);
 
   const cancelSetup = useCallback(() => setPendingSetup(null), []);
-  const open = useCallback((root: string) => run(() => openWorkstation(root)), [run]);
-  const remove = useCallback((root: string) => run(() => removeWorkstation(root)), [run]);
+  const open = useCallback((root: string) => run(() => backend.openWorkstation(root)), [run]);
+  const remove = useCallback((root: string) => run(() => backend.removeWorkstation(root)), [run]);
 
   return { listing, error, notice, offerSetup, pendingSetup, add, setup, confirmSetup, cancelSetup, open, remove };
 }

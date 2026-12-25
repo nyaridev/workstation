@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Scan } from "../../../shared/types";
-import { onProjectsChanged, scanWorkstation } from "../../lib/backend";
+import { backend, onEvent } from "../../lib/backend";
 
 /** The scan of `root`, or null while the first scan loads; `error` when a scan itself failed; `reload` rescans. */
 export function useProjects(root: string) {
@@ -15,7 +15,7 @@ export function useProjects(root: string) {
     // A scan of the previous workstation that finishes late must not overwrite this one.
     let current = true;
     const load = () =>
-      void scanWorkstation(root).then(
+      void backend.scanWorkstation(root).then(
         (result) => {
           if (current) {
             setScan(result);
@@ -32,7 +32,7 @@ export function useProjects(root: string) {
     setError(null);
     load();
     // Rescans keep the current list on screen until the new one arrives, so filters and scrolling stay put.
-    const stop = onProjectsChanged((changed) => {
+    const stop = onEvent("projects-changed", (changed) => {
       if (changed === root) load();
     });
     return () => {

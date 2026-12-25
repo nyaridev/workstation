@@ -1,0 +1,27 @@
+// The app's build: the main process, the preload and the window, into out/. `vite.config.ts` serves the window alone.
+
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "electron-vite";
+
+export default defineConfig({
+  main: {
+    build: {
+      rolldownOptions: {
+        // The edit-time worker runs in its own thread, so it's a file of its own.
+        input: { index: "electron/main/index.ts", "edited-worker": "electron/core/scan/edited-worker.ts" },
+      },
+    },
+  },
+  preload: {
+    build: {
+      // A sandboxed preload can only be CommonJS.
+      rolldownOptions: { input: "electron/preload/index.ts", output: { format: "cjs", entryFileNames: "[name].cjs" } },
+    },
+  },
+  renderer: {
+    root: ".",
+    plugins: [react()],
+    server: { port: 4421, strictPort: true },
+    build: { rolldownOptions: { input: "index.html" } },
+  },
+});

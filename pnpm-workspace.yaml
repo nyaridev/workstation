@@ -1,0 +1,3 @@
+# Which packages may run install scripts; pnpm refuses to install until each one is answered.
+allowBuilds:
+  electron: true

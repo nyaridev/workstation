@@ -300,7 +300,12 @@
   gap: var(--iro-space-1);
 }
 
-/* The tag dialog: every tag in use, then the new-tag field and the buttons. */
+/* The tag dialog: every tag in use, then the new-tag field and the buttons. shortcut: iro-ui 1.0.0's clean style lets
+   the end of a dialog without a footer stick out of its round corners; drop this rule once iro-ui rounds it. */
+.iro-dialog-body:last-child {
+  border-radius: 0 0 var(--iro-radius-xl) var(--iro-radius-xl);
+}
+
 .tag-dialog-chips {
   margin-bottom: var(--iro-space-3);
 }
