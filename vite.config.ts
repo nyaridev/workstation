@@ -8,5 +8,5 @@ export default defineConfig({
   plugins: [react()],
   clearScreen: false,
   server: { port: 4420, strictPort: true },
-  test: { include: ["src/**/*.test.ts", "electron/**/*.test.ts"] },
+  test: { include: ["{src,electron}/**/*.test.ts", "scripts/*.test.mjs"] },
 });

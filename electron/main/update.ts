@@ -6,7 +6,7 @@
 import { app, net, shell } from "electron";
 import electronUpdater, { type UpdateInfo } from "electron-updater";
 import type { UpdateStatus } from "../../shared/types";
-import { messageOf } from "../core/files";
+import { codeOf, messageOf } from "../core/files";
 import { checkRelease } from "../core/release";
 import * as settings from "../core/settings";
 import { configDir, installed } from "./config";
@@ -39,7 +39,10 @@ function change(edit: Partial<UpdateStatus>): UpdateStatus {
 }
 
 // The updater's errors hold whole responses; the first line says it.
-const reasonOf = (error: unknown) => messageOf(error).split("\n")[0]?.slice(0, 200) ?? "";
+function reasonOf(error: unknown): string {
+  if (codeOf(error) === "ERR_CHECKSUM_MISMATCH") return "the download isn't the installer that was signed";
+  return messageOf(error).split("\n")[0]?.slice(0, 200) ?? "";
+}
 
 function updater() {
   const { autoUpdater } = electronUpdater;

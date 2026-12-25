@@ -1,11 +1,14 @@
-# Check: `pnpm build` and `pnpm check` on Windows, macOS and Linux for every push to main and every pull request
-# (ADR-0016).
+# Check: `pnpm build`, `pnpm check` and `pnpm smoke` on Windows, macOS and Linux for every push to main and every pull
+# request.
 name: Check
 
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -16,11 +19,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - name: Linux libraries
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libxdo-dev pkg-config
       - uses: pnpm/action-setup@v4
         with:
           version: 11
@@ -28,16 +26,13 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: python -B scripts/check-kit.py
       - run: python -B scripts/test-kit.py
       - run: pnpm install --frozen-lockfile
-      # The Rust build embeds the window's files from dist/.
       - run: pnpm build
       - run: pnpm check
+      # The app starts hidden, but Linux still needs a screen to start on.
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a pnpm smoke' || 'pnpm smoke' }}

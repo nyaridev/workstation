@@ -1,0 +1,64 @@
+# The installers, built into release/ from the app in out/. Icons and the Windows installer's own steps are in build/.
+
+appId: com.nyaridev.workstation
+productName: Workstation
+copyright: Copyright © 2026 nyaridev
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+# What "Set up a new one" writes; `electron/main/commands.ts` reads them beside the app.
+extraResources:
+  - from: kit
+    to: kit
+  - from: docs/workstation-file.md
+    to: docs/workstation-file.md
+# Chromium's own words (menus, dialogs); the app speaks English only.
+electronLanguages: [en, en-US]
+
+# Switches in the program itself that would let another program run code through it.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+# Where the updater looks. The release workflow uploads the files itself, once they're signed.
+publish:
+  provider: github
+  owner: nyaridev
+  repo: workstation
+
+win:
+  target: nsis
+nsis:
+  artifactName: Workstation-${version}-setup.${ext}
+  # A wizard, so its first page can ask about starting with Windows (build/installer.nsh).
+  oneClick: false
+  perMachine: false
+  # Only in the Start menu.
+  createDesktopShortcut: false
+
+mac:
+  target:
+    - target: dmg
+      arch: universal
+    # electron-updater reads a Mac release from its zip.
+    - target: zip
+      arch: universal
+  artifactName: Workstation-${version}-mac.${ext}
+  category: public.app-category.developer-tools
+  # No Apple certificate: signed with none ("ad hoc"), which Apple silicon needs to start it at all.
+  identity: "-"
+  hardenedRuntime: false
+  notarize: false
+
+linux:
+  target: [AppImage, deb]
+  artifactName: Workstation-${version}-linux.${ext}
+  executableName: workstation
+  category: Development
+  maintainer: nyaridev <nyaridev@users.noreply.github.com>

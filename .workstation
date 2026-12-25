@@ -200,7 +200,7 @@
     },
     {
       "name": "E4 Installers and updates",
-      "done": false,
+      "done": true,
       "track": "Electron",
       "description": "Installers for every system, with signed updates."
     },
