@@ -1,4 +1,4 @@
-// LookSettings: the liquid background, and the system title bar instead of the app's own (ADR-0009).
+// LookSettings: the liquid background, and the system title bar instead of the app's own.
 
 import { Icon, Panel, SectionTitle, Switch } from "iro-ui";
 import { PaletteIcon } from "iro-ui/icons";

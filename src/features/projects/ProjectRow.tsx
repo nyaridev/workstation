@@ -1,4 +1,4 @@
-// ProjectRow: one project on one line (ADR-0018), in the same columns as every row: the name (its description and
+// ProjectRow: one project on one line, in the same columns as every row: the name (its description and
 // path as a tooltip, its flags and what's inside), the status, the git badges and the remote's owner/name; then its
 // actions (give it a .workstation, edit its tags in a dialog, pull it, open the folder) as icon buttons. A suite or home
 // opens to show the projects and important folders inside it; a repo opens its git overview. A right click offers the
@@ -26,7 +26,7 @@ interface Props {
   /** Tags already in use, suggested while editing. */
   suggestions: string[];
   onOpen: (path: string) => void;
-  /** Pulls the repo at a path by fast-forward (ADR-0018); the row shows it working until it settles. */
+  /** Pulls the repo at a path by fast-forward; the row shows it working until it settles. */
   onPull: (path: string, name: string) => Promise<void>;
   /** Opens a repo's remote page in the browser. */
   onOpenPage: (path: string) => void;

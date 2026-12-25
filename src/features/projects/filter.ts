@@ -34,7 +34,7 @@ export interface Filters {
   status: string;
   /** A GitHub owner, "local", or ANY. */
   owner: string;
-  /** One entry of a project's stack ("Roblox", "Tauri"), or ANY. */
+  /** One entry of a project's stack ("Roblox", "Electron"), or ANY. */
   stack: string;
   /** Only repos with uncommitted changes or unpushed commits. */
   changed: boolean;

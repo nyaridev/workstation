@@ -24,8 +24,6 @@ node_modules
 
 # Builds
 /release/
-src-tauri/icons/android/
-src-tauri/icons/ios/
 
 # Local settings and secrets
 .env

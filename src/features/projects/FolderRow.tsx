@@ -1,5 +1,5 @@
 // FolderRow: an important folder inside an expanded project (a game home's `game/` or `docs/`): its name, whether
-// it's a repo with its git badges, and Pull (for a repo that tracks an upstream, ADR-0018) and Open folder buttons,
+// it's a repo with its git badges, and Pull (for a repo that tracks an upstream) and Open folder buttons,
 // as an iro-ui ListItem. A repo folder's row opens its git overview;
 // a right click offers the same actions.
 

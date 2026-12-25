@@ -89,7 +89,7 @@ code {
   list-style: none;
 }
 
-/* ── Header (ADR-0012) ─────────────────── */
+/* ── Header ────────────────────────────── */
 /* Three columns: the name, the tabs centered in the window, the buttons. No fill or line: the backdrop runs under
    it, so it reads as part of the window. */
 .header {
@@ -191,7 +191,7 @@ code {
   }
 }
 
-/* ── Notices (ADR-0012) ─────────────────── */
+/* ── Notices ───────────────────────────── */
 /* A slim rounded strip under the header, lined up with the content, everything centered; its tone is on its icon. */
 .notice-banner {
   min-height: 0;

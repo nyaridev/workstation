@@ -163,7 +163,7 @@
   border-radius: 50%;
 }
 
-/* One line per project (ADR-0018): the same columns in every row, the actions at the end. */
+/* One line per project: the same columns in every row, the actions at the end. */
 .project-scroll .iro-list-item-title {
   display: flex;
   gap: var(--iro-space-2);

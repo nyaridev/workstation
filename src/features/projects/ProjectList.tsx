@@ -79,7 +79,7 @@ export function ProjectList({ root, saved }: Props) {
   const tags = useMemo(() => counts.map(([tag]) => tag), [counts]);
   const flagged = projects.filter((p) => registryFlag(p) !== null).length;
 
-  // Pulls a repo by fast-forward (ADR-0018), says how it went, then rescans so its badges catch up.
+  // Pulls a repo by fast-forward, says how it went, then rescans so its badges catch up.
   const pull = (path: string, name: string) =>
     backend.gitPull(root, path).then(
       (pulled) => {

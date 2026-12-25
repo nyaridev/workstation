@@ -1,7 +1,7 @@
 {
   "name": "Workstation",
   "kind": "app",
-  "stack": ["Tauri", "Rust", "React", "iro-ui"],
+  "stack": ["Electron", "TypeScript", "React", "iro-ui"],
   "owner": "nyaridev",
   "status": "released",
   "description": "Overseer for WORKSTATION folders: lists and tags projects, watches for changes, switches workstations, ships a starter kit.",
@@ -206,7 +206,7 @@
     },
     {
       "name": "E5 Tauri and Rust removed",
-      "done": false,
+      "done": true,
       "track": "Electron",
       "description": "One language, one toolchain."
     },

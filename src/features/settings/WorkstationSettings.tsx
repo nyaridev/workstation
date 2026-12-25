@@ -1,5 +1,5 @@
 // WorkstationSettings: every saved workstation, the open one marked, with Open and Remove from list; then Add and Set
-// up new (ADR-0012, ADR-0013). Removing only forgets it: the folder stays as it is.
+// up new. Removing only forgets it: the folder stays as it is.
 
 import { AlertDialog, Badge, Button, Icon, ListItem, Panel, SectionTitle } from "iro-ui";
 import { FoldersIcon, PlusIcon } from "iro-ui/icons";

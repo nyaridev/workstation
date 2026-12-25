@@ -1,5 +1,5 @@
-// SettingsView: Settings in tabs (ADR-0013), each section a card: Workstations (the saved ones, opening, adding,
-// setting up and removing them: ADR-0017) and App (the look, and About: the build, updates, starting and closing).
+// SettingsView: Settings in tabs, each section a card: Workstations (the saved ones, opening, adding,
+// setting up and removing them) and App (the look, and About: the build, updates, starting and closing).
 
 import { Icon, type TabItem, Tabs } from "iro-ui";
 import { FoldersIcon, InfoIcon } from "iro-ui/icons";

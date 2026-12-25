@@ -26,7 +26,7 @@ export const fakeProjects: Project[] = [
     path: "apps/desktop/workstation/",
     name: "Workstation",
     kind: "app",
-    stack: ["Tauri", "Rust", "React"],
+    stack: ["Electron", "React"],
     owner: "nyaridev",
     status: "prototyping",
     description: "Overseer for WORKSTATION folders.",

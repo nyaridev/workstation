@@ -1,4 +1,4 @@
-/* The Settings view: its tabs and their cards (ADR-0013), in one column in the middle of the window. */
+/* The Settings view: its tabs and their cards, in one column in the middle of the window. */
 
 /* ── Settings ──────────────────────────── */
 /* The whole view scrolls, its scrollbar in the right padding (a stable gutter), so the column keeps its width when it

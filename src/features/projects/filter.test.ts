@@ -41,7 +41,7 @@ describe("filterProjects", () => {
     expect(names(filterProjects(fakeProjects, { ...all, group: "Games" }))).toEqual(["Swamp", "Fish Dive"]);
     expect(names(filterProjects(fakeProjects, { ...all, group: "Archive" }))).toEqual(["obby"]);
     expect(names(filterProjects(fakeProjects, { ...all, owner: "nari-games" }))).toEqual(["Fish Dive"]);
-    expect(names(filterProjects(fakeProjects, { ...all, stack: "Tauri" }))).toEqual(["Workstation"]);
+    expect(names(filterProjects(fakeProjects, { ...all, stack: "Electron" }))).toEqual(["Workstation"]);
     expect(names(filterProjects(fakeProjects, { ...all, flagged: true }))).toEqual(["rename"]);
     expect(names(filterProjects(fakeProjects, { ...all, planned: true }))).toEqual(["Workstation", "Swamp"]);
   });
