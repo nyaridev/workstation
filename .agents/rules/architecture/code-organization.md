@@ -8,56 +8,35 @@
 
 ## One job per file
 
-- Each file does one thing and its name says what. `lib.rs` and `main.tsx` only wire things up.
+- Each file does one thing and its name says what. `electron/main/index.ts` and `src/main.tsx` only wire things up.
 - One React component per file, named after it (`ProjectList.tsx`).
+- Modules are `camelCase.ts`, components `PascalCase.tsx`, tests `<file>.test.ts` beside their file.
 
 ## Section order
 
-1. Header: 1–3 lines on what the file is for (`//!` in Rust, `//` in TypeScript).
-2. Imports (`use`).
-3. Constants.
-4. Types.
-5. State (module-level; rare).
-6. Private helpers.
-7. Public API, each item with a one-line doc comment.
-8. Setup and exports. Rust ends with `#[cfg(test)] mod tests`.
+1. Header comment: 1–3 lines on what the file is for.
+2. Imports.
+3. Types, then constants, then state (module-level; rare).
+4. Private helpers.
+5. Public API, each item with a one-line doc comment.
 
-Skip sections a file doesn't need; never leave an empty divider. Files under about 40 lines may skip dividers. A
-placeholder module is only its header comment.
+Sections are marked with `// ── Name ───────` dividers. Skip the ones a file doesn't need; files under about 40 lines may
+skip dividers altogether.
 
-## Dividers
+```ts
+// Workstations: the user's list of workstations, saved in the app's data folder.
 
-```rust
-//! Workstations: the user's list of workstation roots, saved in the app config folder.
-
-// ── Imports ───────────────────────────────
-use std::path::{Path, PathBuf};
+import { join } from "node:path";
 
 // ── Constants ─────────────────────────────
-const FILE_NAME: &str = "workstations.json";
-
-// ── Types ─────────────────────────────────
-pub struct Workstation {
-    pub name: String,
-    pub root: PathBuf,
-}
+const LIST = "workstations.json";
 
 // ── Public API ────────────────────────────
-/// Loads the list, or an empty one when the file doesn't exist yet.
-pub fn load(config_dir: &Path) -> Result<Vec<Workstation>, String> {
-    // ...
-}
-
-#[cfg(test)]
-mod tests {
-    // ...
-}
+/** The saved list, empty when there's none yet. */
+export function load(config: string): Listing {
 ```
-
-TypeScript uses the same `// ── Name ───` dividers.
 
 ## Comments and naming
 
-- Comment why, not what, in one short line. No commented-out code, no stray `console.log` or `println!`.
-- Rust: `snake_case` files and functions. TypeScript: `camelCase` files for modules, `PascalCase.tsx` for components.
+- Comment why, not what, in one short line. No commented-out code, no stray `console.log`.
 - The same thing has the same name on both sides: `Workstation`, `Project`, `root`, `kind`.

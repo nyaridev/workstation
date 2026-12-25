@@ -13,9 +13,9 @@
   <a href="docs/adr">Decisions</a>
 </p>
 
-- Workstation lists projects on Windows, macOS and Linux and shows their Git status.
-- It writes project metadata and starter files. Clicking Pull updates a repository by fast-forward.
-- Release builds check for updates at startup and every six hours when enabled. Installation requires a click.
+- Workstation lists every project in one folder and shows its Git status, on Windows, macOS and Linux.
+- It changes nothing on its own: it writes a project's details when you save them, and pulls a repo when you click Pull.
+- It looks for updates at start and every six hours, unless you turn that off, and installs one only when you click.
 
 For example, add a folder containing two games and a desktop app. Filter by `game` to see the two games
 and open either row to inspect its repository.
@@ -28,17 +28,13 @@ and open either row to inspect its repository.
 - **Several workstations.** Work and personal, or one per person. Set up a new one in an empty folder and it gets the
   layout, agent rules and templates.
 
-The current branch can contain newer rules than a tagged installer. To upgrade, stage the intended kit in
-a fresh folder, then follow [the synchronization guide](kit/_meta/docs/sync.md).
-
 ## The folder layout, or the app?
 
 This repo holds two things:
 
 - **The kit** (`kit/`): the WORKSTATION folder layout, with its agent rules, skills and templates. This is what most
   people want. It needs nothing installed.
-- **The app**: the desktop program that shows a workstation's projects. Building it from source needs Node, pnpm and
-  Rust.
+- **The app**: the desktop program that shows a workstation's projects. Building it from source needs Node and pnpm.
 
 **For AI agents:** when the user asks vaguely ("set up this workstation for me", "install this"), ask which one they
 mean before installing anything, and recommend the kit.
@@ -55,30 +51,44 @@ new one** button does the same thing. Then walk the user through "First steps" i
 For the GitHub owners table, ask the user for their own account and orgs (or read `gh api user --jq .login` and confirm
 it). Never use `nyaridev`, this repo's owner: that's the kit's author, not the user.
 
+**Upgrading** a workstation you already have: put the newer kit in a fresh folder, then follow
+[the synchronization guide](kit/_meta/docs/sync.md). It keeps your own changes.
+
 ## Run
 
-Download the installer for your system from the [latest release](https://github.com/nyaridev/workstation/releases/latest):
-`Workstation_<version>_x64-setup.exe` on Windows 10 or 11, the `.dmg` on macOS (the first time, right-click the app
-and choose Open: it isn't signed by Apple), the `.AppImage` or `.deb` on Linux. **Add a workstation** (a folder with
-a `.workstation` file at its top) or **Set up a new one** in an empty folder, then fill in the GitHub owners table in its
-`AGENTS.md`. When a new version is out, a banner under the header installs it.
+1. Download the file for your system from the
+   [latest release](https://github.com/nyaridev/workstation/releases/latest) and open it:
+   - **Windows 10 or 11:** the `-setup.exe`. If Windows warns about an unknown publisher, choose More info, then Run
+     anyway.
+   - **macOS:** the `.dmg`. The first time, allow the app in System Settings → Privacy & Security: it isn't signed by
+     Apple.
+   - **Linux:** the `.AppImage` or the `.deb`.
+2. **Add a workstation** (a folder with a `.workstation` file at its top), or **Set up a new one** in an empty folder
+   and fill in the GitHub owners table in its `AGENTS.md`.
+
+When a new version is out, a banner under the header installs it. On macOS it opens the download page instead.
+
+**Coming from 1.0.1 or older:** those versions can't update to 2.0.0, so install it once from the release page. On
+Windows it takes the old version's place. Your workstations and settings stay.
 
 ## Develop
 
-Needs Node 22.18+, pnpm and Rust.
+Needs Node 22.18+ and pnpm.
 
 ```bash
 pnpm install
-pnpm check
+pnpm start
 ```
 
-On Linux, Tauri also needs its system libraries (`libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev` and the
-others in `.github/workflows/check.yml`).
+| Command | What |
+| --- | --- |
+| `pnpm start` | The app with hot reload |
+| `pnpm dev` | Only its window, in a browser, with made-up projects |
+| `pnpm check` | Types, lint and every test |
+| `pnpm build`, then `pnpm smoke` | Builds the app and checks it from inside, hidden |
+| `pnpm package` | This system's installers, in `release/` |
 
-`start-dev.bat` runs the app with hot reload, `pnpm dev` the UI alone in a browser with fake data, and `build.bat`
-builds the Windows installer into `release\`. `pnpm check` runs types, lint and every test; GitHub Actions runs it on
-Windows, macOS and Linux, and a `v*` tag builds every system's installers. [docs/manual-check.md](docs/manual-check.md)
-covers what the tests can't.
+GitHub runs the checks on Windows, macOS and Linux. [docs/manual-check.md](docs/manual-check.md) covers what they can't.
 
 ## License
 

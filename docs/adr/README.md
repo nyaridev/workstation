@@ -1,178 +1,23 @@
-# Architecture
+# Decisions
 
-Workstation is a desktop app that oversees WORKSTATION folders. Rust does every disk read and write; React only shows
-what Rust sends it, in an iro-ui window that works like Scrappy's; a workstation is just a root folder the app
-remembers, and each project in it describes itself in a `.workstation` file (format:
-[`docs/workstation-file.md`](../workstation-file.md), ADR-0019).
+Why Workstation is built the way it is: one record per choice that's costly to change. How to work within them is in
+`.agents/rules/architecture/`; the plan is in `.workstation`.
 
-## Shape
+| Record | Decides |
+| --- | --- |
+| [0022](0022-electron-app-in-typescript.md) | Electron, with the logic in plain TypeScript |
+| [0023](0023-the-window-gets-one-checked-bridge.md) | What the window may do, and who checks it |
+| [0024](0024-projects-describe-themselves.md) | `.workstation` files, how they're found, and the list of workstations |
+| [0025](0025-a-starter-kit-that-never-overwrites.md) | The starter kit and its upgrades |
+| [0026](0026-an-iro-ui-window-that-feels-native.md) | iro-ui's clean style, the header, the rows and Settings |
+| [0027](0027-git-is-read-only-except-pull.md) | What the app does with Git |
+| [0028](0028-runs-in-the-background.md) | The tray, starting with the system, one copy |
+| [0029](0029-signed-updates-from-github.md) | Installers, releases and signed updates |
 
-```
-src-tauri/src/
-├─ lib.rs              Tauri setup: plugins, commands, startup
-├─ commands.rs         thin commands the UI calls
-├─ workstations.rs     the user's list of workstations (add, remove, switch)
-├─ scan/               layout.rs (place rules, change filter), registry.rs (find, read, write .workstation files),
-│                      stack.rs (stack guess), mod.rs (merge)
-├─ watch.rs            debounced watcher → `projects-changed`
-├─ git.rs              branch, uncommitted, unpushed, remote owner/name (the `git` command, 8 repos at a time); one
-│                      repo's history (commits, unpushed, uncommitted files); `git pull --ff-only` on the user's
-│                      click (ADR-0018). Never fetches on its own
-├─ paths.rs            shared comparisons and checks for linked paths
-├─ kit.rs              the embedded starter kit and "set up here" (never overwrites)
-├─ update.rs           the app's own updates through Tauri's signed updater: status, checks, install (ADR-0014)
-├─ settings.rs         the app's settings in settings.json: the look, the preferences (updates, start, tray), each
-│                      workstation's list filters and the side panels' widths
-├─ window.rs           builds the main window with the frame the settings pick; brings it forward
-├─ tray.rs, start.rs   the tray and close-to-tray; the start entry and the installer's choice (ADR-0015)
-└─ test_support.rs     temp folders for tests (test builds only)
-src/
-├─ app/                the window: header (the title bar), views.ts, window controls, backdrop, settings context,
-│                      workstation state and context, first-run screen, update banner and useUpdate,
-│                      NoticeBanner and the status banner
-├─ features/projects/  ProjectsView and the project list: filter.ts (filters, nesting, grouping), fields.ts (kinds,
-│                      statuses, tags), the list, row (opens to inner projects and FolderRows), filters and
-│                      TagPicker, Register form, tag dialog and tag input, milestones.ts and MilestoneLines,
-│                      useProjects, useGitStatus, useLastEdited; projects.css
-├─ features/history/   a repo's git overview sheet read in pages (useGitOverview): uncommitted files with their
-│                      diffs (ChangeDiff, diff.ts), commits; format.ts; history.css
-├─ features/milestones/ a project's milestones sheet, a tab per track; milestones.css
-├─ features/settings/  Settings in tabs (ADR-0013): Workstations (WorkstationSettings) and App (LookSettings,
-│                      AboutSettings: the build, updates, start and tray), each section a card
-├─ lib/                backend.ts (every invoke/listen), fakeProjects.ts (browser data), types.ts
-└─ styles.css          the window's layout, with iro-ui's tokens; each feature's looks are in its own .css
-                       (every control is an iro-ui component, ADR-0008, ADR-0010)
-src-tauri/windows/     the installer's hooks: the "Start Workstation with Windows" box (ADR-0015)
-.github/workflows/     check.yml, release.yml (M17, ADR-0016)
-kit/                   the starter workstation (stored as dot-* and *.kit.md), embedded at build time
-scripts/               size, boundary, distribution and upgrade checks
-assets/brand/          icon.svg (the app icon and header mark), the README's banners, dark and light
-```
+0001 to 0021 described the Tauri versions. What still held moved into these; the originals are in Git history.
 
-## Modules
+## Adding one
 
-| Module | Owns | May depend on |
-| --- | --- | --- |
-| `workstations.rs` | the list file in the app config folder | `paths.rs` |
-| `scan/` | project discovery, metadata and edit times | `paths.rs` |
-| `git.rs` | running `git` for status | nothing in the app |
-| `paths.rs` | platform path comparison and link checks | standard library |
-| `kit.rs` | copying the embedded kit | `paths.rs` |
-| `update.rs` | the app's own updates from GitHub releases | `settings.rs`, `commands.rs`, `tauri` |
-| `settings.rs` | the app's settings | nothing in the app |
-| `window.rs` | building the main window with its frame | `settings.rs`, `tauri` |
-| `tray.rs` | the tray and closing to it | `settings.rs`, `window.rs`, `commands.rs`, `tauri` |
-| `start.rs` | the start entry | `settings.rs`, `tauri` |
-| `watch.rs` | the file watcher and its event | `scan/`, `tauri` |
-| `commands.rs`, `lib.rs` | the Tauri surface | every module above, `tauri` |
-| `src/lib/` | talking to Rust | `@tauri-apps/*` |
-| `src/app/` | the header, views list, backdrop and settings context | `src/lib/`, `iro-ui` |
-| `src/features/<view>/` | one view each | `src/lib/`, `iro-ui` |
-
-## Decisions
-
-| ADR | Title | Status |
-| --- | --- | --- |
-| [0001](0001-tauri-app-with-rust-core.md) | Tauri app with the logic in Rust | Accepted (UI styling replaced by 0008; the portable exe by 0016) |
-| [0002](0002-projects-from-disk-and-registry.md) | Projects come from the disk, PROJECTS.md stays the registry | Superseded by 0004 |
-| [0003](0003-workstations-and-starter-kit.md) | Several workstations per user, and a starter kit in the exe | Accepted (partly replaced by 0004, 0005, 0020) |
-| [0004](0004-projects-json-registry.md) | projects.json is the registry | Superseded by 0019 |
-| [0005](0005-workstations-added-by-hand.md) | Workstations are added by hand and recognized by projects.json | Accepted (marker replaced by 0019) |
-| [0006](0006-archived-projects-leave-the-registry.md) | Archived projects leave projects.json | Superseded by 0019 |
-| [0007](0007-self-update-from-github-releases.md) | Self-update from GitHub releases | Superseded by 0014 |
-| [0008](0008-ui-from-iro-ui.md) | The UI is built from iro-ui | Accepted (extended by 0010) |
-| [0009](0009-window-built-in-rust-with-a-frame-setting.md) | Rust builds the window, and a setting picks its frame | Accepted |
-| [0010](0010-scrappy-window-shell.md) | The window's shell works like Scrappy's | Accepted (rows: 0011) |
-| [0011](0011-project-rows-from-iro-ui-list-item.md) | Project rows are iro-ui's ListItem, stretched; the Tags filter stays | Accepted |
-| [0012](0012-header-and-banners-like-scrappy.md) | The header and its banners look like Scrappy's | Accepted (switcher: 0017) |
-| [0013](0013-settings-in-tabs.md) | Settings in tabs, each section a card | Accepted |
-| [0014](0014-updates-through-tauri-updater.md) | Updates through Tauri's signed updater | Accepted |
-| [0015](0015-start-with-system-and-tray.md) | Start with the system, close to the tray, one copy at a time | Accepted |
-| [0016](0016-installers-for-three-systems.md) | Installers for Windows, macOS and Linux, built by GitHub Actions | Accepted |
-| [0017](0017-workstations-switched-in-settings.md) | Workstations are switched in Settings only | Accepted |
-| [0018](0018-compact-rows-and-pull-by-hand.md) | Compact project rows, and pulling a repo by hand | Accepted |
-| [0019](0019-a-workstation-file-per-project.md) | Each project has its own .workstation file | Accepted |
-| [0020](0020-kit-instructions-for-any-agent.md) | The kit's instructions work with any agent | Accepted |
-| [0021](0021-kit-upgrades.md) | Preserve local work during kit upgrades | Accepted |
-
-## Milestones
-
-| Milestone | Goal | Status |
-| --- | --- | --- |
-| M0 | Scaffold, ADRs and rules | done |
-| M1 | Workstations | done |
-| M2 | Project list | done |
-| M3 | Live updates | done |
-| M4 | Registry writes | done |
-| M5 | Git status | done |
-| M6 | Starter kit | done |
-| M7 | Release prep | done |
-| M8 | Custom title bar | done |
-| M9 | Self-update | done |
-| M10 | Window and settings in Rust | done |
-| M11 | Scrappy's header and views | done |
-| M12 | Every control from iro-ui | done |
-| M13 | Header and banners | done |
-| M14 | Settings in tabs | done |
-| M15 | Signed updates | done |
-| M16 | Tray and start with the system | done |
-| M17 | Installers for every system | done |
-| M18 | Verify, polish and release | done |
-| K1 | Milestones in the app | done |
-| K2 | Format and agent rules | done |
-| K3 | Kit and scan check | done |
-| W0 | Baseline checks | done |
-| W1 | Safe templates and moves | done |
-| W2 | Portable rules | done |
-| W3 | Project workflows | done |
-| W4 | Registry scans | done |
-| W5 | Kit synchronization | done |
-| W6 | Installation and documentation | done |
-| W7 | Final verification | done |
-
-### M17: Windows, macOS and Linux
-
-1. `workstations.rs`: `same_root` compares by each system's rule (case ignored on Windows and macOS, not on Linux;
-   `\` and `/` alike on Windows only), with tests for each rule.
-2. `git.rs`: `CREATE_NO_WINDOW` only under `cfg(windows)` (it already was); nothing else in `src-tauri/src` is
-   Windows-only.
-3. macOS: Scrappy's `overlay` frame (`window.rs` `Frame::Overlay`, the header leaves room for the system's buttons at
-   its left end and drops `WindowControls`); "Use the system title bar" still wins.
-4. Icons: `pnpm tauri icon assets/brand/icon.svg` fills `src-tauri/icons/` for every system (they were already
-   current).
-5. `tauri.release.conf.json`: NSIS per user with `windows/hooks.nsh` (there now), app and dmg, AppImage and deb, the
-   category and short description. `tauri.updater.conf.json`: `createUpdaterArtifacts`.
-6. `.github/workflows/check.yml` (`pnpm build` and `pnpm check` on Windows, macOS and Linux, with the Linux libraries
-   including `libayatana-appindicator3-dev` for the tray) and `release.yml` (Scrappy's: `tauri-action` from a `v*` tag,
-   signed, a draft release, `--config` both files, the "updater key is set" step).
-7. `build.bat` builds the Windows installer into `release\`; `.agents/skills/release/SKILL.md` describes releasing
-   through the workflow; `README.md`, `AGENTS.md` and `docs/manual-check.md` → 7 follow.
-8. Check: `pnpm check`; `build.bat` makes the installer and its Welcome page shows the box (`docs/manual-check.md` →
-   9). With the owner's yes, push `main` and watch `check.yml` pass on all three systems.
-
-### M18: Verify and polish, then release
-
-1. The owner goes through `docs/manual-check.md` in the real app on Windows (and macOS or Linux when at hand); fix
-   what it turns up.
-2. The owner reviews `kit/` and the parts left out.
-3. With the owner's yes: tag `v1.0.0`, let the release workflow build the draft, publish it.
-
-### Later
-
-- Editing the other fields of an entry (name, status, description, notes) in the app: today only tags.
-- Read the workstation's place rules from a file instead of `scan/layout.rs` if the layout ever differs between
-  workstations.
-### Kit maintenance
-
-Review the mirror in the same task as each shared rule change. Follow ADR-0021 and `kit/_meta/docs/sync.md`
-for verified upgrades and manual collision handling.
-
-## Rules
-
-In `.agents/rules/architecture/` (`AGENTS.md` says which to read when):
-
-- `overview.md`: the direction, where new things go, the kit. For every change.
-- `code-organization.md`: file size, section order and dividers for `src/**` and `src-tauri/src/**`.
-- `backend.md`: Rust rules and the "How to add" recipes, for `src-tauri/**`.
-- `frontend.md`: the window (iro-ui, header and frame, desktop behavior) and its "How to add" recipes, for `src/**`.
-- `release.md`: installers, the GitHub workflows, the updater's config and the installer's hooks.
+Write a record when a choice is costly to undo or easy to misread, not for a feature or a fix. Take the next number,
+use the same headings, and keep it to one screen. When a choice changes, write a new record, add its row, and take the
+replaced one out of the table and the folder in the same commit, so this folder only holds what's true now.

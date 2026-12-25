@@ -1,54 +1,56 @@
-# Rust backend
+# Main process and core
 
-- Logic modules (`workstations.rs`, `settings.rs`, `scan/`, `git.rs`, `kit.rs`) never `use tauri`. They take plain
-  paths and return `Result<T, String>` or their own error type. Only `lib.rs`, `commands.rs`, `watch.rs`, `window.rs`,
-  `update.rs`, `tray.rs` and `start.rs` touch Tauri.
-- Tauri plugins (updater, autostart, single-instance) are called from Rust; the window gets no plugin permissions for
-  them, only commands. The single-instance plugin is registered first.
-- Code that differs per system uses `cfg(target_os = ...)` or `cfg(windows)`, and compiles on Windows, macOS and Linux
-  (CI checks all three, ADR-0016). Compare paths with the shared `paths.rs` comparison, never by hand.
-- The main window is built in `window.rs` with the frame `settings.rs`'s look picks (ADR-0009): `custom` is
-  `decorations(false)`, `native` the system frame. Windows come from Rust, never from `tauri.conf.json`.
-- Hide the main window with `window::hide` and show it with `window::bring_forward`: they hide and show its webview
-  too. A bare `window.hide()` leaves WebView2 drawing the page as if it were on screen.
-- `settings.rs` keeps `settings.json` in the app config folder: missing or unreadable gives the defaults, unknown keys
-  are dropped, writes go to a temp file renamed over the old one. Every field has a default (`#[serde(default)]`).
-- Commands in `commands.rs` stay thin: parse arguments, call one logic function, return its result. No file work in a
-  command.
-- Every struct the UI sees derives `serde::Serialize` with `#[serde(rename_all = "camelCase")]` and has a matching
-  type in `src/lib/types.ts`.
-- Run `git` through `std::process::Command` with `CREATE_NO_WINDOW` on Windows, so no console flashes, and
-  `GIT_TERMINAL_PROMPT=0`, so git never waits for a password in a console nobody sees, and `GIT_OPTIONAL_LOCKS=0`, so
-  reads never lock the index. Each git run costs ~30 ms on Windows: a repo's status is one
-  `git status --porcelain=v2 --branch` plus its remote, never a run per number. `git.rs` only reads, except
-  `pull`: `git pull --ff-only`, run only from the Pull button, after a `git ls-remote` that must answer within 8 s
-  (ADR-0018). Never merge, rebase, reset or check out. The git overview reads in pages (`overview`, then `diffs` and
-  `commits` for what's shown), so it never waits on every diff and commit.
-- Paths that cross to the UI are relative to the workstation root, with forward slashes and a trailing slash
-  (`games/roblox/fish-dive/`).
-- Tests build fake workstations in a temp folder (`std::env::temp_dir()` plus a unique name) and clean them up.
-- `.workstation` files follow `docs/workstation-file.md` (ADR-0019). `scan/registry.rs` finds them (`MAX_DEPTH`
-  levels below the root) and is the only writer: two-space indent, documented key order, no `path`, unknown keys kept
-  (`#[serde(flatten)]` map), written to a temp file and renamed over the original. Never delete one.
-- A `.workstation` that doesn't parse is reported with its path, line and column; never overwrite it.
+## Core (`electron/core/`)
 
-## How to add a .workstation field
+- No Electron imports. Functions take plain paths (the data folder, a workstation's root) and return a value or throw an
+  `Error` whose message the user can read as it is.
+- Paths that reach the window are relative to the workstation, with forward slashes and a trailing slash
+  (`games/roblox/fish-dive/`). Turn one back into a folder with `folderOf`, which refuses to leave the workstation or
+  follow a link. Compare paths with `samePath`: each system has its own rules.
+- Save JSON with `saveFile` (a temp file, renamed over the old one). A settings file that's missing or broken gives the
+  defaults, and each field is checked on its own.
+- Work over many files goes to a worker thread, as `scan/edited.ts` does: the main thread also draws the window's frame.
+- Tests sit beside their file and build fake workstations with `testing.ts`'s `tempFolder`.
 
-1. Add the key to `docs/workstation-file.md` (Fields table and both examples) and `kit/_meta/templates/workstation-file/`.
-2. Add the field to the entry struct in `scan/registry.rs`, in the documented key order, with a test.
-3. Add it to `src/lib/types.ts` and show it in `src/features/projects/`.
-4. If agents must fill it, update the workstation's `.agents/rules/registry.md` and `kit/`.
+### `.workstation` files
+
+- `docs/workstation-file.md` is the format. `scan/registry.ts` is the only writer: documented key order, two-space
+  indent, no path, unknown keys kept.
+- One that doesn't parse is reported with its path and line, and never overwritten.
+
+### Git
+
+- Every run goes through `git.ts`'s `git()`, which never opens a console, never asks for a password in one nobody sees,
+  and takes no locks while reading.
+- Starting git costs about 30 ms on Windows: read what one run can give, never one run per number.
+- Only `pull` changes a repo. Never fetch, merge, rebase, reset or check out. Long lists are read in pages.
+
+## Main process (`electron/main/`)
+
+- `commands.ts` stays thin: check the arguments, call one core function, return its result. Never trust a root, path or
+  folder from the window as it comes: `listed`, `inside` and `pickedRoot` are for that.
+- Anything outside the installed app (the start entry, updates) is skipped in a development run: `installed` in
+  `config.ts`.
+- `page.ts` holds the lockdown. A new permission, address or window needs a record in `docs/adr/`.
 
 ## How to add a command
 
-1. Write the logic as a public function in its logic module, with a test.
-2. Add a `#[tauri::command]` in `commands.rs` that calls it, and register it in `lib.rs`'s `generate_handler!`.
-3. Add a wrapper in `src/lib/backend.ts` (with fake data for the browser) and its types in `src/lib/types.ts`.
-4. If it needs a new plugin permission, add it to `capabilities/default.json`.
+1. Write the logic in `electron/core/`, with a test.
+2. Add it to `Commands` in `shared/contract.ts`, with its types in `shared/types.ts`.
+3. Add its handler and its argument check in `commands.ts`. Types stop at the window, so the check is what protects it.
+4. Give it a made-up answer in `src/lib/fakeBridge.ts`. The window calls it as `backend.<name>()`.
+
+## How to add a .workstation field
+
+1. Add the key to `docs/workstation-file.md` (the Fields table and both examples) and
+   `kit/_meta/templates/workstation-file/`.
+2. Add it in `scan/registry.ts`, in the documented order, with a test, and to `shared/types.ts`.
+3. Show it in `src/features/projects/`.
+4. If agents must fill it, update the workstation's `.agents/rules/registry.md` and the kit's copy.
 
 ## How to add a project kind
 
-1. Add a row to the place table in `scan/layout.rs` (the folder pattern, kind and shape).
-2. Add a folder for it to the fake workstation in `scan/`'s test and the expected result.
+1. Add its place to `scan/layout.ts` and its name to `shared/entry.ts`.
+2. Add a folder for it to the fake workstation in `scan/scan.test.ts`.
 3. Make the same change in the workstation's `_meta/scripts/scan-projects.ps1` and in `kit/`.
-4. If the UI groups by it, add its label in `src/features/projects/`.
+4. Put it in a group in `src/features/projects/filter.ts`; a new group gets its icon in `groupIcons.ts`.

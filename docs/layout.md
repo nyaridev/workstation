@@ -22,11 +22,12 @@ WORKSTATION/
 
 ## What the app does with it
 
-- **Reads** every project's `.workstation` (up to 4 folders deep), and each repo's git status (`git` on your PATH; without
-  it the list still works, just without the badges).
-- **Writes** only a project's `.workstation` (when you add one or edit its tags) and the starter files when you set up
-  a new workstation. It never overwrites a file, and never deletes or moves anything.
+- **Reads** every project's `.workstation` (up to 4 folders deep), and each repo's Git status (with your own `git`;
+  without it the list still works, just without the badges).
+- **Writes** a project's `.workstation` when you add one or edit its tags, and the starter files when you set up a new
+  workstation. It never deletes or moves anything.
+- **Pulls** a repo when you click Pull, and only when nothing of yours is in the way.
 - **Flags** project folders that have no `.workstation`. Folders under `archive/` are listed but never flagged.
-- **Checks** GitHub for a newer Workstation release (through `gh` when it's logged in, else Windows' `curl.exe`),
-  and installs it only when you click. That's its only network use.
-- **Remembers** your workstations per Windows user, in `%APPDATA%\com.nyaridev.workstation\workstations.json`.
+- **Checks** GitHub for a newer Workstation, and installs it only when you click. That and Pull are its only network use.
+- **Remembers** your workstations and settings for your user only, in the `com.nyaridev.workstation` folder of your
+  app data (`%APPDATA%` on Windows, `~/Library/Application Support` on macOS, `~/.config` on Linux).

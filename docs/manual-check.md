@@ -1,12 +1,12 @@
 # Manual check
 
-What `pnpm check` can't cover: the real window, the native folder picker, Explorer, and the app writing real files.
-Run it before a release, and after a change to the part it covers. Use the real app (`start-dev.bat`, or
+What `pnpm check` and `pnpm smoke` can't cover: how the window looks and feels, the system's folder dialog, Explorer,
+and the installer. Run it before a release, and after a change to the part it covers. Use the real app (`pnpm start`, or
 the installer `build.bat` puts in `release\`), not `pnpm dev`.
 
 Use a **throwaway workstation** for everything that writes (an empty folder like `C:/Temp/ws-test`), and your real one
 only for the read-only parts. The app's own list lives in `%APPDATA%\com.nyaridev.workstation\workstations.json`;
-delete that file to see the first run again.
+move that file away to see the first run again.
 
 ## 1. First run and workstations
 
@@ -19,7 +19,7 @@ delete that file to see the first run again.
 - [ ] Settings → Workstations → **Add…** your real workstation: it opens and lists your projects.
 - [ ] Switch between the two with Open in Settings → Workstations; the list follows.
 - [ ] Rename the test folder in Explorer: it shows "(not found)" and the "wasn't found" message. Rename it back.
-- [ ] Settings → **Remove from list** asks first, removes it from the dropdown, and leaves the folder untouched.
+- [ ] Settings → **Remove from list** asks first, removes it from the list, and leaves the folder untouched.
 - [ ] Close and reopen the app: the list and the open workstation are remembered.
 
 ## 2. The header and Settings
@@ -29,7 +29,7 @@ delete that file to see the first run again.
       shadow.
 - [ ] Dragging the empty part of the header moves the window; dragging to the top edge
       maximizes, to a side snaps it. Double-clicking the empty part maximizes and restores.
-- [ ] Minimize, Maximize (its icon turns into Restore) and Close work; Close quits the app.
+- [ ] Minimize, Maximize (its icon turns into Restore) and Close work.
 - [ ] The name (Home) and the Settings button work inside the header, and clicking them doesn't
       drag.
 - [ ] The first-run screen has the header too.
@@ -40,21 +40,23 @@ delete that file to see the first run again.
 - [ ] Settings has two tabs, Workstations and App, each section a card. Settings and back: the project list keeps
       its filters and scroll. Clicking the mark or the name from Settings
       goes back to the projects.
-- [ ] Right-clicking shows no browser menu, except in the search field; text in the list can't be selected.
+- [ ] Right-clicking the search field offers Cut, Copy, Paste and Select all; an error's text offers Copy. An empty part
+      of the window offers nothing, and text in the list can't be selected.
+- [ ] With a panel or dialog open, its buttons work even where they lie over the header.
 
 ## 3. The project list (real workstation, read-only)
 
 - [ ] Groups appear in order (Games, Apps, Tools, Frameworks, Research, Ideas, Archive…) with counts.
-- [ ] Every project with a `.workstation` is there, one line each (ADR-0018): name, status, git badges and the
+- [ ] Every project with a `.workstation` is there, one line each: name, status, git badges and the
       remote's `owner/name` line up in the same columns in every row. Hovering the name shows the description and
       path.
 - [ ] Search finds by name, description, path, stack and notes; several words must all match.
-- [ ] A suite (ume) is one row; clicking anywhere on it (not its buttons or tags) opens its repos, each with its own
+- [ ] A suite (ume) is one row; clicking anywhere on it (not its buttons) opens its repos, each with its own
       row, badges and Edit tags. A game home opens to `game/`, `wiki/`, `docs/`, `assets/`, `saves/` (repos with git
       badges), not `.agents/` or `builds/`.
 - [ ] A suite or game home shows no branch: its uncommitted and unpushed badges add up the repos inside it.
 - [ ] The kind tabs (All, Games, Apps…) show one kind at a time; their counts follow the other filters.
-- [ ] **Tags** opens a list with a search box and counts; checking two tags shows only projects with both. Picked tags
+- [ ] **Tags** in the Filters menu lists every tag with its count; picking two shows only projects with both. Picked tags
       show as chips (× removes one). Escape or a click outside closes the list.
 - [ ] The Filters menu: Status, Owner and Stack each filter; "Needs attention" keeps only flagged projects, as does the
       banner's **Show them** (which turns into **Show all**). Each one in use shows as a chip; "Clear filters" resets
@@ -92,7 +94,7 @@ delete that file to see the first run again.
 - [ ] Commit something in a terminal, switch back to the app: the badge updates.
 - [ ] Right-click a repo with a remote (or a repo folder inside a home): **Open in browser** opens its page (GitHub or
       another host, from `origin`, ssh or https). Repos without a remote don't offer it.
-- [ ] Pull (the down-arrow icon, ADR-0018) shows only on repos, and repo folders inside a home, that are behind their
+- [ ] Pull (the down-arrow icon) shows only on repos, and repo folders inside a home, that are behind their
       upstream as of the last fetch (the app never fetches). Push a commit from another clone, `git fetch` in this
       one, switch back: Pull shows. Pull: "Pulled 1 commit into …", the files are there, and the button goes away.
       With a local commit the remote doesn't have and a new remote commit, Pull refuses with
@@ -125,41 +127,46 @@ delete that file to see the first run again.
       nothing.
 - [ ] A repo with a GitHub remote prefills Owner with the remote's owner; a repo without one says `local`.
 
-## 7. Installers (ADR-0016)
+## 7. Installers
 
-- [ ] `build.bat` puts `Workstation_<version>_x64-setup.exe` in `release\`. It installs without asking for admin, and
-      Workstation starts with no console window and shows its icon in the title bar, taskbar and Start menu.
+- [ ] `build.bat` puts `Workstation-<version>-setup.exe` in `release\`. It installs without asking for admin, and
+      Workstation shows its icon in the taskbar and Start menu.
+- [ ] Over an installed 1.0.1: the old version closes and goes (one Workstation in Settings → Apps and in the Start
+      menu), and the workstations, filters and settings are still there.
 - [ ] "Set up a new one" works in the installed app (the kit is inside it).
 - [ ] Uninstall from Settings → Apps: the app goes; `%APPDATA%\com.nyaridev.workstation` (the workstation list and
       settings) stays.
 - [ ] macOS (the release's `.dmg`): the window buttons sit over the header's left end, the header drags the window,
       and the menu-bar icon works. Linux (the `.AppImage`): the header draws its own buttons and the tray icon shows.
+      On both, "Open at login" starts the app hidden after signing in again.
 
-## 8. Updates (ADR-0014)
+## 8. Updates
 
 Needs a published release newer than the installed one: install the older version's installer, then publish the newer
-release. A development build (`start-dev.bat`) never checks.
+release. A development run (`pnpm start`) never checks.
 
 - [ ] About 10 seconds after start, a banner under the header says `Workstation <newer> is out. You have <older>.`
       Without a network connection there's no banner; Settings → App → About shows the error in one line.
 - [ ] Later hides the banner until the next start.
 - [ ] Update and restart: the banner shows the download's progress, the installer runs on its own, and the new
-      version opens with the same workstations and settings.
+      version opens with the same workstations and settings. On macOS the button says Download and opens the release's
+      page.
 - [ ] Settings → App → About: Check now finds it too; "Check for updates" off means no banner at the next start.
 
-## 9. Tray and starting with the system (ADR-0015)
+## 9. Tray and starting with the system
 
-The tray and closing work in `start-dev.bat`; the start entry and the installer's box need an installed build.
+The tray and closing work in `pnpm start`; the start entry and the installer's box need an installed build.
 
 - [ ] The tray shows Workstation's icon with the tooltip "Workstation". A left click shows the window; the right-click
       menu has Open Workstation and Quit Workstation, and Quit ends the app.
 - [ ] With "Close to tray" on (the default), closing the window hides it and the app keeps running; turned off,
       closing quits.
 - [ ] Starting Workstation again while it runs brings the open window forward instead of a second copy.
-- [ ] Installer: the Welcome page has "Start Workstation with Windows", checked. Install with it checked: Settings →
-      App → About shows "Start with Windows" on, and Task Manager → Startup apps lists Workstation.
+- [ ] Installer: the first page has "Start Workstation with Windows", checked on a new PC, and as it's set now over an
+      older version. Install with it checked: Settings → App → About shows "Start with Windows" on, and Task Manager →
+      Startup apps lists Workstation.
 - [ ] Sign out and in: Workstation starts hidden in the tray (minimized when "Close to tray" is off), and Task
-      Manager shows its WebView2 at 0% GPU, before and after opening it and closing it to the tray again.
+      Manager shows it at 0% GPU, before and after opening it and closing it to the tray again.
 - [ ] Turn "Start with Windows" off: the Startup apps entry goes. Uninstalling removes it too.
 
 ## Kit upgrades

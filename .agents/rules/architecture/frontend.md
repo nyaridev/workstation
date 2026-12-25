@@ -1,77 +1,55 @@
 # Window (React + iro-ui)
 
-The window shows what Rust sends and passes clicks on. It doesn't read files, decide or parse.
+The window shows what the main process sends and passes clicks on. It has no Node: it doesn't read files, decide or
+parse.
 
-- Every call to Rust is a function in `src/lib/backend.ts`, window controls and the maximized state included
-  (`scripts/check-boundaries.mjs` checks it).
-- `backend.ts` answers with fake data when `!("__TAURI_INTERNALS__" in window)`, so `pnpm dev` previews every view.
-  The data lives in `src/lib/fakeProjects.ts`; name preview states with URL flags (`?empty`, `?broken`, `?update`) and
-  list them in `backend.ts`'s header comment.
-- Sorting, filtering and grouping a list Rust sent is fine for display. Anything that changes data is a command.
+- Everything it asks goes through `backend` and `onEvent` in `src/lib/backend.ts`. A refused call rejects with a text
+  the user can read.
+- In a browser (`pnpm dev`), `fakeBridge.ts` answers instead. A new state to preview is a URL flag, listed in its header.
+- Sorting, filtering and grouping what it was sent is fine for display. Anything that changes data is a command.
 
 ## iro-ui
 
-- The UI is iro-ui in the sumi style (ADR-0008). Every control is an iro-ui component and every icon comes from
-  `iro-ui/icons`: no hand-built rows, toggles, pickers or menus (ADR-0010). A control iro-ui lacks is added to iro-ui
-  first, or built here from its tokens with an ADR note.
-- No inline `<svg>`: the mark is `assets/brand/icon.svg` as an `<img>`; window glyphs use `icon()` from
-  `iro-ui/icons` (`src/app/WindowControls.tsx`).
-- App CSS goes in `src/styles.css` (layout only) or a view's own `<view>.css`, with `--iro-*` tokens only: no raw
-  colors or sizes (a 1px line and the `sr-only` box aside).
-- Questions use `AlertDialog`, never `window.confirm`. Short results use `toast` from the `Toaster`; lasting notices
-  are `Banner` or `Notice`.
-- Tooltips are iro-ui's `Tooltip` (an `IconButton`'s label already is one). Never a `title` attribute; a component's
-  `title` prop is fine.
+- The UI is iro-ui in the clean style. Every control is one of its components and every icon comes from
+  `iro-ui/icons`. A control it lacks is added to iro-ui first. No inline `<svg>`: `icon()` makes the window glyphs, and
+  the mark is `assets/brand/icon.svg` as an `<img>`.
+- App CSS is layout only, in `src/styles.css` or the view's own `<view>.css`, with `--iro-*` tokens and no raw colors or
+  sizes (a 1px line and the `sr-only` box aside). A rule that reaches into an iro-ui class says why, as a `shortcut:`.
+- Questions use `AlertDialog`; short results `toast`; lasting notices `NoticeBanner` under the header or `Notice` inside
+  a view. Tooltips are iro-ui's `Tooltip`, never a `title` attribute.
+- Updating it: change the tag in `package.json` (`github:nyaridev/iro-ui#vX.Y.Z&path:/web`), read its `CHANGELOG.md`
+  first, and look at every view after. Never install it from a path or a branch.
 
 ## Desktop window
 
-- Text keeps the arrow cursor and can't be selected (`styles.css`). Only typed fields show the text cursor. Mark text
-  worth copying (a path, an error) with the `selectable` class.
-- The browser's right-click menu is off (`App.tsx`), except in text fields and `selectable` text. A row the user acts
-  on gets an iro-ui `ContextMenu` with the same actions as its buttons.
-- Accessibility: every control has a label, the keyboard works, and color is never the only signal.
-- The CSP (`tauri.conf.json`) allows only the app's own files, plus `data:` images: Vite inlines small images as
-  `data:` URLs and iro-ui's backdrop grain is one. Only the built app enforces it, so check images in an installed build.
-
-- A view or screen that scrolls keeps its scrollbar in its right padding: `scrollbar-gutter: stable` and a right
-  padding less `--iro-scrollbar-size`, so content keeps its width when the scrollbar shows (`styles.css`). iro-ui's
-  `Sheet` does this itself.
+- Text can't be selected and keeps the arrow cursor, except in fields. Mark text worth copying (a path, an error) with
+  the `selectable` class: the main process gives it and fields their right-click menu.
+- A row the user acts on has an iro-ui `ContextMenu` with the same actions as its buttons.
+- Every control has a label, the keyboard works, and color is never the only signal.
+- A view that scrolls keeps its scrollbar in its right padding (`scrollbar-gutter: stable` and a right padding less
+  `--iro-scrollbar-size`), so its content never shifts. iro-ui's `Sheet` does this itself.
+- The built app loads only its own files and `data:` images. `pnpm dev` and `pnpm start` don't enforce that, so check
+  anything new that loads in `pnpm smoke` or an installed build.
 
 ## Header, views and settings
 
-- The header is the title bar (ADR-0009, ADR-0010) and follows `AppInfo.frame`: `custom` adds `WindowControls` and
-  makes the header the drag area (`data-tauri-drag-region` on the header and its empty parts, never on controls);
-  `overlay` (macOS, ADR-0016) is the drag area too, with room on the left for the system's buttons and no
-  `WindowControls`; `native` is a plain header. `?mac` previews the overlay in `pnpm dev`.
-- The tabs show only when `MAIN_VIEWS` has two or more views. The mark and name are a plain button with a "Home"
-  tooltip that opens the first main view, so they're not part of the drag area; under 960 px the name hides (still
-  read out). Nothing else sits beside them: workstations are opened, added and removed in Settings (ADR-0017).
-- Notices under the header are `NoticeBanner`s (`src/app/NoticeBanner.tsx`): `accent` for updates, `warning` for
-  projects that don't match, `danger` for errors (their text `selectable`), `success` for done. Never a bare iro-ui
-  `Banner`.
-- `App.tsx` holds the workstation state (`useWorkstationState`) and shares it through `WorkstationsContext`; views
-  read it with `useWorkstations()`.
-- Views stay mounted once opened and hide with `hidden`, so filters and scroll survive switching. Keep a view's
-  state in the view, not in module variables.
-- `src/features/settings/`: Settings in tabs (`SettingsView`'s `TABS`, ADR-0013), one component per section, each a
-  card (`<Panel as="section" className="settings-section">` with a `SectionTitle`). A new setting goes in the section
-  it belongs to; a new section in the tab that fits, or a new tab when none does.
+- The header is the title bar and drags the window. A drag area swallows clicks, even through what lies on top of it, so
+  anything clickable in the header must match the `no-drag` rule in `styles.css`.
+- It follows `AppInfo.frame`: `custom` draws `WindowControls`, `overlay` (macOS) leaves room for the system's buttons,
+  `native` is a plain header.
+- `App.tsx` holds the workstation state and shares it through `WorkstationsContext`; settings come from `useSettings()`.
+- Views stay mounted once opened and hide with `hidden`, so filters and scrolling survive. Keep a view's state in the
+  view, not in module variables.
+- Settings is tabs of cards, one component per section (`<Panel as="section" className="settings-section">`).
 
 ## How to add a view
 
 1. Create `src/features/<view>/<View>View.tsx`.
-2. Add it to `MAIN_VIEWS` (a tab) or `HEADER_VIEWS` (an icon button) in `src/app/views.ts`, with a label and an
-   `iro-ui/icons` icon.
-3. Give its data fake answers in `backend.ts` so it previews in `pnpm dev`.
+2. Add it to `MAIN_VIEWS` (a tab) or `HEADER_VIEWS` (an icon button) in `src/app/views.ts`.
+3. Give its data made-up answers in `fakeBridge.ts`.
 
 ## How to add a setting
 
-1. Add the field to the struct in `src-tauri/src/settings.rs`, with its default and a test (`backend.md`).
-2. Add it to `Settings` in `src/lib/types.ts` and to the fake settings in `backend.ts`.
-3. Add its row to the section it belongs to in `src/features/settings/` (`LookSettings.tsx`…); read it elsewhere
-   through `useSettings()`.
-
-## Updating iro-ui
-
-Change the tag in `package.json` (`github:nyaridev/iro-ui#vX.Y.Z`), run `pnpm install`, and read iro-ui's
-`CHANGELOG.md` first. Never install it from a path or a branch.
+1. Add the field in `electron/core/settings.ts`, with its default, its check and a test, and to `shared/types.ts`.
+2. Add it to the made-up settings in `fakeBridge.ts`.
+3. Add its row to the section it belongs to in `src/features/settings/`.

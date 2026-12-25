@@ -212,7 +212,7 @@
     },
     {
       "name": "E6 Records and docs",
-      "done": false,
+      "done": true,
       "track": "Electron",
       "description": "Decisions, agent files and docs say what's true now."
     },
