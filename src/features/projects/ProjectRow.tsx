@@ -39,17 +39,11 @@ interface Props {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-// A status badge tinted with its palette color; on-hold and unknown statuses stay neutral.
+// A status badge with a dot in its palette color; on-hold and unknown statuses have none.
 function StatusBadge({ status }: { status: string }) {
   const color = statusColor(status);
-  const style = color
-    ? ({ "--status": `var(--iro-${color})`, "--status-ink": `var(--iro-${color}-ink)` } as CSSProperties)
-    : undefined;
-  return (
-    <Badge className={color ? "status status-colored" : "status"} style={style}>
-      {status}
-    </Badge>
-  );
+  const style = { "--status": `var(--iro-${color})` } as CSSProperties;
+  return <Badge icon={color && <span className="status-mark" style={style} />}>{status}</Badge>;
 }
 
 /** A project line; its tags toggle the tag filter. */
@@ -74,7 +68,7 @@ export function ProjectRow(props: Props) {
   const [expanded, setExpanded] = useState(false);
   const [pulling, setPulling] = useState(false);
   const name = useRef<HTMLSpanElement>(null);
-  // How far a long name pans while its row is hovered, and how long that takes (`.row-name` in styles.css).
+  // How far a long name pans while its row is hovered, and how long that takes (`.row-name` in projects.css).
   const measureName = () => {
     const box = name.current?.parentElement;
     if (!box) return;

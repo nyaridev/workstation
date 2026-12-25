@@ -23,9 +23,10 @@ textarea,
   user-select: text;
 }
 
+/* Clipped, not hidden: a hidden box still scrolls when something inside it asks to be seen, taking the header away. */
 .root {
   height: 100vh;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .app {
@@ -89,8 +90,8 @@ code {
 }
 
 /* ── Header (ADR-0012) ─────────────────── */
-/* Scrappy's: three columns (the name, the tabs centered in the window, the buttons). No fill or line: the
-   backdrop runs under it, so it reads as part of the window. */
+/* Three columns: the name, the tabs centered in the window, the buttons. No fill or line: the backdrop runs under
+   it, so it reads as part of the window. */
 .header {
   display: grid;
   flex-shrink: 0;
@@ -121,7 +122,7 @@ code {
   align-items: center;
   font-family: var(--iro-font-display);
   font-size: var(--iro-text-lg);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* The name as a button: no button look, only a focus ring. */
@@ -181,30 +182,12 @@ code {
 }
 
 /* ── Notices (ADR-0012) ─────────────────── */
-/* Scrappy's slim banner: a rounded box under the header, lined up with the content, everything centered, its border
-   tinted by its tone. */
+/* A slim rounded strip under the header, lined up with the content, everything centered; its tone is on its icon. */
 .notice-banner {
   min-height: 0;
   margin: 0 var(--iro-space-4) var(--iro-space-2);
   padding: var(--iro-space-1) var(--iro-space-4);
-  border: 1px solid color-mix(in oklab, var(--notice) 35%, var(--iro-line));
   border-radius: var(--iro-radius-lg);
-}
-
-.notice-banner[data-notice="accent"] {
-  --notice: var(--iro-accent);
-}
-
-.notice-banner[data-notice="success"] {
-  --notice: var(--iro-success);
-}
-
-.notice-banner[data-notice="warning"] {
-  --notice: var(--iro-warning);
-}
-
-.notice-banner[data-notice="danger"] {
-  --notice: var(--iro-danger);
 }
 
 /* The update banner: the line, a note or error after it, then the download's bar. */

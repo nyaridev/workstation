@@ -179,6 +179,48 @@
       "name": "W7 Final verification",
       "done": true,
       "track": "Maintenance"
+    },
+    {
+      "name": "E1 iro-ui 1.0.0 and clean",
+      "done": true,
+      "track": "Electron",
+      "description": "The window on iro-ui 1.0.0's clean style."
+    },
+    {
+      "name": "E2 Core in TypeScript",
+      "done": false,
+      "track": "Electron",
+      "description": "Scanning, Git, settings and the kit, checked against Rust."
+    },
+    {
+      "name": "E3 Electron window",
+      "done": false,
+      "track": "Electron",
+      "description": "The window, tray, start with the system and one copy."
+    },
+    {
+      "name": "E4 Installers and updates",
+      "done": false,
+      "track": "Electron",
+      "description": "Installers for every system, with signed updates."
+    },
+    {
+      "name": "E5 Tauri and Rust removed",
+      "done": false,
+      "track": "Electron",
+      "description": "One language, one toolchain."
+    },
+    {
+      "name": "E6 Records and docs",
+      "done": false,
+      "track": "Electron",
+      "description": "Decisions, agent files and docs say what's true now."
+    },
+    {
+      "name": "E7 Final check",
+      "done": false,
+      "track": "Electron",
+      "description": "Every feature checked in the real app."
     }
   ]
 }

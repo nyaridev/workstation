@@ -29,7 +29,7 @@ export const STATUSES = [
   "on-hold",
 ] as const;
 
-/** Each status's color: an iro-ui token pair, `--iro-<color>` and `--iro-<color>-ink`. On-hold has none. */
+/** Each status's color: an iro-ui token, `--iro-<color>`. On-hold has none. */
 const STATUS_COLORS: Record<string, string> = {
   concept: "pink",
   planning: "purple",

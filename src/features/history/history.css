@@ -84,7 +84,8 @@
 
 /* A diff as an editor shows it (ChangeDiff): old and new line numbers, then the sign, on tinted rows that run from
    edge to edge, top and bottom too (the copy button sits in the title bar above). */
-.diff .iro-code-block-pre {
+.diff .iro-code-block-pre,
+.diff .iro-code-block-pre > code {
   padding: 0;
 }
 

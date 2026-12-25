@@ -3,10 +3,21 @@
 // progress" (lit while a filter is set); the kind chips go under it, then the filters in use as removable chips, only
 // when there are any.
 
-import { Button, Checkbox, Chip, Field, Icon, IconButton, Popover, Segmented, Select, TextField } from "iro-ui";
+import {
+  Button,
+  Checkbox,
+  Chip,
+  Field,
+  Icon,
+  IconButton,
+  MultiSelect,
+  Popover,
+  Segmented,
+  Select,
+  TextField,
+} from "iro-ui";
 import { SearchIcon, SlidersIcon } from "iro-ui/icons";
 import { ANY, type Filters, NO_FILTERS, type SortBy } from "./filter";
-import { TagPicker } from "./TagPicker";
 
 interface Props {
   filters: Filters;
@@ -85,7 +96,15 @@ export function ProjectFilters(props: Props) {
             />
           </Field>
           <Field label="Tags">
-            <TagPicker tags={tags} selected={filters.tags} onToggle={toggleTag} />
+            <MultiSelect
+              size="sm"
+              className="picker"
+              placeholder="Any tag"
+              emptyText="No tag matches."
+              options={tags.map(([tag, count]) => ({ value: tag, label: tag, hint: String(count) }))}
+              value={filters.tags}
+              onValueChange={(picked) => set({ tags: picked })}
+            />
           </Field>
           {pickers.map((p) => (
             <Field key={p.key} label={p.label}>

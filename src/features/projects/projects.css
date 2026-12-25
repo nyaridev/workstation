@@ -126,7 +126,7 @@
 .row-name {
   min-width: 0;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -154,9 +154,13 @@
   }
 }
 
-.status-colored {
-  color: var(--status-ink);
-  background: color-mix(in srgb, var(--status) 18%, transparent);
+/* A status's color, as the dot clean's own badges have. */
+.status-mark {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--status);
+  border-radius: 50%;
 }
 
 /* One line per project (ADR-0018): the same columns in every row, the actions at the end. */
@@ -171,23 +175,22 @@
    as before and one with a milestone line under it keeps its chevron and buttons beside its first line. */
 .project-scroll {
   --row-line: calc(var(--iro-control-lg) - var(--iro-space-2) * 2);
+  /* clean's own row padding and chevron, which the columns below line up with. */
+  --row-pad: var(--iro-space-3);
+  --row-chevron: 14px;
   /* shortcut: rem column widths; they don't follow the text size. Measure them if that starts to matter. */
   --col-name: 12rem;
   --col-status: 7.5rem;
   --col-remote: 12rem;
 }
 
-.project-scroll .iro-list-item,
-.project-scroll .iro-list-item-main {
+.project > .iro-list-item,
+.project > .iro-list-item > .iro-list-item-main {
   align-items: flex-start;
 }
 
 .project-scroll .iro-list-item-chevron {
   height: var(--row-line);
-}
-
-.project-scroll .iro-list-item-actions {
-  margin-top: calc(var(--iro-space-2) + (var(--row-line) - var(--iro-control-sm)) / 2);
 }
 
 .row-cells {
@@ -215,10 +218,30 @@
   white-space: nowrap;
 }
 
+/* A small window keeps the git badges whole: the remote's name gives way (a right click still opens its page). A media
+   query can't read a token, so the width is written out, the same one the header folds at. */
+@media (width < 960px) {
+  .project-scroll {
+    --col-name: 10rem;
+  }
+
+  .row-cells {
+    grid-template-columns: var(--col-name) var(--col-status) minmax(0, 1fr);
+  }
+
+  .row-remote {
+    display: none;
+  }
+}
+
 /* Room for three icon buttons in every row, so the columns before them end in the same place. */
 .project-scroll .iro-list-item-actions {
   justify-content: flex-end;
   min-width: calc(var(--iro-control-sm) * 3 + var(--iro-space-1) * 2 + var(--iro-space-2));
+}
+
+.project > .iro-list-item > .iro-list-item-actions {
+  margin-top: calc(var(--row-pad) + (var(--row-line) - var(--iro-control-sm)) / 2);
 }
 
 /* One milestone line per plan in progress, stacked under the row's cells (ProjectRow). */
@@ -235,7 +258,7 @@
   grid-template-columns: var(--col-name) var(--col-status) auto;
   gap: var(--iro-space-3);
   justify-content: start;
-  margin-inline-start: calc((var(--iro-space-2) + 1px) * -1);
+  margin-inline-start: calc((var(--iro-space-3) - 1px) * -1);
   color: var(--iro-fg-2);
   font-weight: 400;
 }
@@ -265,12 +288,6 @@
   text-overflow: ellipsis;
 }
 
-/* The bar's empty part, outlined in a field's edge so it reads against the row. */
-.row-milestone-bar .iro-progress-track {
-  background: var(--iro-surface-3);
-  box-shadow: inset 0 0 0 1px var(--iro-edge);
-}
-
 .row-milestone-count {
   flex: none;
   color: var(--iro-fg-3);
@@ -296,8 +313,8 @@
 /* Rows without a chevron keep its room, so every row's columns line up. shortcut: reaches into iro-ui's ListItem. */
 .project-scroll .iro-list-item-main:not(:has(> .iro-list-item-chevron))::before {
   flex: none;
-  width: 1.1em;
-  font-size: var(--iro-text-xs);
+  width: var(--row-chevron);
+  margin-right: calc(var(--iro-space-1) * -1);
   content: "";
 }
 
@@ -337,27 +354,4 @@
 .tag-input {
   display: grid;
   gap: var(--iro-space-2);
-}
-
-.tag-picker {
-  display: grid;
-  gap: var(--iro-space-2);
-  width: 16rem;
-}
-
-.tag-list {
-  display: grid;
-  gap: var(--iro-space-1);
-  max-height: 16rem;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  border: 0;
-}
-
-.tag-option {
-  display: flex;
-  gap: var(--iro-space-2);
-  justify-content: space-between;
-  width: 12rem;
 }

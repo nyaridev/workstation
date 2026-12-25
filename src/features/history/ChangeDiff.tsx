@@ -1,5 +1,5 @@
 // ChangeDiff: one uncommitted file's diff in the git overview, as an editor shows it: old and new line numbers, and
-// added and removed lines on tinted rows. Rust sends it with the overview, so it's read only while the panel is open.
+// added and removed lines on tinted rows. It's read with the overview, so only while the panel is open.
 
 import { CodeBlock, Spinner } from "iro-ui";
 import type { CSSProperties } from "react";
@@ -13,6 +13,8 @@ interface Props {
   diff: FileDiff | undefined;
 }
 
+/** Diffs with more lines than this scroll in a box; clean fades that box's last line to say there's more. */
+const TALL = 17;
 const SIGNS = { add: "+", del: "-", same: " " } as const;
 
 /** The file's hunks, or why there are none. */
@@ -33,7 +35,7 @@ export function ChangeDiff({ code, diff }: Props) {
       style={{ "--diff-digits": digits } as CSSProperties}
       code={diff.diff}
       language="diff"
-      maxHeight={360}
+      maxHeight={rows.length > TALL ? 360 : undefined}
       copyLabel="Copy the diff"
       lines={rows.map((row, i) =>
         row.kind === "hunk" || row.kind === "note" ? (
