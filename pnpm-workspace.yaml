@@ -1,3 +1,7 @@
 # Which packages may run install scripts; pnpm refuses to install until each one is answered.
 allowBuilds:
   electron: true
+
+# electron-updater 6.8 asks for a semver with a known slowdown (GHSA-rfgr-cjwv-66j6); drop this once it asks for a newer one.
+overrides:
+  electron-updater>semver: ^7.8.6

@@ -218,7 +218,7 @@
     },
     {
       "name": "E7 Final check",
-      "done": false,
+      "done": true,
       "track": "Electron",
       "description": "Every feature checked in the real app."
     }
