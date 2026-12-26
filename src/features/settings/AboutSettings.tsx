@@ -1,14 +1,18 @@
-// AboutSettings: which build is running and on which system, its own updates from GitHub (the status, Check now, Update
-// and restart), and how it behaves: checking for updates, starting with the system and closing to the tray.
+// AboutSettings: which build is running and on which system, and its own updates from GitHub: where they stand, Check
+// now, Update and restart, and whether it checks by itself.
 
-import { Button, Icon, Panel, ProgressBar, PropertyList, SectionTitle, Switch } from "iro-ui";
+import { Button, Icon, Panel, ProgressBar, SectionTitle } from "iro-ui";
 import { ArrowUpCircleIcon, InfoIcon, RefreshIcon } from "iro-ui/icons";
-import { useEffect, useState } from "react";
-import type { AppInfo, Preferences, UpdateStatus } from "../../../shared/types";
+import { useState } from "react";
+import type { AppInfo, UpdateStatus } from "../../../shared/types";
 import { useSettings } from "../../app/SettingsProvider";
 import { useUpdate } from "../../app/useUpdate";
 import { backend } from "../../lib/backend";
 import { ago } from "../history/format";
+import { SettingRow, SwitchRow } from "./SettingRow";
+
+// ── Constants ─────────────────────────────
+const SYSTEMS: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
 
 // ── Private helpers ───────────────────────
 /** One line on where updates stand. */
@@ -26,21 +30,14 @@ function updateLine(status: UpdateStatus): string {
 
 // ── Public API ────────────────────────────
 /** The About section of Settings. */
-export function AboutSettings() {
-  const [info, setInfo] = useState<AppInfo | null>(null);
+export function AboutSettings({ info }: { info: AppInfo | null }) {
   const { settings, savePreferences } = useSettings();
   const status = useUpdate();
   const [installError, setInstallError] = useState<string | null>(null);
-  useEffect(() => void backend.appInfo().then(setInfo), []);
   const preferences = settings?.preferences;
   const busy = status?.step != null;
   const failed = Boolean(status?.error || installError);
-  const startLabel = info?.os === "windows" ? "Start with Windows" : "Open at login";
-  const trayLabel = info?.os === "macos" ? "Close to the menu bar" : "Close to tray";
-  const toTray = preferences?.closeToTray ?? false;
-
-  /** Saves one switch; a start entry the system refuses comes back as the save's error toast. */
-  const save = (change: Partial<Preferences>) => preferences && savePreferences({ ...preferences, ...change });
+  const version = status?.current ?? info?.version;
 
   async function install() {
     setInstallError(null);
@@ -50,23 +47,27 @@ export function AboutSettings() {
   return (
     <Panel as="section" className="settings-section">
       <SectionTitle icon={<Icon icon={InfoIcon} />}>About</SectionTitle>
-      <PropertyList
-        properties={[
-          { label: "Version", value: status?.current ?? info?.version, mono: true },
-          { label: "System", value: info?.os },
-        ]}
-      />
-      {status && (
-        <div className="settings-update">
-          <span
-            className={failed ? "settings-update-line selectable" : "settings-update-line"}
-            data-tone={failed ? "danger" : undefined}
-          >
-            {installError ?? updateLine(status)}
-          </span>
-          {status.step === "downloading" && <ProgressBar value={status.progress} label="Downloading the update" />}
-          {status.canUpdate && (
-            <div className="settings-update-actions">
+      <ul className="settings-list">
+        <SettingRow
+          label={`Workstation ${version ?? ""}${info ? ` for ${SYSTEMS[info.os] ?? info.os}` : ""}`}
+          hint={
+            status && (
+              <>
+                <span
+                  className={failed ? "settings-update-line selectable" : "settings-update-line"}
+                  data-tone={failed ? "danger" : undefined}
+                >
+                  {installError ?? updateLine(status)}
+                </span>
+                {status.step === "downloading" && (
+                  <ProgressBar value={status.progress} label="Downloading the update" />
+                )}
+              </>
+            )
+          }
+        >
+          {status?.canUpdate && (
+            <>
               <Button
                 size="sm"
                 icon={<Icon icon={RefreshIcon} />}
@@ -88,34 +89,17 @@ export function AboutSettings() {
                   {status.byHand ? "Download" : "Update and restart"}
                 </Button>
               )}
-            </div>
+            </>
           )}
-        </div>
-      )}
-      <div className="settings-switches">
-        <Switch
+        </SettingRow>
+        <SwitchRow
           label="Check for updates"
+          hint="At start and every 6 hours."
           checked={preferences?.checkForUpdates ?? false}
           disabled={!preferences}
-          onCheckedChange={(checkForUpdates) => save({ checkForUpdates })}
+          onCheckedChange={(checkForUpdates) => preferences && savePreferences({ ...preferences, checkForUpdates })}
         />
-        <Switch
-          label={startLabel}
-          checked={preferences?.startWithSystem ?? false}
-          disabled={!preferences}
-          onCheckedChange={(startWithSystem) => save({ startWithSystem })}
-        />
-        <Switch
-          label={trayLabel}
-          checked={toTray}
-          disabled={!preferences}
-          onCheckedChange={(closeToTray) => save({ closeToTray })}
-        />
-      </div>
-      <p className="settings-hint">
-        Checks at start and every 6 hours. {startLabel} opens Workstation {toTray ? "in the tray" : "minimized"}.
-        {toTray && " Quit from the tray icon's menu."}
-      </p>
+      </ul>
     </Panel>
   );
 }

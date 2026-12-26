@@ -29,6 +29,8 @@ Milestones are the project's plan, kept by agents and read by the user in the Wo
 - **Mark one done** in the same task that finishes it, never earlier: `done: true` means finished and checked.
 - **Change the plan** (add, drop, reorder or rename) only when the user agrees. Keep each `description` to one short
   line.
+- **Split a big milestone** into `steps` (`M2a`, `M2b` under `M2`) instead of listing its parts as milestones. Set the
+  milestone's own `done` with its last step.
 - **Several plans at once** (a server and a rewrite) are separate tracks, each with its own number prefix (`M1`, `R1`).
 - A project that also keeps a milestone table in `docs/adr/README.md` (the `architect` and `reverse-engineer` skills)
   keeps both in step: same names, same order, done at the same time.

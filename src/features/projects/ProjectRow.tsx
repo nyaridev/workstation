@@ -8,9 +8,10 @@ import { Badge, ContextMenu, Icon, IconButton, ListItem, type MenuEntry, Tooltip
 import { ArrowDownIcon, FilePlusIcon, FolderOpenIcon, GemIcon, TagIcon } from "iro-ui/icons";
 import { type CSSProperties, useRef, useState } from "react";
 import type { GitStatuses, Project } from "../../../shared/types";
+import { InkFold } from "../../app/InkFold";
 import { FolderRow } from "./FolderRow";
 import { statusColor } from "./fields";
-import { gitOf, registryFlag } from "./filter";
+import { gitOf, registryFlag, type TagCount } from "./filter";
 import { GitBadges } from "./GitBadges";
 import { MilestoneLines } from "./MilestoneLines";
 import { RegisterForm } from "./RegisterForm";
@@ -23,8 +24,8 @@ interface Props {
   inside: Map<string, Project[]>;
   /** Git status by path; a project or folder without one isn't a repo (or git couldn't read it). */
   git: GitStatuses;
-  /** Tags already in use, suggested while editing. */
-  suggestions: string[];
+  /** Tags already in use, most used first, offered while editing. */
+  tagsInUse: TagCount[];
   onOpen: (path: string) => void;
   /** Pulls the repo at a path by fast-forward; the row shows it working until it settles. */
   onPull: (path: string, name: string) => Promise<void>;
@@ -53,7 +54,7 @@ export function ProjectRow(props: Props) {
     project: p,
     inside,
     git,
-    suggestions,
+    tagsInUse,
     onOpen,
     onPull,
     onOpenPage,
@@ -118,7 +119,8 @@ export function ProjectRow(props: Props) {
   const remote = own && (own.owner ? `${own.owner}/${own.repo ?? "?"}` : "no remote");
 
   return (
-    <li className="project" onMouseEnter={measureName}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: it only measures the name for its own animation
+    <div className="project" data-open={expanded || undefined} onMouseEnter={measureName}>
       <ContextMenu items={menu}>
         <ListItem
           stretched
@@ -202,36 +204,46 @@ export function ProjectRow(props: Props) {
         />
       </ContextMenu>
       {editing === "register" && (
-        <RegisterForm root={root} project={p} git={git[p.path]} suggestions={suggestions} onDone={done} />
+        <RegisterForm
+          root={root}
+          project={p}
+          git={git[p.path]}
+          suggestions={tagsInUse.map(([tag]) => tag)}
+          onDone={done}
+        />
       )}
       {p.registered && (
         <TagDialog
           root={root}
           project={p}
-          suggestions={suggestions}
+          inUse={tagsInUse}
           open={tagsOpen}
           onOpenChange={setTagsOpen}
           onSaved={onSaved}
         />
       )}
-      {expanded && (
-        <ul className="rows nested">
-          {inner.map((child) => (
-            <ProjectRow key={child.path} {...props} project={child} />
-          ))}
-          {p.folders.map((folder) => (
-            <FolderRow
-              key={folder.path}
-              folder={folder}
-              git={git[folder.path]}
-              onOpen={onOpen}
-              onPull={() => onPull(folder.path, `${p.name} / ${folder.name}`)}
-              onOpenPage={() => onOpenPage(folder.path)}
-              onHistory={() => onHistory(folder.path, `${p.name} / ${folder.name}`)}
-            />
-          ))}
-        </ul>
+      {openable && (
+        <InkFold open={expanded}>
+          <ul className="rows nested">
+            {inner.map((child) => (
+              <li key={child.path}>
+                <ProjectRow {...props} project={child} />
+              </li>
+            ))}
+            {p.folders.map((folder) => (
+              <FolderRow
+                key={folder.path}
+                folder={folder}
+                git={git[folder.path]}
+                onOpen={onOpen}
+                onPull={() => onPull(folder.path, `${p.name} / ${folder.name}`)}
+                onOpenPage={() => onOpenPage(folder.path)}
+                onHistory={() => onHistory(folder.path, `${p.name} / ${folder.name}`)}
+              />
+            ))}
+          </ul>
+        </InkFold>
       )}
-    </li>
+    </div>
   );
 }

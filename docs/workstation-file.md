@@ -85,7 +85,16 @@ is the one being worked on. The app shows it under the project's row, as a bar p
 ```json
 "milestones": [
   { "name": "M1 Login server", "done": true, "track": "Server", "description": "Accounts, sessions and the handshake." },
-  { "name": "M2 World server", "done": false, "track": "Server", "description": "Maps, movement and NPCs." },
+  {
+    "name": "M2 World server",
+    "done": false,
+    "track": "Server",
+    "description": "Maps, movement and NPCs.",
+    "steps": [
+      { "name": "M2a Maps", "done": true },
+      { "name": "M2b Movement", "done": false, "description": "Walking, jumping and ladders." }
+    ]
+  },
   { "name": "R1 Asset loader", "done": false, "track": "Rewrite", "description": "Reads the original game's archives." }
 ]
 ```
@@ -96,6 +105,7 @@ is the one being worked on. The app shows it under the project's row, as a bar p
 | `done` | no | `true` once it's finished; missing means `false` |
 | `track` | no | Which plan it belongs to, when a project has several (below). Leave it out when there's one plan |
 | `description` | no | One short line on what it covers, shown in the side panel |
+| `steps` | no | The smaller pieces it's split into, in order (below) |
 
 - **Order is the plan.** The first milestone not done is the current one; when every milestone is done, the app hides
   the project's milestone line.
@@ -104,6 +114,9 @@ is the one being worked on. The app shows it under the project's row, as a bar p
   order and its own current milestone, its own bar under the row and its own tab in the side panel. Milestones of
   one track can be interleaved with another's; only their order within the track counts. Give each track its own
   number prefix (`M1`, `R1`) so names stay clear.
+- **A big milestone can be split** into `steps`, each with a `name` (the milestone's number and a letter: `M2a`), and
+  optionally `done` and `description`. A step has no `track` or `steps` of its own. The milestone is done when every
+  step is, so set its `done` to `true` together with the last one. The bar counts steps in place of their milestone.
 - Most projects have no milestones; leave the key out rather than writing `[]`.
 
 ## Rules

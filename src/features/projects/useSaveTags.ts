@@ -23,5 +23,5 @@ export function useSaveTags(root: string, path: string, onSaved: () => void) {
     }
   };
 
-  return { save, saving, error };
+  return { save, saving, error, forgetError: () => setError(null) };
 }

@@ -11,7 +11,7 @@ interface Props {
   onSetup: () => void;
 }
 
-/** Explains what a workstation is and offers to add an existing one or set up a new one. */
+/** Offers to add an existing workstation or set up a new one. */
 export function FirstRun({ banner, onAdd, onSetup }: Props) {
   return (
     <main className="center">
@@ -27,10 +27,7 @@ export function FirstRun({ banner, onAdd, onSetup }: Props) {
               <Button onClick={onSetup}>Set up a new one</Button>
             </>
           }
-        >
-          Add the folder that holds your projects: the one with a <code>.workstation</code> file at its top. No such
-          folder yet? Set one up: the app writes the starter folders, agent rules and its <code>.workstation</code>.
-        </EmptyState>
+        />
         {banner}
       </div>
     </main>

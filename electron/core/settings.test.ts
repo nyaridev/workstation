@@ -4,12 +4,12 @@ import { load, setFilters, setLook, setPanelWidth, setPreferences } from "./sett
 import { tempFolder } from "./testing";
 
 const DEFAULTS = {
-  look: { nativeFrame: false, liquidBackground: true },
+  look: { theme: "system", nativeFrame: false, liquidBackground: true },
   preferences: { checkForUpdates: true, startWithSystem: false, closeToTray: true },
   filters: {},
   panelWidths: {},
 };
-const LOOK = { nativeFrame: true, liquidBackground: false };
+const LOOK = { theme: "dark", nativeFrame: true, liquidBackground: false } as const;
 
 describe("settings", () => {
   it("gives the defaults when there's no file or it can't be read", () => {
@@ -26,13 +26,13 @@ describe("settings", () => {
     temp.file(
       "settings.json",
       JSON.stringify({
-        look: { nativeFrame: true, glow: 3 },
+        look: { theme: "sepia", nativeFrame: true, glow: 3 },
         preferences: { checkForUpdates: false, closeToTray: "yes" },
         panelWidths: { history: 640, milestones: "wide" },
       }),
     );
     expect(load(temp.path)).toEqual({
-      look: { nativeFrame: true, liquidBackground: true },
+      look: { theme: "system", nativeFrame: true, liquidBackground: true },
       preferences: { checkForUpdates: false, startWithSystem: false, closeToTray: true },
       filters: {},
       panelWidths: { history: 640 },

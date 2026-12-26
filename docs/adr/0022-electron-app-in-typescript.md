@@ -19,7 +19,8 @@ same everywhere.
 - `shared/` holds the types both sides use. `scripts/check-boundaries.mjs` checks who imports what.
 - **Settings stay where they were,** in the same files and format (`com.nyaridev.workstation` in the system's app data
   folder), so a Tauri version's settings carry over.
-- **Slow disk work leaves the main thread:** edit times are read in worker threads, so the window never waits.
+- **Slow reads leave the main thread:** scans, Git and edit times run in worker threads. The main thread also moves the
+  window, and only starting `git` for each repo already made it stutter.
 
 ## Options considered
 

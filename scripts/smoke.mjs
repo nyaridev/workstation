@@ -4,7 +4,7 @@
 // Usage: node scripts/smoke.mjs [path to an installed or packaged app]   (default: the build in out/)
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -28,6 +28,10 @@ write(join(root, "tools/rename/.workstation"), {
   tags: ["cli"],
 });
 write(join(root, "tools/rename/notes.md"), "x");
+// An empty Electron archive, as in any built Electron project: 4, the header's size, then the header with its own sizes.
+const archive = join(root, "tools/rename/app.asar");
+const sizes = [4, 20, 16, 12].map((n) => Buffer.from(Uint32Array.of(n).buffer));
+writeFileSync(archive, Buffer.concat([...sizes, Buffer.from('{"files":{}}')]));
 write(join(data, "workstations.json"), { workstations: [{ name: "Smoke", root }], open: root });
 
 // ── The app ───────────────────────────────
@@ -89,6 +93,15 @@ async function connect() {
     });
 }
 
+function canRename(path) {
+  try {
+    renameSync(path, `${path}.moved`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // ── Checks ────────────────────────────────
 const failures = [];
 let checks = 0;
@@ -114,6 +127,8 @@ try {
   check("the version is package.json's", info?.version === version, info);
   const { value: edited } = await call("lastEdited", root, ["tools/rename/"]);
   check("edit times come from the worker", edited?.["tools/rename/"] > 0, edited);
+  // Electron opens an archive it looks into and keeps it open, which would block that project's next build on Windows.
+  check("other apps' archives aren't kept open", canRename(archive));
   const { value: stack } = await call("guessStack", root, "tools/rename/");
   check("a stack guess answers", Array.isArray(stack), stack);
 

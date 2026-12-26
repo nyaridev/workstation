@@ -9,7 +9,6 @@
 
 .filters {
   display: grid;
-  gap: var(--iro-space-3);
   padding: var(--iro-space-3) var(--iro-space-4);
   border-bottom: 1px solid var(--iro-line);
 }
@@ -30,19 +29,45 @@
   width: 10rem;
 }
 
+/* The chips carry the gap after them, so a folded one leaves none. */
+.kinds,
+.filters .chips,
+.tag-own .chips {
+  gap: var(--iro-space-1) 0;
+}
+
+.kinds .iro-chip,
+.filters .chips .iro-chip,
+.tag-own .chips .iro-chip {
+  margin-inline-end: var(--iro-space-1);
+}
+
+/* The filters in use, under the kinds; their gap folds away with them. */
+.filters .chips {
+  padding-top: var(--iro-space-3);
+}
+
 .kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--iro-space-1);
-  margin: 0;
+  margin: var(--iro-space-3) 0 0;
   padding: 0;
   border: 0;
 }
 
+/* shortcut: reaches into iro-ui's Chip. Clean's picked chip is a faint gray without an edge, which on the liquid
+   background stands out less than the outlined ones beside it; an iro-ui chip made for a backdrop would replace this. */
+.kinds .iro-chip[data-selected] {
+  background: color-mix(in oklab, var(--iro-fg) 12%, var(--iro-bg));
+  border-color: var(--iro-line-strong);
+}
+
+.kinds .iro-chip[data-selected] .iro-chip-count {
+  color: var(--iro-fg-2);
+}
+
 /* The Filters button wears the search field's outline, and lights up like a dropdown while its menu is open. */
 .filters-button {
-  /* The search field's border sits outside its height; matching that keeps them the same size. */
-  box-sizing: content-box;
   background: var(--iro-field);
   border-color: var(--iro-edge);
 }
@@ -69,9 +94,10 @@
 }
 
 .filters-menu-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--iro-space-4);
+  display: grid;
+  gap: var(--iro-space-2);
+  justify-items: start;
+  margin-top: var(--iro-space-1);
 }
 
 /* Each group is a card, like Settings' sections, inset like the filters; the scrollbar sits in the right inset. */
@@ -79,21 +105,22 @@
   display: grid;
   flex: 1;
   grid-auto-rows: max-content;
-  gap: var(--iro-space-4);
   align-content: start;
-  padding: var(--iro-space-4) calc(var(--iro-space-4) - var(--iro-scrollbar-size)) var(--iro-space-4) var(--iro-space-4);
+  padding: var(--iro-space-4) calc(var(--iro-space-4) - var(--iro-scrollbar-size)) 0 var(--iro-space-4);
   scrollbar-gutter: stable;
   overflow-y: auto;
 }
 
-/* Clips the rows' hover to the card's corners. */
+/* Clips the rows' hover to the card's corners. The gap to the next card is its own, so it folds away with it. */
 .group {
+  margin-bottom: var(--iro-space-4);
   overflow: hidden;
 }
 
+/* On the rows' own lines: its icon over their chevrons, its name over their names. */
 .group-title {
-  padding: var(--iro-space-3) var(--iro-space-4);
-  border-bottom: 1px solid var(--iro-line);
+  gap: var(--row-gap);
+  padding: var(--iro-space-2) var(--row-inset);
 }
 
 .group-name {
@@ -109,18 +136,34 @@
 
 .rows {
   margin: 0;
-  padding: 0 var(--iro-space-2);
+  padding: 0;
   list-style: none;
 }
 
+/* What's inside a project starts under its name: moved in by --nest, which its rows take off their name column, so the
+   columns after it stay in line. */
 .rows.nested {
-  margin: var(--iro-space-1) 0 var(--iro-space-1) var(--iro-space-3);
-  padding: 0;
-  border-left: 1px solid var(--iro-line);
+  --nest: calc(var(--row-chevron) + var(--row-gap));
+
+  padding-bottom: var(--iro-space-2);
 }
 
-.project + .project {
+.rows.nested .rows.nested {
+  --nest: calc((var(--row-chevron) + var(--row-gap)) * 2);
+}
+
+/* A line over every project, from edge to edge. An open one and all that's inside it share a soft fill, so they read as
+   one block between two lines. */
+.project {
+  transition: background-color var(--iro-dur) var(--iro-ease);
+}
+
+.rows:not(.nested) > .unfold > .project {
   border-top: 1px solid var(--iro-line);
+}
+
+.project[data-open] {
+  background: color-mix(in oklab, var(--iro-fg) 3%, transparent);
 }
 
 .row-name {
@@ -178,6 +221,9 @@
   /* clean's own row padding and chevron, which the columns below line up with. */
   --row-pad: var(--iro-space-3);
   --row-chevron: 14px;
+  --row-gap: calc(var(--iro-space-2) + 2px);
+  --row-inset: calc(var(--iro-space-3) + var(--iro-space-2));
+  --nest: 0px;
   /* shortcut: rem column widths; they don't follow the text size. Measure them if that starts to matter. */
   --col-name: 12rem;
   --col-status: 7.5rem;
@@ -189,6 +235,16 @@
   align-items: flex-start;
 }
 
+/* Every row runs from edge to edge of its card, its hover too; the content keeps the inset. shortcut: reaches into
+   iro-ui's ListItem for its corners and side paddings. */
+.project-scroll .group.iro-panel .rows .iro-list-item {
+  border-radius: 0;
+}
+
+.project-scroll .rows .iro-list-item-main {
+  padding-inline-start: calc(var(--row-inset) + var(--nest));
+}
+
 .project-scroll .iro-list-item-chevron {
   height: var(--row-line);
 }
@@ -196,7 +252,7 @@
 .row-cells {
   display: grid;
   flex: 1;
-  grid-template-columns: var(--col-name) var(--col-status) minmax(0, 1fr) var(--col-remote);
+  grid-template-columns: calc(var(--col-name) - var(--nest)) var(--col-status) minmax(0, 1fr) var(--col-remote);
   gap: var(--iro-space-3);
   align-items: center;
   min-width: 0;
@@ -225,8 +281,9 @@
     --col-name: 10rem;
   }
 
-  .row-cells {
-    grid-template-columns: var(--col-name) var(--col-status) minmax(0, 1fr);
+  .row-cells,
+  .folder-row .row-cells {
+    grid-template-columns: calc(var(--col-name) - var(--nest)) var(--col-status) minmax(0, 1fr);
   }
 
   .row-remote {
@@ -235,8 +292,9 @@
 }
 
 /* Room for three icon buttons in every row, so the columns before them end in the same place. */
-.project-scroll .iro-list-item-actions {
+.project-scroll .rows .iro-list-item-actions {
   justify-content: flex-end;
+  padding-right: var(--row-inset);
   min-width: calc(var(--iro-control-sm) * 3 + var(--iro-space-1) * 2 + var(--iro-space-2));
 }
 
@@ -255,12 +313,18 @@
    start where the row's do. */
 .row-milestone {
   display: grid;
-  grid-template-columns: var(--col-name) var(--col-status) auto;
+  grid-template-columns: calc(var(--col-name) - var(--nest)) var(--col-status) auto;
   gap: var(--iro-space-3);
   justify-content: start;
   margin-inline-start: calc((var(--iro-space-3) - 1px) * -1);
   color: var(--iro-fg-2);
   font-weight: 400;
+}
+
+/* The line's own fill reaches out past the text column by that padding, so nothing may clip it there. shortcut: reaches
+   into iro-ui's ListItem. */
+.project > .iro-list-item .iro-list-item-description {
+  overflow: visible;
 }
 
 /* Quiet for a line of text: hovering only tints its background, and pressing doesn't shrink it. */
@@ -300,37 +364,92 @@
   gap: var(--iro-space-1);
 }
 
-/* The tag dialog: every tag in use, then the new-tag field and the buttons. shortcut: iro-ui 1.0.0's clean style lets
-   the end of a dialog without a footer stick out of its round corners; drop this rule once iro-ui rounds it. */
-.iro-dialog-body:last-child {
-  border-radius: 0 0 var(--iro-radius-xl) var(--iro-radius-xl);
+/* ── Tag dialog ────────────────────────── */
+/* The project's own tags, the field, then every tag in three even columns. */
+.tag-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iro-space-3);
 }
 
-.tag-dialog-chips {
-  margin-bottom: var(--iro-space-3);
+/* As tall as one line of chips even without any, so the first one moves nothing. */
+.tag-own {
+  display: flex;
+  align-items: center;
+  min-height: var(--iro-space-5);
 }
 
-.tag-dialog-buttons {
-  justify-content: flex-end;
+/* One height whatever is typed, so the window doesn't jump. In a low window it gives way to the rest. */
+.tag-list {
+  height: min(calc(var(--iro-space-6) * 10), 45vh);
+}
+
+.tag-list section + section {
   margin-top: var(--iro-space-4);
 }
 
+/* Its icon starts where the checkboxes do. */
+.tag-new.iro-button {
+  margin-inline-start: calc(var(--iro-space-2) * -1);
+}
+
+.tag-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--iro-space-2) var(--iro-space-5);
+}
+
+/* The name, then its count at the column's end, where the counts line up. shortcut: reaches into iro-ui's Checkbox so
+   its label fills the column. */
+.tag-grid .iro-checkbox-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tag-choice {
+  display: flex;
+  gap: var(--iro-space-2);
+  justify-content: space-between;
+}
+
+.tag-choice-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-choice-count {
+  color: var(--iro-fg-4);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Rows without a chevron keep its room, so every row's columns line up. shortcut: reaches into iro-ui's ListItem. */
-.project-scroll .iro-list-item-main:not(:has(> .iro-list-item-chevron))::before {
+.project-scroll .iro-list-item-main:not(:has(> :is(.iro-list-item-chevron, .iro-list-item-start)))::before {
   flex: none;
   width: var(--row-chevron);
   margin-right: calc(var(--iro-space-1) * -1);
   content: "";
 }
 
-.folder-title {
-  display: flex;
-  gap: var(--iro-space-2);
-  align-items: center;
+/* A folder inside a project: a lower row on the same columns, its icon where a project has its chevron. shortcut:
+   reaches into iro-ui's ListItem for the row's height and the icon's size. */
+.rows .folder-row .iro-list-item-main {
+  min-height: 0;
+  padding-block: var(--iro-space-2);
 }
 
-.folder-path {
-  color: var(--iro-fg-4);
+.folder-row .iro-list-item-start {
+  margin-right: calc(var(--iro-space-1) * -1);
+}
+
+.folder-row .iro-list-item-start > :is(svg, .iro-glyph) {
+  width: var(--row-chevron);
+  height: var(--row-chevron);
+}
+
+/* A path is longer than a remote's name, so its column is as wide as it needs. */
+.folder-row .row-cells {
+  grid-template-columns: calc(var(--col-name) - var(--nest)) var(--col-status) minmax(0, 1fr) auto;
 }
 
 /* ── Registry editors ───────────────────── */

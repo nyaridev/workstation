@@ -1,9 +1,9 @@
-// FolderRow: an important folder inside an expanded project (a game home's `game/` or `docs/`): its name, whether
-// it's a repo with its git badges, and Pull (for a repo that tracks an upstream) and Open folder buttons,
+// FolderRow: an important folder inside an expanded project (a game home's `game/` or `docs/`), on the project rows'
+// columns: its name (its path as a tooltip) and whether it's a repo, its git badges, its path, and Pull (for a repo that tracks an upstream) and Open folder buttons,
 // as an iro-ui ListItem. A repo folder's row opens its git overview;
 // a right click offers the same actions.
 
-import { ContextMenu, Icon, IconButton, ListItem, type MenuEntry } from "iro-ui";
+import { ContextMenu, Icon, IconButton, ListItem, type MenuEntry, Tooltip } from "iro-ui";
 import { ArrowDownIcon, FolderIcon, FolderOpenIcon } from "iro-ui/icons";
 import { useState } from "react";
 import type { Folder, GitStatus } from "../../../shared/types";
@@ -42,15 +42,25 @@ export function FolderRow({ folder, git, onOpen, onPull, onOpenPage, onHistory }
     <li className="folder-row">
       <ContextMenu items={menu}>
         <ListItem
+          stretched
           start={<Icon icon={FolderIcon} />}
           title={
-            <span className="folder-title">
-              {folder.name}
-              <span className="muted small">{folder.repo ? "repo" : "folder"}</span>
-              <GitBadges git={git} />
+            <span className="row-cells">
+              <span className="row-cell">
+                <Tooltip content={<code>{folder.path}</code>}>
+                  <span className="row-name">{folder.name}</span>
+                </Tooltip>
+                <span className="muted small">{folder.repo ? "repo" : "folder"}</span>
+              </span>
+              <span className="row-cell" />
+              <span className="row-cell">
+                <GitBadges git={git} />
+              </span>
+              <span className="row-cell row-remote">
+                <code>{folder.path}</code>
+              </span>
             </span>
           }
-          meta={<code className="folder-path">{folder.path}</code>}
           onClick={hasHistory ? onHistory : undefined}
           actions={
             <>

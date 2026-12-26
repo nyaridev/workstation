@@ -2,9 +2,9 @@
 // or by a second start.
 
 import { join } from "node:path";
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, nativeTheme } from "electron";
 import type { Events } from "../../shared/contract";
-import type { Frame, Look } from "../../shared/types";
+import type { Frame, Look, Theme } from "../../shared/types";
 import * as settings from "../core/settings";
 import { configDir } from "./config";
 import { addTextMenu, lockPage, PAGE } from "./page";
@@ -18,6 +18,16 @@ let main: BrowserWindow | null = null;
 let quitting = false;
 
 // ── Private helpers ───────────────────────
+// iro-ui's clean background, so the window doesn't flash before the page draws or while it grows.
+const background = () => (nativeTheme.shouldUseDarkColors ? "#111111" : "#ffffff");
+
+// The page's color behind it, and on Windows as its edge: the system's own is a line in the accent color, which reads
+// as a pale outline around a dark window. With the system's title bar, the edge stays the system's.
+function colorWindow(window: BrowserWindow, frame: Frame): void {
+  window.setBackgroundColor(background());
+  if (frame === "custom" && process.platform === "win32") window.setAccentColor(background());
+}
+
 function frameOptions(frame: Frame): Electron.BrowserWindowConstructorOptions {
   if (frame === "custom") return { frame: false };
   // The window buttons sit in the middle of the header's height, over its left end.
@@ -30,6 +40,11 @@ function frameOptions(frame: Frame): Electron.BrowserWindowConstructorOptions {
 export function frameFor(look: Look, platform = process.platform): Frame {
   if (look.nativeFrame) return "native";
   return platform === "darwin" ? "overlay" : "custom";
+}
+
+/** Makes the whole window light or dark: the page, its scrollbars, the system's title bar and the menus. */
+export function applyTheme(theme: Theme): void {
+  nativeTheme.themeSource = theme;
 }
 
 /** Whether closing the window hides it instead of quitting. */
@@ -49,12 +64,11 @@ export function openWindow(frame: Frame, shown: Shown): void {
     show: false,
     // A window that starts in the tray would otherwise count as visible, and keep drawing the page.
     paintWhenInitiallyHidden: shown === "normal",
-    // iro-ui's clean background, so the window doesn't flash before the page draws.
-    backgroundColor: "#ffffff",
     ...frameOptions(frame),
     webPreferences: { preload: join(import.meta.dirname, "../preload/index.cjs") },
   });
   main = window;
+  colorWindow(window, frame);
   lockPage(window.webContents);
   addTextMenu(window.webContents);
 
@@ -62,6 +76,7 @@ export function openWindow(frame: Frame, shown: Shown): void {
   if (shown === "minimized") window.minimize();
   for (const event of ["maximize", "unmaximize"] as const)
     window.on(event as "maximize", () => tell("maximized-changed", window.isMaximized()));
+  nativeTheme.on("updated", () => main && colorWindow(main, frame));
   window.on("close", (event) => {
     // Read each time, so a change in Settings applies at once.
     if (quitting || !closesToTray()) return;

@@ -177,8 +177,11 @@ export function groupProjects(projects: Project[]): Group[] {
     .filter((g) => g.projects.length > 0);
 }
 
+/** A tag and how many projects have it. */
+export type TagCount = [tag: string, count: number];
+
 /** Every tag in use with how many projects have it, most used first, then by name. */
-export function tagCounts(projects: Project[]): [tag: string, count: number][] {
+export function tagCounts(projects: Project[]): TagCount[] {
   const counts = new Map<string, number>();
   for (const tag of projects.flatMap((p) => p.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));

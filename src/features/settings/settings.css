@@ -6,7 +6,7 @@
 .settings-page {
   flex: 1;
   min-height: 0;
-  padding: var(--iro-space-6) calc(var(--iro-space-6) - var(--iro-scrollbar-size)) var(--iro-space-6) var(--iro-space-6);
+  padding: var(--iro-space-4) calc(var(--iro-space-4) - var(--iro-scrollbar-size)) var(--iro-space-4) var(--iro-space-4);
   scrollbar-gutter: stable;
   overflow-y: auto;
 }
@@ -22,45 +22,34 @@
 /* A tab's sections, one under another. */
 .settings .iro-tabs-panel {
   display: grid;
-  gap: var(--iro-space-6);
-  padding-top: var(--iro-space-5);
+  gap: var(--iro-space-4);
+  padding-top: var(--iro-space-4);
 }
 
-.settings-section,
-.settings-row {
+.settings-section {
   display: grid;
-  gap: var(--iro-space-3);
-}
-
-.settings-row {
   gap: var(--iro-space-1);
 }
 
-/* Short switches side by side, wrapping when the card is narrow. */
-.settings-switches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--iro-space-2) var(--iro-space-5);
-}
-
-/* A switch's label is only as wide as its toggle and text, so the empty row beside it doesn't toggle it. */
-.settings .iro-switch-label {
-  justify-self: start;
-}
-
-.settings-hint {
-  margin: 0;
-  color: var(--iro-fg-3);
-  font-size: var(--iro-text-sm);
-}
-
-/* ── Workstations ──────────────────────── */
-/* Shifted left by the row's own inset, so each name lines up with the section's icon. */
+/* A card's rows. Wider by the rows' own inset, so names start with the section's icon and controls end with its
+   buttons, and as close to the card's bottom as its title is to the top. */
 .settings-list {
-  margin: 0 0 0 calc(var(--iro-space-3) * -1);
+  margin: 0 calc(var(--iro-space-3) * -1) calc(var(--iro-space-3) * -1);
   padding: 0;
   list-style: none;
 }
+
+/* One setting (SettingRow): its control in the middle of the row, however many lines its hint takes. shortcut: reaches
+   into iro-ui's ListItem, whose wrapping rows keep their actions on the first line. */
+.settings-row.iro-list-item {
+  align-items: center;
+}
+
+.settings-row.iro-list-item > .iro-list-item-actions {
+  padding-top: 0;
+}
+
+/* ── Workstations ──────────────────────── */
 
 /* The name and its badges on one line, centered on each other with an even gap. */
 .settings-ws-title {
@@ -78,22 +67,7 @@
 }
 
 /* ── Updates ───────────────────────────── */
-/* Where updates stand, the download's bar while it runs, then Check now and Update and restart. */
-.settings-update {
-  display: grid;
-  gap: var(--iro-space-2);
-}
-
-.settings-update-line {
-  color: var(--iro-fg-2);
-  font-size: var(--iro-text-sm);
-}
-
+/* Where updates stand, under the version. */
 .settings-update-line[data-tone="danger"] {
   color: var(--iro-danger);
-}
-
-.settings-update-actions {
-  display: flex;
-  gap: var(--iro-space-2);
 }

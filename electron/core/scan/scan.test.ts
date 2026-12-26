@@ -81,9 +81,42 @@ describe("scan", () => {
         ] }`,
     );
     expect(scan(temp.path).projects[0]?.milestones).toEqual([
-      { name: "M1 Scaffold", done: true, track: null, description: "Repo, rules and CI." },
-      { name: "M2 Batch rename", done: false, track: "CLI", description: null },
+      { name: "M1 Scaffold", done: true, track: null, description: "Repo, rules and CI.", steps: [] },
+      { name: "M2 Batch rename", done: false, track: "CLI", description: null, steps: [] },
     ]);
+  });
+
+  it("reads a milestone's steps, and calls it done when they all are", () => {
+    const temp = tempFolder();
+    temp.file(
+      "tools/rename/.workstation",
+      `{ "name": "Rename", "kind": "tool", "milestones": [
+          { "name": "M1", "steps": [{ "name": "M1a", "done": true, "description": "Parser." }, { "name": "M1b", "done": true }] },
+          { "name": "M2", "done": true, "steps": [{ "name": "M2a", "done": true }, { "done": true }, { "name": "M2b" }] },
+          { "name": "M3", "done": true, "steps": "later" }
+        ] }`,
+    );
+    const milestones = scan(temp.path).projects[0]?.milestones ?? [];
+    expect(milestones.map((m) => [m.name, m.done, m.steps.map((s) => [s.name, s.done])])).toEqual([
+      [
+        "M1",
+        true,
+        [
+          ["M1a", true],
+          ["M1b", true],
+        ],
+      ],
+      [
+        "M2",
+        false,
+        [
+          ["M2a", true],
+          ["M2b", false],
+        ],
+      ],
+      ["M3", true, []],
+    ]);
+    expect(milestones[0]?.steps[0]?.description).toBe("Parser.");
   });
 
   it("reports a broken file and still counts it", () => {

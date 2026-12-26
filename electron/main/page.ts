@@ -11,13 +11,14 @@ const ROOT = join(import.meta.dirname, "../renderer");
 /** The dev server while `electron-vite dev` runs, else the built files. */
 export const PAGE = (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) || "app://workstation/index.html";
 const ORIGIN = new URL(PAGE).origin === "null" ? "app://workstation" : new URL(PAGE).origin;
-/** Vite writes small images as `data:` URLs, and iro-ui sets inline styles. */
+/** Vite writes small images as `data:` URLs, iro-ui sets inline styles, and its ink effect reads the app's fonts. */
 const POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
+  "connect-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
   "frame-ancestors 'none'",

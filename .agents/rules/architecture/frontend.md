@@ -52,4 +52,5 @@ parse.
 
 1. Add the field in `electron/core/settings.ts`, with its default, its check and a test, and to `shared/types.ts`.
 2. Add it to the made-up settings in `fakeBridge.ts`.
-3. Add its row to the section it belongs to in `src/features/settings/`.
+3. Add its row to the section it belongs to in `src/features/settings/`: `SwitchRow`, or `SettingRow` for another
+   control. What it does goes in the row's own `hint`.

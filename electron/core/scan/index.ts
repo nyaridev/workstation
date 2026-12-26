@@ -3,7 +3,7 @@
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { Folder, Milestone, Project, Scan } from "../../../shared/types";
+import type { Folder, Milestone, Project, Scan, Step } from "../../../shared/types";
 import { isObject } from "../files";
 import { compareForm } from "../paths";
 import { FILE_NAME, type Found, findProjects, isRepo, subfolders } from "./layout";
@@ -21,14 +21,27 @@ const IMPORTANT = ["README.md", "AGENTS.md"];
 // ── Private helpers ───────────────────────
 const nameOf = (path: string) => path.split("/").filter(Boolean).at(-1) ?? path;
 
+const textOf = (item: Record<string, unknown>, key: string) => {
+  const value = item[key];
+  return (typeof value === "string" ? value.trim() : "") || null;
+};
+
+// A milestone or one of its steps; null without a name.
+function stepOf(item: Record<string, unknown>): Step | null {
+  const name = textOf(item, "name");
+  return name ? { name, done: item.done === true, description: textOf(item, "description") } : null;
+}
+
 // A file's `milestones`, read leniently: an item without a name is skipped and a missing `done` is false, so one badly
-// written milestone never stops the file from loading.
+// written milestone never stops the file from loading. One with steps is done when they all are, whatever it says.
 function milestonesOf(value: unknown): Milestone[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter(isObject).flatMap((item) => {
-    const text = (key: string) => (typeof item[key] === "string" ? item[key].trim() : "") || null;
-    const name = text("name");
-    return name ? [{ name, done: item.done === true, track: text("track"), description: text("description") }] : [];
+  const items = (list: unknown) => (Array.isArray(list) ? list.filter(isObject) : []);
+  return items(value).flatMap((item) => {
+    const own = stepOf(item);
+    if (!own) return [];
+    const steps = items(item.steps).flatMap((step) => stepOf(step) ?? []);
+    const done = steps.length > 0 ? steps.every((s) => s.done) : own.done;
+    return [{ ...own, done, track: textOf(item, "track"), steps }];
   });
 }
 

@@ -16,9 +16,10 @@ import { watch } from "../core/watch";
 import * as workstations from "../core/workstations";
 import { configDir, installed } from "./config";
 import { isOwnPage } from "./page";
+import { read } from "./reads";
 import { syncStart } from "./start";
 import * as update from "./update";
-import { mainWindow, tell } from "./window";
+import { applyTheme, mainWindow, tell } from "./window";
 
 // ── Types ─────────────────────────────────
 type Name = keyof Commands;
@@ -77,7 +78,11 @@ const HANDLERS: { [K in Name]: Handler<K> } = {
   appInfo: () => ({ version: app.getVersion(), os: SYSTEMS[process.platform] ?? "linux", frame }),
 
   getSettings: () => settings.load(configDir()),
-  setLook: (look) => settings.setLook(configDir(), look),
+  setLook: (look) => {
+    const saved = settings.setLook(configDir(), look);
+    applyTheme(saved.look.theme);
+    return saved;
+  },
   setPreferences: (preferences) => {
     // First, so a start entry the system refuses leaves the setting as it was.
     syncStart(preferences.startWithSystem);
@@ -104,8 +109,8 @@ const HANDLERS: { [K in Name]: Handler<K> } = {
   removeWorkstation: (root) => follow(workstations.remove(configDir(), root)),
   openWorkstation: (root) => follow(workstations.open(configDir(), root)),
 
-  scanWorkstation: (root) => scan.scan(listed(root)),
-  lastEdited: (root, paths) => scan.lastEdited(listed(root), paths, EDITED_WORKER),
+  scanWorkstation: (root) => read("scan", listed(root)),
+  lastEdited: (root, paths) => read("lastEdited", listed(root), paths, EDITED_WORKER),
   guessStack: (root, path) => scan.guessStack(inside(root, path)),
   registerProject: (root, entry) => scan.register(listed(root), entry),
   setTags: (root, path, tags) => scan.setTags(listed(root), path, tags),
@@ -123,15 +128,15 @@ const HANDLERS: { [K in Name]: Handler<K> } = {
         return []; // Gone since the scan; the next one drops it.
       }
     });
-    return git.statuses(folders);
+    return read("statuses", folders);
   },
   gitOverview: async (root, path) => {
-    const overview = await git.overview(repoAt(root, path));
+    const overview = await read("overview", repoAt(root, path));
     if (!overview) throw new Error("git couldn't read this repo. Is git installed?");
     return overview;
   },
-  gitDiffs: (root, path, files) => git.diffs(repoAt(root, path), files.slice(0, PAGE_LIMIT)),
-  gitCommits: (root, path, skip, limit) => git.commits(repoAt(root, path), skip, Math.min(limit, PAGE_LIMIT)),
+  gitDiffs: (root, path, files) => read("diffs", repoAt(root, path), files.slice(0, PAGE_LIMIT)),
+  gitCommits: (root, path, skip, limit) => read("commits", repoAt(root, path), skip, Math.min(limit, PAGE_LIMIT)),
   gitPull: (root, path) => git.pull(repoAt(root, path)),
   openRepoPage: async (root, path) => {
     const page = await git.webUrl(repoAt(root, path));
@@ -158,6 +163,11 @@ const text: Check = (value) => typeof value === "string";
 const texts: Check = (value) => Array.isArray(value) && value.every(text);
 const count: Check = (value) => Number.isInteger(value) && (value as number) >= 0;
 const switches: Check = (value) => isObject(value) && Object.values(value).every((on) => typeof on === "boolean");
+const look: Check = (value) => {
+  if (!isObject(value)) return false;
+  const { theme, ...on } = value;
+  return settings.isTheme(theme) && switches(on);
+};
 const entry: Check = (value) =>
   isObject(value) &&
   [value.name, value.path, value.kind, value.status, value.description].every(text) &&
@@ -168,7 +178,7 @@ const entry: Check = (value) =>
 const CHECKS: Record<Name, Check[]> = {
   appInfo: [],
   getSettings: [],
-  setLook: [switches],
+  setLook: [look],
   setPreferences: [switches],
   setFilters: [text, isObject],
   setPanelWidth: [text, (value) => value === null || count(value)],

@@ -11,7 +11,6 @@ import type { AppInfo } from "../../shared/types";
 import { backend } from "../lib/backend";
 import { AppBackdrop } from "./AppBackdrop";
 import { FirstRun } from "./FirstRun";
-import { SettingsProvider } from "./SettingsProvider";
 import { StatusBanner } from "./StatusBanner";
 import { UpdateBanner } from "./UpdateBanner";
 import { useUpdate } from "./useUpdate";
@@ -41,75 +40,73 @@ export function App() {
   const frame = info?.frame ?? "native";
 
   return (
-    <SettingsProvider>
-      <WorkstationsContext value={workstations}>
-        <div className="app">
-          <AppBackdrop />
-          <header className="header" data-frame={frame}>
-            <div className="header-start">
-              {/* The name and mark open Home, as a site's logo does. */}
-              <Tooltip content="Home">
-                <button type="button" className="brand brand-home" onClick={() => setView(MAIN_VIEWS[0].id)}>
-                  <img className="brand-icon" src={icon} alt="" draggable={false} />
-                  <span className="brand-name">Workstation</span>
-                </button>
-              </Tooltip>
-            </div>
-            {current && TABS.length > 1 && (
-              <Tabs variant="nav" aria-label="Views" tabs={TABS} value={view} onValueChange={setView} />
-            )}
-            <div className="header-end">
-              {current &&
-                HEADER_VIEWS.map(({ id, label, icon }) => (
-                  <IconButton
-                    key={id}
-                    icon={<Icon icon={icon} />}
-                    label={label}
-                    active={view === id}
-                    aria-current={view === id ? "page" : undefined}
-                    // A second click goes back to the first main view.
-                    onClick={() => setView(view === id ? MAIN_VIEWS[0].id : id)}
-                  />
-                ))}
-              {frame === "custom" && <WindowControls />}
-            </div>
-          </header>
-          {!listing ? (
-            <main className="center">
-              {error ? (
-                <Notice tone="danger" role="alert" className="selectable">
-                  {error}
-                </Notice>
-              ) : (
-                <Spinner label="Loading" />
-              )}
-            </main>
-          ) : !current ? (
-            <FirstRun banner={banner} onAdd={add} onSetup={() => setup()} />
-          ) : (
-            <>
-              {banner}
-              <UpdateBanner status={update} />
-              <div className="views">
-                {ALL_VIEWS.filter(({ id }) => id === view || opened.includes(id)).map(({ id, label, Page }) => (
-                  <main key={id} className="view" aria-label={label} hidden={id !== view}>
-                    <Page workstation={current} />
-                  </main>
-                ))}
-              </div>
-            </>
+    <WorkstationsContext value={workstations}>
+      <div className="app">
+        <AppBackdrop />
+        <header className="header" data-frame={frame}>
+          <div className="header-start">
+            {/* The name and mark open Home, as a site's logo does. */}
+            <Tooltip content="Home">
+              <button type="button" className="brand brand-home" onClick={() => setView(MAIN_VIEWS[0].id)}>
+                <img className="brand-icon" src={icon} alt="" draggable={false} />
+                <span className="brand-name">Workstation</span>
+              </button>
+            </Tooltip>
+          </div>
+          {current && TABS.length > 1 && (
+            <Tabs variant="nav" aria-label="Views" tabs={TABS} value={view} onValueChange={setView} />
           )}
-          <AlertDialog
-            open={pendingSetup !== null}
-            onOpenChange={(isOpen) => !isOpen && cancelSetup()}
-            title={`Set up a workstation in ${pendingSetup ?? "this folder"}?`}
-            description="This adds the starter folders, rules and the .workstation file that marks it. Files already there are kept as they are."
-            confirmLabel="Set it up"
-            tone="accent"
-            onConfirm={confirmSetup}
-          />
-        </div>
-      </WorkstationsContext>
-    </SettingsProvider>
+          <div className="header-end">
+            {current &&
+              HEADER_VIEWS.map(({ id, label, icon }) => (
+                <IconButton
+                  key={id}
+                  icon={<Icon icon={icon} />}
+                  label={label}
+                  active={view === id}
+                  aria-current={view === id ? "page" : undefined}
+                  // A second click goes back to the first main view.
+                  onClick={() => setView(view === id ? MAIN_VIEWS[0].id : id)}
+                />
+              ))}
+            {frame === "custom" && <WindowControls />}
+          </div>
+        </header>
+        {!listing ? (
+          <main className="center">
+            {error ? (
+              <Notice tone="danger" role="alert" className="selectable">
+                {error}
+              </Notice>
+            ) : (
+              <Spinner label="Loading" />
+            )}
+          </main>
+        ) : !current ? (
+          <FirstRun banner={banner} onAdd={add} onSetup={() => setup()} />
+        ) : (
+          <>
+            {banner}
+            <UpdateBanner status={update} />
+            <div className="views">
+              {ALL_VIEWS.filter(({ id }) => id === view || opened.includes(id)).map(({ id, label, Page }) => (
+                <main key={id} className="view" aria-label={label} hidden={id !== view}>
+                  <Page workstation={current} />
+                </main>
+              ))}
+            </div>
+          </>
+        )}
+        <AlertDialog
+          open={pendingSetup !== null}
+          onOpenChange={(isOpen) => !isOpen && cancelSetup()}
+          title={`Set up a workstation in ${pendingSetup ?? "this folder"}?`}
+          description="This adds the starter folders, rules and the .workstation file that marks it. Files already there are kept as they are."
+          confirmLabel="Set it up"
+          tone="accent"
+          onConfirm={confirmSetup}
+        />
+      </div>
+    </WorkstationsContext>
   );
 }

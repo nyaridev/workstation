@@ -47,14 +47,20 @@ export interface Project {
   milestones: Milestone[];
 }
 
-/** One step of a project's plan. */
-export interface Milestone {
+/** One piece of a milestone ("M1a" under "M1"). */
+export interface Step {
   name: string;
   done: boolean;
-  /** The plan it belongs to when a project has several ("Server", "Rewrite"); null for a single plan. */
-  track: string | null;
   /** A short line on what it covers; null without one. */
   description: string | null;
+}
+
+/** One milestone of a project's plan. */
+export interface Milestone extends Step {
+  /** The plan it belongs to when a project has several ("Server", "Rewrite"); null for a single plan. */
+  track: string | null;
+  /** The pieces it's split into, in order; empty for most. With some, `done` means all of them are. */
+  steps: Step[];
 }
 
 /** A folder inside a project worth showing: a repo, or one with its own docs or rules. */
@@ -171,8 +177,12 @@ export interface AppInfo {
   frame: Frame;
 }
 
+/** Light or dark; `system` follows the system's own setting. */
+export type Theme = "system" | "light" | "dark";
+
 /** How the window looks. */
 export interface Look {
+  theme: Theme;
   /** The system's own title bar; applies at the next start. */
   nativeFrame: boolean;
   /** iro-ui's flowing liquid behind the window. */

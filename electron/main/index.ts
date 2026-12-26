@@ -8,7 +8,7 @@ import { registerScheme, servePage } from "./page";
 import { restoreStart, startedAtSignIn } from "./start";
 import { addTray } from "./tray";
 import { startChecks } from "./update";
-import { allowClose, bringForward, closesToTray, frameFor, openWindow } from "./window";
+import { allowClose, applyTheme, bringForward, closesToTray, frameFor, openWindow } from "./window";
 
 choosePaths();
 registerScheme();
@@ -36,7 +36,9 @@ async function start(): Promise<void> {
 
   restoreStart();
   // The window keeps this frame until the next start, whatever Settings says meanwhile.
-  const frame = frameFor(settings.load(configDir()).look);
+  const { look } = settings.load(configDir());
+  const frame = frameFor(look);
+  applyTheme(look.theme);
   servePage();
   answerCommands(frame);
   addTray();

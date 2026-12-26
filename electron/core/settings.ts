@@ -3,12 +3,13 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Look, Preferences, Settings } from "../../shared/types";
+import type { Look, Preferences, Settings, Theme } from "../../shared/types";
 import { isObject, messageOf, saveFile } from "./files";
 
 // ── Constants ─────────────────────────────
 const FILE = "settings.json";
-const LOOK: Look = { nativeFrame: false, liquidBackground: true };
+const THEMES: readonly unknown[] = ["system", "light", "dark"] satisfies Theme[];
+const LOOK: Look = { theme: "system", nativeFrame: false, liquidBackground: true };
 const PREFERENCES: Preferences = { checkForUpdates: true, startWithSystem: false, closeToTray: true };
 
 // ── Private helpers ───────────────────────
@@ -17,6 +18,12 @@ function switches<T extends { [K in keyof T]: boolean }>(defaults: T, value: unk
   const saved = isObject(value) ? value : {};
   const entries = Object.entries(defaults).map(([key, on]) => [key, typeof saved[key] === "boolean" ? saved[key] : on]);
   return Object.fromEntries(entries) as T;
+}
+
+function lookOf(value: unknown): Look {
+  const { theme, ...on } = LOOK;
+  const saved = isObject(value) ? value.theme : null;
+  return { theme: isTheme(saved) ? saved : theme, ...switches(on, value) };
 }
 
 const isWidth = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0;
@@ -34,6 +41,9 @@ function change(config: string, edit: (settings: Settings) => Partial<Settings>)
 }
 
 // ── Public API ────────────────────────────
+/** Whether `value` is a theme a look can have. */
+export const isTheme = (value: unknown): value is Theme => THEMES.includes(value);
+
 /** The saved settings, or the defaults when there are none yet or the file can't be read. */
 export function load(config: string): Settings {
   let saved: unknown;
@@ -44,7 +54,7 @@ export function load(config: string): Settings {
   }
   const { look, preferences, filters, panelWidths } = isObject(saved) ? saved : {};
   return {
-    look: switches(LOOK, look),
+    look: lookOf(look),
     preferences: switches(PREFERENCES, preferences),
     filters: isObject(filters) ? filters : {},
     panelWidths: isObject(panelWidths)
@@ -58,7 +68,7 @@ export function load(config: string): Settings {
 
 /** Saves a new look and returns the settings. */
 export function setLook(config: string, look: Look): Settings {
-  return change(config, () => ({ look: switches(LOOK, look) }));
+  return change(config, () => ({ look: lookOf(look) }));
 }
 
 /** Saves new preferences and returns the settings. */

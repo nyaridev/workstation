@@ -1,10 +1,13 @@
 // ProjectList: the projects of the open workstation, grouped by kind, with search, tag and status filters.
 
-import { Button, EmptyState, Icon, Notice, Panel, SectionTitle, Spinner, toast } from "iro-ui";
+import { Button, EmptyState, Icon, Notice, Spinner, toast } from "iro-ui";
+import { SearchIcon } from "iro-ui/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { STATUSES } from "../../../shared/entry";
+import type { Project } from "../../../shared/types";
 import { NoticeBanner } from "../../app/NoticeBanner";
 import { useSettings } from "../../app/SettingsProvider";
+import { Unfold } from "../../app/Unfold";
 import { backend } from "../../lib/backend";
 import { HistoryPanel } from "../history/HistoryPanel";
 import { MilestonesPanel } from "../milestones/MilestonesPanel";
@@ -13,6 +16,7 @@ import {
   type Filters,
   filterProjects,
   groupProjects,
+  NO_FILTERS,
   nestProjects,
   registryFlag,
   restoreFilters,
@@ -20,8 +24,8 @@ import {
   tagCounts,
   valuesInUse,
 } from "./filter";
-import { groupIcon } from "./groupIcons";
 import { ProjectFilters } from "./ProjectFilters";
+import { ProjectGroup } from "./ProjectGroup";
 import { ProjectRow } from "./ProjectRow";
 import { useGitStatus } from "./useGitStatus";
 import { useLastEdited } from "./useLastEdited";
@@ -65,18 +69,21 @@ export function ProjectList({ root, saved }: Props) {
   const { top, inside } = useMemo(() => nestProjects(projects), [projects]);
   const edited = useLastEdited(root, top, filters.sort === "edited");
   const shown = useMemo(() => filterProjects(top, filters, git, inside), [top, filters, git, inside]);
-  const groups = useMemo(() => groupProjects(sortProjects(shown, filters.sort, edited)), [shown, filters.sort, edited]);
+  const isShown = useMemo(() => {
+    const paths = new Set(shown.map((p) => p.path));
+    return (project: Project) => paths.has(project.path);
+  }, [shown]);
+  // Every project, whatever the filters: the ones they leave out fold away (ProjectGroup).
+  const groups = useMemo(() => groupProjects(sortProjects(top, filters.sort, edited)), [top, filters.sort, edited]);
   // The kind tabs count what the other filters let through, so each tab says what clicking it shows.
-  const kinds = useMemo(
-    () =>
-      groupProjects(filterProjects(top, { ...filters, group: ANY }, git, inside)).map((g) => ({
-        label: g.label,
-        count: g.projects.length,
-      })),
-    [top, inside, filters, git],
-  );
+  const kinds = useMemo(() => {
+    const through = groupProjects(filterProjects(top, { ...filters, group: ANY }, git, inside));
+    return groups.map(({ label }) => ({
+      label,
+      count: through.find((g) => g.label === label)?.projects.length ?? 0,
+    }));
+  }, [top, groups, inside, filters, git]);
   const counts = useMemo(() => tagCounts(projects), [projects]);
-  const tags = useMemo(() => counts.map(([tag]) => tag), [counts]);
   const flagged = projects.filter((p) => registryFlag(p) !== null).length;
 
   // Pulls a repo by fast-forward, says how it went, then rescans so its badges catch up.
@@ -133,45 +140,38 @@ export function ProjectList({ root, saved }: Props) {
         onChange={setFilters}
       />
       <div className="project-scroll">
-        {groups.length === 0 && <EmptyState title="No project matches these filters." />}
+        <Unfold open={shown.length === 0}>
+          <EmptyState
+            icon={<Icon icon={SearchIcon} />}
+            title={projects.length === 0 ? "No projects here yet." : "No project matches these filters."}
+            action={
+              projects.length > 0 && (
+                <Button onClick={() => setFilters({ ...NO_FILTERS, sort: filters.sort })}>Clear filters</Button>
+              )
+            }
+          />
+        </Unfold>
         {groups.map((group) => (
-          <Panel
-            as="section"
-            padded={false}
+          <ProjectGroup
             key={group.label}
-            className="group"
-            aria-labelledby={`group-${group.label}`}
-          >
-            <SectionTitle
-              level={2}
-              id={`group-${group.label}`}
-              className="group-title"
-              icon={<Icon icon={groupIcon(group.label)} />}
-            >
-              <span className="group-name">
-                {group.label}
-                <span className="group-count">{group.projects.length}</span>
-              </span>
-            </SectionTitle>
-            <ul className="rows">
-              {group.projects.map((project) => (
-                <ProjectRow
-                  key={project.path}
-                  root={root}
-                  project={project}
-                  inside={inside}
-                  git={git}
-                  suggestions={tags}
-                  onOpen={open}
-                  onPull={pull}
-                  onOpenPage={openPage}
-                  onHistory={showHistory}
-                  onMilestones={(project, track = null) => setMilestonesOf({ path: project.path, track })}
-                  onSaved={reload}
-                />
-              ))}
-            </ul>
-          </Panel>
+            group={group}
+            isShown={isShown}
+            row={(project) => (
+              <ProjectRow
+                root={root}
+                project={project}
+                inside={inside}
+                git={git}
+                tagsInUse={counts}
+                onOpen={open}
+                onPull={pull}
+                onOpenPage={openPage}
+                onHistory={showHistory}
+                onMilestones={(project, track = null) => setMilestonesOf({ path: project.path, track })}
+                onSaved={reload}
+              />
+            )}
+          />
         ))}
       </div>
     </>
@@ -198,24 +198,19 @@ export function ProjectList({ root, saved }: Props) {
         </NoticeBanner>
       )}
       {list}
-      {planned && milestonesOf && (
-        <MilestonesPanel
-          key={`${planned.path} ${milestonesOf.track}`}
-          project={planned}
-          track={milestonesOf.track}
-          onClose={() => setMilestonesOf(null)}
-        />
-      )}
-      {history && (
-        <HistoryPanel
-          root={root}
-          path={history.path}
-          name={history.name}
-          onOpenPage={git[history.path]?.owner ? () => openPage(history.path) : undefined}
-          onOpenFolder={() => open(history.path)}
-          onClose={closeHistory}
-        />
-      )}
+      <MilestonesPanel
+        project={planned ?? null}
+        track={milestonesOf?.track ?? null}
+        onClose={() => setMilestonesOf(null)}
+      />
+      <HistoryPanel
+        root={root}
+        repo={history}
+        hasPage={(path) => Boolean(git[path]?.owner)}
+        onOpenPage={openPage}
+        onOpenFolder={open}
+        onClose={closeHistory}
+      />
     </div>
   );
 }

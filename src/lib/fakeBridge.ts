@@ -65,7 +65,7 @@ let listing: Listing = FLAGS.has("empty")
       open: "C:/path/to/WORKSTATION",
     };
 let settings: Settings = {
-  look: { nativeFrame: NATIVE, liquidBackground: true },
+  look: { theme: "system", nativeFrame: NATIVE, liquidBackground: true },
   preferences: { checkForUpdates: true, startWithSystem: false, closeToTray: true },
   filters: {},
   panelWidths: {},

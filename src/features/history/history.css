@@ -23,6 +23,21 @@
   flex: none;
 }
 
+/* What was read fades in at once. The spinner shows only for a repo that takes a while. */
+.history-body {
+  animation: history-in var(--iro-dur) var(--iro-ease);
+}
+
+.history-wait {
+  animation: history-in var(--iro-dur) var(--iro-ease) 300ms backwards;
+}
+
+@keyframes history-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* A long path keeps its end, cut from the start; the <bdi> inside keeps it reading left to right. */
 .path-end {
   min-width: 0;
@@ -71,6 +86,7 @@
 
 .change-count {
   flex: none;
+  font-variant-numeric: tabular-nums;
   font-size: var(--iro-text-xs);
 }
 

@@ -1,6 +1,6 @@
 // Fake projects for `pnpm dev` in a plain browser, covering every flag and a few kinds.
 
-import type { Project } from "../../shared/types";
+import type { Milestone, Project } from "../../shared/types";
 
 const base = {
   archived: false,
@@ -15,8 +15,13 @@ const base = {
 const plan = (done: number, steps: string[], track: string | null = null) =>
   steps.map((step, i) => {
     const [name = step, description = null] = step.split(": ");
-    return { name, done: i < done, track, description };
+    return { name, done: i < done, track, description, steps: [] };
   });
+// The plan with the milestone at `at` split into steps.
+const split = (milestones: Milestone[], at: number, done: number, steps: string[]) =>
+  milestones.map((m, i) =>
+    i === at ? { ...m, steps: steps.map((name, n) => ({ name, done: n < done, description: null })) } : m,
+  );
 const folder = (path: string, repo = false) => ({ path, name: path.split("/").at(-2) ?? path, repo });
 
 /** A small made-up workstation. */
@@ -97,15 +102,25 @@ export const fakeProjects: Project[] = [
     repo: false,
     // Two plans, so the row shows two milestone lines and the panel has tabs.
     milestones: [
-      ...plan(
+      ...split(
+        split(
+          plan(
+            2,
+            [
+              "S1 Login server: Accounts and the channel list.",
+              "S2 World server: Maps, movement and NPCs.",
+              "S3 Combat: Skills, damage and drops.",
+              "S4 Raids",
+            ],
+            "Server",
+          ),
+          1,
+          2,
+          ["S2a Maps", "S2b Movement"],
+        ),
         2,
-        [
-          "S1 Login server: Accounts and the channel list.",
-          "S2 World server: Maps, movement and NPCs.",
-          "S3 Combat: Skills, damage and drops.",
-          "S4 Raids",
-        ],
-        "Server",
+        1,
+        ["S3a Skills", "S3b Damage", "S3c Drops"],
       ),
       ...plan(
         1,

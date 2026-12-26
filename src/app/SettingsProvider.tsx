@@ -1,4 +1,4 @@
-// SettingsProvider: the saved settings, shared by the backdrop and the Settings view, so a switch applies at once.
+// SettingsProvider: the saved settings, shared by the theme, the backdrop and the Settings view, so a switch applies at once.
 
 import { toast } from "iro-ui";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";

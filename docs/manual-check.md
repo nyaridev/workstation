@@ -27,6 +27,8 @@ move that file away to see the first run again.
 - [ ] No Windows frame: the header is the title bar, with the mark and the name at the left, and the
       Settings button and window buttons at the right. On Windows 11 the corners are round and the window has its
       shadow.
+- [ ] No line around the window in another color, in light or dark, focused or not.
+- [ ] A project and both side panels open and close smoothly, also when clicked again halfway.
 - [ ] Dragging the empty part of the header moves the window; dragging to the top edge
       maximizes, to a side snaps it. Double-clicking the empty part maximizes and restores.
 - [ ] Minimize, Maximize (its icon turns into Restore) and Close work.
@@ -35,6 +37,8 @@ move that file away to see the first run again.
 - [ ] The first-run screen has the header too.
 - [ ] The liquid background flows behind the window. Settings → "Liquid background" off stops it at once; on brings
       it back. Both are remembered after a restart.
+- [ ] Settings → App → Theme: Light and Dark switch the whole window at once, dialogs and panels too, and are remembered
+      after a restart, without a flash of the other one. System follows Windows when you change its color mode.
 - [ ] Settings → "Use the system title bar", then restart: the Windows frame is back, the header has no window
       buttons and doesn't drag. Turn it off and restart: the custom header returns.
 - [ ] Settings has two tabs, Workstations and App, each section a card. Settings and back: the project list keeps
@@ -74,6 +78,9 @@ move that file away to see the first run again.
 - [ ] A project with milestones left shows one line per track under its row (name, bar, "x of y done"); clicking a
       line opens the Milestones panel on that track. With every milestone done the lines go, and a gem button
       before the tag button opens the finished plan ("Every milestone is done").
+- [ ] A milestone with `steps` folds out to them in the panel, the row names the step being worked on, and both count
+      steps.
+- [ ] Picking a filter or a kind folds rows and chips away and back, with no jump; with reduced motion on, at once.
 
 ## 4. Git
 
@@ -121,9 +128,9 @@ move that file away to see the first run again.
 - [ ] Type "CLI Tool" in tags and press Enter: it becomes `cli-tool`. Suggestions come from tags in use.
 - [ ] **Create .workstation**: the flag goes, the row shows the description and tags. `tools/hello/.workstation` has
       the documented keys in order and no `path`.
-- [ ] **Edit tags** (the tag icon, or the right-click menu) on a registered project opens a dialog: every tag in use as
-      a chip, the project's own first and on. Ticking or unticking one never moves the chips; a typed tag (Enter)
-      joins at the end. Remove one, add one, Save tags: only that file's `tags` changed. Cancel or Escape changes
+- [ ] **Edit tags** (the tag icon, or the right-click menu) on a registered project opens a dialog: its own
+      tags as chips on top, then every tag in use to tick, with how many projects have it. Ticking one never moves the
+      list. Typing narrows it, and Enter adds what's typed, new or not. Remove one, add one, Save tags: only that file's `tags` changed. Cancel or Escape changes
       nothing.
 - [ ] A repo with a GitHub remote prefills Owner with the remote's owner; a repo without one says `local`.
 

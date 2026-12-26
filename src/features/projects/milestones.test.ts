@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { progressOf, tracksOf } from "./milestones";
 
-const m = (name: string, done: boolean, track: string | null = null) => ({ name, done, track, description: null });
+const m = (name: string, done: boolean, track: string | null = null) => ({
+  ...{ name, done, track },
+  ...{ description: null, steps: [] },
+});
 
 describe("progressOf", () => {
   it("works on the first milestone not done", () => {
     expect(progressOf([m("M1", true), m("M2", true), m("M3", false), m("M4", false)])).toEqual({
       current: m("M3", false),
+      step: null,
       index: 2,
       done: 2,
       total: 4,
@@ -15,6 +19,15 @@ describe("progressOf", () => {
 
   it("counts a later milestone done out of order", () => {
     expect(progressOf([m("M1", false), m("M2", true)])).toMatchObject({ index: 0, done: 1, total: 2 });
+  });
+
+  it("works on the first step not done of a split milestone, and counts steps instead of it", () => {
+    const steps = [m("M2a", true), m("M2b", false), m("M2c", false)];
+    expect(progressOf([m("M1", true), { ...m("M2", false), steps }, m("M3", false)])).toMatchObject({
+      current: { name: "M2" },
+      step: { name: "M2b" },
+      ...{ index: 1, done: 2, total: 5 },
+    });
   });
 
   it("has nothing to show without a plan or once every milestone is done", () => {

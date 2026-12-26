@@ -292,6 +292,20 @@ if (-not $inventory) {
                 }
                 if ($milestone.name -isnot [string]) { $invalid += "$label milestone name must be text" }
                 if ($milestone.PSObject.Properties["done"] -and $milestone.done -isnot [bool]) { $invalid += "${label}: milestone '$($milestone.name)': 'done' must be true or false" }
+                if (-not $milestone.PSObject.Properties["steps"]) { continue }
+                if ($milestone.steps -isnot [array]) { $invalid += "${label}: milestone '$($milestone.name)': steps must be an array"; continue }
+                $stepSeen = @{}
+                foreach ($step in $milestone.steps) {
+                    $where = "${label}: milestone '$($milestone.name)'"
+                    if (-not ($step -is [pscustomobject]) -or $step.name -isnot [string] -or -not $step.name.Trim()) { $invalid += "$where has a step without a name"; continue }
+                    if ($stepSeen.ContainsKey($step.name)) { $invalid += "$where has two steps named '$($step.name)'" }
+                    $stepSeen[$step.name] = $true
+                    if ($step.PSObject.Properties["done"] -and $step.done -isnot [bool]) { $invalid += "${where}: step '$($step.name)': 'done' must be true or false" }
+                    if ($step.PSObject.Properties["description"] -and $step.description -isnot [string]) { $invalid += "${where}: step '$($step.name)' expects text for description" }
+                    if ($step.PSObject.Properties["steps"]) { $invalid += "${where}: step '$($step.name)' can't have steps of its own" }
+                }
+                $allDone = @($milestone.steps | Where-Object { $_.done -ne $true }).Count -eq 0
+                if ($milestone.steps.Count -and ($milestone.done -eq $true) -ne $allDone) { $invalid += "${label}: milestone '$($milestone.name)': 'done' disagrees with its steps" }
 			}
 		}
 		$project.Name = "$($entry.name)"

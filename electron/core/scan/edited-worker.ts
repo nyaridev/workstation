@@ -68,6 +68,8 @@ function newest(dir: string): number | null {
 }
 
 // ── Work ──────────────────────────────────
+// Electron reads an `.asar` file as a folder and keeps it open, so a look at another app's build would block its next one.
+Object.assign(process, { noAsar: true });
 const { folders, next } = workerData as EditedJob;
 const place = new Int32Array(next);
 const found: EditedAnswer = [];

@@ -43,9 +43,38 @@
   font-size: var(--iro-text-xs);
 }
 
-.plan-steps {
+.plan-steps,
+.plan-substeps {
   margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.plan-steps > li + li {
+  border-top: 1px solid var(--iro-line);
+}
+
+/* Out to the left by the rows' own inset, so their icons start with the heading and the lines. */
+.plan-steps .iro-list-item {
+  margin-inline-start: calc(var(--iro-space-3) * -1);
+}
+
+/* A milestone's steps start where its name does, close together, with no lines between them. */
+.plan-substeps {
+  margin-inline-start: calc(18px + var(--iro-space-3) + 2px);
+  padding-bottom: var(--iro-space-3);
+}
+
+/* shortcut: reaches into iro-ui's ListItem for a lower row. */
+.plan-substeps .iro-list-item-main {
+  min-height: 0;
+  padding-block: var(--iro-space-1);
+}
+
+/* The fold's chevron goes to the row's end, so every icon stays in one column. shortcut: reaches into ListItem. */
+.plan-steps .iro-list-item-chevron {
+  order: 1;
+  margin: 0;
 }
 
 .plan-steps [data-state="done"] .iro-list-item-start {
@@ -56,13 +85,23 @@
   color: var(--iro-fg-3);
 }
 
-.plan-steps [data-state="current"] {
+/* What's being worked on: the step when its milestone is split, otherwise the milestone. */
+.plan-steps [data-state="current"]:not(:has(> [aria-expanded])) {
   background: var(--iro-accent-soft);
   border-radius: var(--iro-radius-md);
 }
 
 .plan-steps [data-state="current"] .iro-list-item-start {
   color: var(--iro-accent-ink);
+}
+
+/* A step still to come: a dot in the middle of the icons' width. */
+.plan-dot {
+  width: 6px;
+  height: 6px;
+  margin: 0 6px;
+  background: var(--iro-line-strong);
+  border-radius: 50%;
 }
 
 /* As wide as the icons above it. */

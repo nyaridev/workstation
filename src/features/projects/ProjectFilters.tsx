@@ -1,7 +1,7 @@
 // ProjectFilters: the bar above the list. One line holds the search and a square Filters button whose menu has the
 // order (name or last edited), tags, status, owner, stack, "has changes", "needs attention" and "milestones in
 // progress" (lit while a filter is set); the kind chips go under it, then the filters in use as removable chips, only
-// when there are any.
+// when there are any. Chips fold in and out, so what's beside and below them moves along.
 
 import {
   Button,
@@ -17,6 +17,9 @@ import {
   TextField,
 } from "iro-ui";
 import { SearchIcon, SlidersIcon } from "iro-ui/icons";
+import { useState } from "react";
+import { Unfold } from "../../app/Unfold";
+import { FoldingChip } from "./FoldingChip";
 import { ANY, type Filters, NO_FILTERS, type SortBy } from "./filter";
 
 interface Props {
@@ -42,18 +45,27 @@ export function ProjectFilters(props: Props) {
     { label: "Stack", any: "Any stack", value: filters.stack, values: stacks, key: "stack" },
   ] as const;
   const kinds = [{ label: ANY, count: groups.reduce((sum, g) => sum + g.count, 0) }, ...groups];
-  // The menu's filters that are set, each a removable chip under the kinds.
-  const picked = [
-    ...pickers
-      .filter((p) => p.value !== ANY)
-      .map((p) => ({ key: p.key, label: `${p.label}: ${p.value}`, remove: () => set({ [p.key]: ANY }) })),
-    ...(filters.changed ? [{ key: "changed", label: "Has changes", remove: () => set({ changed: false }) }] : []),
-    ...(filters.flagged ? [{ key: "flagged", label: "Needs attention", remove: () => set({ flagged: false }) }] : []),
-    ...(filters.planned
-      ? [{ key: "planned", label: "Milestones in progress", remove: () => set({ planned: false }) }]
-      : []),
+  // The menu's filters, each a removable chip under the kinds while it's set.
+  const menu = [
+    ...pickers.map((p) => ({
+      key: p.key,
+      name: p.label,
+      label: p.value === ANY ? null : `${p.label}: ${p.value}`,
+      off: { [p.key]: ANY },
+    })),
+    ...(
+      [
+        ["changed", "Has changes"],
+        ["flagged", "Needs attention"],
+        ["planned", "Milestones in progress"],
+      ] as const
+    ).map(([key, name]) => ({ key, name, label: filters[key] ? name : null, off: { [key]: false } })),
   ];
-  const inMenu = picked.length + filters.tags.length;
+  // Every tag picked so far, so an unticked one can fold away.
+  const [seenTags, setSeenTags] = useState(filters.tags);
+  const newTags = filters.tags.filter((tag) => !seenTags.includes(tag));
+  if (newTags.length > 0) setSeenTags([...seenTags, ...newTags]);
+  const inMenu = menu.filter((f) => f.label !== null).length + filters.tags.length;
 
   return (
     <div className="filters">
@@ -135,31 +147,37 @@ export function ProjectFilters(props: Props) {
       <fieldset className="kinds">
         <legend className="sr-only">Kind</legend>
         {kinds.map((kind) => (
-          <Chip
+          // A kind the other filters leave nothing of folds away, unless it's the one picked.
+          <Unfold
             key={kind.label}
-            selected={filters.group === kind.label}
-            count={kind.count}
-            onClick={() => set({ group: kind.label })}
+            as="span"
+            axis="width"
+            open={kind.count > 0 || kind.label === ANY || kind.label === filters.group}
           >
-            {kind.label || "All"}
-          </Chip>
+            <Chip selected={filters.group === kind.label} count={kind.count} onClick={() => set({ group: kind.label })}>
+              {kind.label || "All"}
+            </Chip>
+          </Unfold>
         ))}
       </fieldset>
-      {inMenu > 0 && (
+      <Unfold open={inMenu > 0}>
         <ul className="chips" aria-label="Filters in use">
-          {picked.map((p) => (
-            <li key={p.key}>
-              <Chip size="sm" selected onRemove={p.remove} removeLabel={`Remove ${p.label}`}>
-                {p.label}
-              </Chip>
-            </li>
+          {menu.map((f) => (
+            <FoldingChip
+              key={f.key}
+              label={f.label}
+              removeLabel={`Remove ${f.label ?? f.name}`}
+              onRemove={() => set(f.off)}
+            />
           ))}
-          {filters.tags.map((tag) => (
-            <li key={tag}>
-              <Chip size="sm" selected onRemove={() => toggleTag(tag)} removeLabel={`Stop filtering by ${tag}`}>
-                #{tag}
-              </Chip>
-            </li>
+          {seenTags.map((tag) => (
+            <FoldingChip
+              key={`#${tag}`}
+              appear
+              label={filters.tags.includes(tag) ? `#${tag}` : null}
+              removeLabel={`Stop filtering by ${tag}`}
+              onRemove={() => toggleTag(tag)}
+            />
           ))}
           <li>
             <Button size="sm" variant="ghost" onClick={() => onChange({ ...NO_FILTERS, sort: filters.sort })}>
@@ -167,7 +185,7 @@ export function ProjectFilters(props: Props) {
             </Button>
           </li>
         </ul>
-      )}
+      </Unfold>
     </div>
   );
 }

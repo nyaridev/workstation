@@ -7,8 +7,12 @@ export default defineConfig({
   main: {
     build: {
       rolldownOptions: {
-        // The edit-time worker runs in its own thread, so it's a file of its own.
-        input: { index: "electron/main/index.ts", "edited-worker": "electron/core/scan/edited-worker.ts" },
+        // Each worker runs in its own thread, so it's a file of its own.
+        input: {
+          index: "electron/main/index.ts",
+          "reads-worker": "electron/core/reads-worker.ts",
+          "edited-worker": "electron/core/scan/edited-worker.ts",
+        },
       },
     },
   },
@@ -21,7 +25,8 @@ export default defineConfig({
   renderer: {
     root: ".",
     plugins: [react()],
-    server: { port: 4421, strictPort: true },
+    // Packaging puts pages of its own into release/, which would reload the window.
+    server: { port: 4421, strictPort: true, watch: { ignored: ["**/release/**", "**/_dump/**"] } },
     build: { rolldownOptions: { input: "index.html" } },
   },
 });

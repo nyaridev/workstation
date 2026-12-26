@@ -9,7 +9,8 @@
   follow a link. Compare paths with `samePath`: each system has its own rules.
 - Save JSON with `saveFile` (a temp file, renamed over the old one). A settings file that's missing or broken gives the
   defaults, and each field is checked on its own.
-- Work over many files goes to a worker thread, as `scan/edited.ts` does: the main thread also draws the window's frame.
+- The main thread also moves the window, and starting a program or a thread blocks it. A read over many files or repos
+  goes in `reads-worker.ts`, called with `read()` from `main/reads.ts`.
 - Tests sit beside their file and build fake workstations with `testing.ts`'s `tempFolder`.
 
 ### `.workstation` files

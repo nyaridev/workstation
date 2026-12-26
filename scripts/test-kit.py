@@ -114,7 +114,21 @@ for name in ("game", "wiki"):
     status = by_path[f"games/sample/forest/{name}/"]
     assert status["Dirty"] == 1 and status["Unpushed"] is None, status
 ps(scan, "-Category", "not-a-category", ok=False)
-record["milestones"] *= 2
+plain = record["milestones"]
+steps = [{"name": "First a", "done": True}, {"name": "First b", "done": False}]
+for change, problem in [
+    ({}, None),
+    ({"done": True}, "disagrees with its steps"),
+    ({"steps": steps + [{"done": True}]}, "step without a name"),
+    ({"steps": steps + steps[:1]}, "two steps named"),
+    ({"steps": "later"}, "steps must be an array"),
+    ({"steps": [{"name": "First a", "steps": []}]}, "steps of its own"),
+]:
+    record["milestones"] = [{"name": "First", "done": False, "steps": steps, **change}]
+    put(tool / ".workstation", json.dumps(record))
+    found = [e for e in json.loads(ps(scan, "-Json"))["Invalid"] if "milestone" in e]
+    assert (not found) if problem is None else any(problem in e for e in found), (change, found)
+record["milestones"] = plain * 2
 put(tool / ".workstation", json.dumps(record))
 assert any("duplicate milestone" in e for e in json.loads(ps(scan, "-Json"))["Invalid"])
 for slug, dest in [("Upper", "bad"), ("ok", "../escape")]:

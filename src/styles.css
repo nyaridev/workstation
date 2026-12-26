@@ -83,10 +83,58 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: var(--iro-space-1);
+  align-items: center;
   margin: 0;
   padding: 0;
   border: 0;
   list-style: none;
+}
+
+/* A box that grows open and shrinks shut (Unfold), moving what's after it along. It always has a box, shut or not:
+   that's what a transition starts from, and coming back from Settings doesn't replay it. Hidden while shut, so the
+   keyboard skips it. */
+.unfold {
+  visibility: hidden;
+  opacity: 0;
+  interpolate-size: allow-keywords;
+  transition: calc(var(--iro-dur) * var(--iro-move)) var(--iro-ease);
+  transition-property: height, width, opacity, visibility;
+}
+
+.unfold[data-axis="height"] {
+  display: flow-root;
+  height: 0;
+  overflow-y: clip;
+}
+
+/* Room for a focus ring around what's inside. */
+.unfold[data-axis="width"] {
+  display: inline-flex;
+  width: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--iro-space-1);
+}
+
+/* Visible at once when it opens, not a frame later: the ink (InkFold) takes its picture right then. */
+.unfold[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transition-property: height, width, opacity;
+}
+
+.unfold[data-axis="height"][data-open] {
+  height: auto;
+}
+
+.unfold[data-axis="width"][data-open] {
+  width: auto;
+}
+
+@starting-style {
+  .unfold[data-appear][data-open] {
+    width: 0;
+    opacity: 0;
+  }
 }
 
 /* ── Header ────────────────────────────── */
@@ -98,7 +146,8 @@ code {
   grid-template-columns: 1fr auto 1fr;
   gap: var(--iro-space-4);
   align-items: center;
-  padding: var(--iro-space-2) var(--iro-space-4);
+  /* The buttons sit as far from the window's right edge as from its top; their icons then end where the content does. */
+  padding: var(--iro-space-2) var(--iro-space-2) var(--iro-space-2) var(--iro-space-4);
 }
 
 /* The header is the title bar: its empty parts drag the window (a double click maximizes it), its controls don't. A
@@ -158,7 +207,7 @@ code {
 .header-end {
   display: flex;
   grid-column: 3;
-  gap: var(--iro-space-2);
+  gap: var(--iro-space-1);
   align-items: center;
   justify-self: end;
 }
