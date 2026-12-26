@@ -13,6 +13,7 @@ Why Workstation is built the way it is: one record per choice that's costly to c
 | [0027](0027-git-is-read-only-except-pull.md) | What the app does with Git |
 | [0028](0028-runs-in-the-background.md) | The tray, starting with the system, one copy |
 | [0029](0029-signed-updates-from-github.md) | Installers, releases and signed updates |
+| [0030](0030-native-app-in-rust-on-rune.md) | A native app in Rust, on Rune; replaces 0022 and 0023 once Electron is gone |
 
 0001 to 0021 described the Tauri versions. What still held moved into these; the originals are in Git history.
 

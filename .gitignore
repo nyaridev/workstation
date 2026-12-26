@@ -24,6 +24,7 @@ node_modules
 
 # Builds
 /release/
+/target/
 
 # Local settings and secrets
 .env

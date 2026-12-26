@@ -221,6 +221,54 @@
       "done": true,
       "track": "Electron",
       "description": "Every feature checked in the real app."
+    },
+    {
+      "name": "N1 Decision and Rust project",
+      "done": true,
+      "track": "Native",
+      "description": "Electron and the new crates build side by side."
+    },
+    {
+      "name": "N2 Core in Rust",
+      "done": true,
+      "track": "Native",
+      "description": "Reads the same as the TypeScript core on a real workstation."
+    },
+    {
+      "name": "N3 Window",
+      "done": false,
+      "track": "Native",
+      "description": "Title bar, themes, backdrop, first run and notices."
+    },
+    {
+      "name": "N4 Project list",
+      "done": false,
+      "track": "Native",
+      "description": "Rows, filters, tags and adding a project."
+    },
+    {
+      "name": "N5 Panels and Settings",
+      "done": false,
+      "track": "Native",
+      "description": "Git history, milestones and the settings tabs."
+    },
+    {
+      "name": "N6 Runs in the background",
+      "done": false,
+      "track": "Native",
+      "description": "Tray, one copy, start with the system, live updates."
+    },
+    {
+      "name": "N7 Installers and updates",
+      "done": false,
+      "track": "Native",
+      "description": "Installers for every system, signed with the same key."
+    },
+    {
+      "name": "N8 Electron removed",
+      "done": false,
+      "track": "Native",
+      "description": "One app, with docs and rules that say what's true now."
     }
   ]
 }

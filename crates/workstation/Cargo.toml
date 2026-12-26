@@ -1,0 +1,12 @@
+[package]
+name = "workstation"
+description = "Desktop overseer for a WORKSTATION folder: lists every project and watches for new ones."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+iro-ui.workspace = true
+workstation-core.workspace = true
