@@ -1,5 +1,5 @@
-# Check: `pnpm build`, `pnpm check` and `pnpm smoke` on Windows, macOS and Linux for every push to main and every pull
-# request.
+# Check: `pnpm build`, `pnpm check` and `pnpm smoke`, and the native app's checks, on Windows, macOS and Linux for every
+# push to main and every pull request.
 name: Check
 
 on:
@@ -36,3 +36,22 @@ jobs:
       - run: pnpm check
       # The app starts hidden, but Linux still needs a screen to start on.
       - run: ${{ runner.os == 'Linux' && 'xvfb-run -a pnpm smoke' || 'pnpm smoke' }}
+
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      # The version and its parts come from `rust-toolchain.toml`.
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked

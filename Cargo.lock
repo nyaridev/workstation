@@ -1339,6 +1339,7 @@ name = "workstation"
 version = "2.0.0"
 dependencies = [
  "iro-ui",
+ "rune",
  "workstation-core",
 ]
 

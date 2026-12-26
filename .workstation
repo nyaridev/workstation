@@ -236,7 +236,7 @@
     },
     {
       "name": "N3 Window",
-      "done": false,
+      "done": true,
       "track": "Native",
       "description": "Title bar, themes, backdrop, first run and notices."
     },

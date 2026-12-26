@@ -1,19 +1,70 @@
-//! Workstation: lists every project of a WORKSTATION folder and watches for changes.
+//! Workstation: lists every project of a WORKSTATION folder and watches for changes. Only wires things up; each part is
+//! its own module.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use iro_ui::rune::{self, AppSpec, Cx, El, col};
-use iro_ui::{Settings, Style};
+mod app;
+mod config;
+#[cfg(any(test, debug_assertions))]
+mod fake;
+mod preferences;
+mod shell;
+mod theme;
+mod update;
+mod workstations;
 
-struct App;
+use iro_ui::rune::{self, AppSpec, Titlebar};
+use workstation_core::settings;
 
-fn view(_: &App, _: &mut Cx<App>) -> El {
-    let look = iro_ui::look(Style::Clean, &Settings::default());
-    iro_ui::root(&look, col(), Vec::new())
+use app::{App, Frame, Jobs};
+
+// ── Constants ─────────────────────────────
+const SIZE: (f32, f32) = (1200.0, 780.0);
+const MIN_SIZE: (f32, f32) = (820.0, 560.0);
+
+/// The window's states on made-up data, for pictures and checks: `cargo run -- --scene empty --snap empty.png`.
+#[cfg(debug_assertions)]
+const SCENES: &[app::Scene] = fake::SCENES;
+#[cfg(not(debug_assertions))]
+const SCENES: &[app::Scene] = &[];
+
+// ── Private helpers ───────────────────────
+// The frame for this system: its own when the look asks for it, else overlay on macOS and custom elsewhere.
+fn frame_for(look: &settings::Look) -> Frame {
+    match look.native_frame {
+        true => Frame::Native,
+        false if cfg!(target_os = "macos") => Frame::Overlay,
+        false => Frame::Custom,
+    }
 }
 
 fn main() {
-    rune::run(AppSpec::<App> {
+    rune::set_app_id(config::ID);
+    let config = config::dir();
+    let settings = if rune::is_headless() { settings::Settings::default() } else { settings::load(&config) };
+    let frame = frame_for(&settings.look);
+
+    let mut window = rune::App::new(AppSpec {
+        min_size: Some(MIN_SIZE),
+        scenes: SCENES,
         fonts: iro_ui::fonts::FILES,
         families: iro_ui::fonts::FAMILIES,
-        ..AppSpec::new("Workstation", (1200.0, 780.0), || App, view)
+        poll: Some(app::poll),
+        ..AppSpec::without_init("Workstation", SIZE, shell::view)
     });
+    if frame != Frame::Native {
+        let (x, y) = shell::TRAFFIC_LIGHTS;
+        let bar = Titlebar::new(shell::HEIGHT).traffic_lights(x, y).controls(frame == Frame::Overlay);
+        window = window.titlebar(bar);
+    }
+    let handle = window.handle();
+    // A picture shows its scene, not this PC's workstations.
+    if !rune::is_headless() {
+        handle.update(App::start);
+    }
+    window
+        .init(move || App::new(Jobs::new(handle, config), settings, frame))
+        .centered()
+        // The backdrop compiles in the background once the first frame is up.
+        .prewarm_shaders(iro_ui::shader_specs())
+        .run();
 }

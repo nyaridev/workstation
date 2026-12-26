@@ -13,6 +13,9 @@ rust-version = "1.99"
 workstation-core = { path = "crates/workstation-core" }
 # Rune comes with iro-ui, at the revision iro-ui is tested on: use it through `iro_ui::rune`.
 iro-ui = { git = "https://github.com/nyaridev/iro-ui", tag = "v1.1.0", features = ["clean"] }
+# Only turns on features iro-ui leaves off. Keep `rev` the one iro-ui's `rune/Cargo.toml` names, or two copies of Rune
+# end up in the app.
+rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", features = ["native-file-dialog"] }
 include_dir = "0.7.4"
 notify-debouncer-full = "0.7.0"
 serde = { version = "1", features = ["derive"] }

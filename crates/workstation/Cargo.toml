@@ -9,4 +9,5 @@ rust-version.workspace = true
 
 [dependencies]
 iro-ui.workspace = true
+rune.workspace = true
 workstation-core.workspace = true
