@@ -6,7 +6,10 @@ mod app;
 mod config;
 #[cfg(any(test, debug_assertions))]
 mod fake;
+mod history;
+mod milestones;
 mod preferences;
+mod projects;
 mod shell;
 mod theme;
 mod update;
@@ -64,6 +67,7 @@ fn main() {
     window
         .init(move || App::new(Jobs::new(handle, config), settings, frame))
         .centered()
+        .on_focus(app::focused)
         // The backdrop compiles in the background once the first frame is up.
         .prewarm_shaders(iro_ui::shader_specs())
         .run();

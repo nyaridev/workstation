@@ -9,6 +9,7 @@ use workstation_core::kit::{self, Setup};
 use workstation_core::workstations::{self, Entry, Listing, NOT_A_WORKSTATION};
 
 use crate::app::App;
+use crate::projects;
 
 // ── State ─────────────────────────────────
 #[derive(Default)]
@@ -48,6 +49,7 @@ fn answered(s: &mut App, answer: Result<Listing, String>, added: Option<PathBuf>
         Ok(listing) => {
             s.workstations.listing = Some(listing);
             s.workstations.error = None;
+            projects::follow(s);
         }
         Err(error) => {
             s.workstations.offer_setup = added.filter(|_| error.contains(NOT_A_WORKSTATION));

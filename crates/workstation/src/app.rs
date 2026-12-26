@@ -4,11 +4,11 @@
 // ── Imports ───────────────────────────────
 use std::path::PathBuf;
 
-use iro_ui::Toasts;
 use iro_ui::rune::{AppHandle, Tx, task};
+use iro_ui::{Toast, ToastTone, Toasts};
 use workstation_core::settings::Settings;
 
-use crate::{preferences, update, workstations};
+use crate::{history, milestones, preferences, projects, update, workstations};
 
 // ── Types ─────────────────────────────────
 /// How the window is framed: `Custom` draws its own title bar, `Overlay` has macOS's buttons over the header,
@@ -39,6 +39,9 @@ pub struct App {
     pub frame: Frame,
     pub view: View,
     pub workstations: workstations::State,
+    pub projects: projects::State,
+    pub history: Option<history::State>,
+    pub milestones: Option<milestones::State>,
     pub update: update::State,
     pub toasts: Toasts,
 }
@@ -76,6 +79,16 @@ impl Jobs {
             eprintln!("workstation: can't start {name}: {error}");
         }
     }
+
+    /// What another thread calls to have `then` run on the UI thread, as often as it likes.
+    pub fn reporter(&self, then: fn(&mut App, &mut Tx)) -> impl Fn() + Send + 'static {
+        let live = self.0.clone();
+        move || {
+            if let Some(live) = &live {
+                live.window.update(then);
+            }
+        }
+    }
 }
 
 impl App {
@@ -86,6 +99,9 @@ impl App {
             frame,
             view: View::default(),
             workstations: workstations::State::default(),
+            projects: projects::State::default(),
+            history: None,
+            milestones: None,
             update: update::State::default(),
             toasts: Toasts::default(),
         }
@@ -96,6 +112,16 @@ impl App {
         preferences::apply_theme(self, tx);
         workstations::load(self);
     }
+
+    /// Says for a moment that something was done.
+    pub fn done(&mut self, what: impl Into<String>, tx: &mut Tx) {
+        self.toasts.show(Toast::new(what).tone(ToastTone::Success), tx.clock());
+    }
+
+    /// Says for a moment that something failed, and why.
+    pub fn fail(&mut self, what: impl Into<String>, why: String, tx: &mut Tx) {
+        self.toasts.show(Toast::new(what).description(why).tone(ToastTone::Error), tx.clock());
+    }
 }
 
 /// Closes the window; without "Close to tray" that ends the app.
@@ -103,7 +129,15 @@ pub fn close(s: &mut App, tx: &mut Tx) {
     if s.settings.preferences.close_to_tray { tx.close_window() } else { tx.quit() }
 }
 
-/// Runs whenever something's time is up; says whether the window changed.
+/// The window came to the front, or left it.
+pub fn focused(s: &mut App, front: bool, _: &mut Tx) {
+    if front {
+        projects::refresh(s);
+    }
+}
+
+/// Runs after every event and whenever something's time is up; says whether the window changed.
 pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
-    s.toasts.poll(now, tx)
+    let toasts = s.toasts.poll(now, tx);
+    projects::poll(s, now, tx) | toasts
 }

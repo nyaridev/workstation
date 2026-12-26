@@ -17,7 +17,7 @@ pub use notice::Notice;
 use crate::app::{App, View};
 use crate::theme::{self, plain, px, words};
 use crate::update::Step;
-use crate::workstations;
+use crate::{projects, workstations};
 
 // ── Private helpers ───────────────────────
 /// The last error, with an offer to set the folder up when it wasn't a workstation, or the last notice.
@@ -66,7 +66,7 @@ fn update(s: &App, look: &Look) -> Option<El> {
 }
 
 /// What fills the window when there's no view to show, in its middle.
-fn center(look: &Look, content: El) -> El {
+pub fn center(look: &Look, content: El) -> El {
     let pad = px(look, "--iro-space-6");
     let column = col().w_full().px(pad).py(pad).items_center().justify_center().grow(1.0).child(content);
     col().w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec::default()).child(column)
@@ -121,20 +121,17 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
     } else if s.workstations.current().is_none() {
         window.children(update(s, &look)).child(first_run(s, &look))
     } else {
-        window.children(update(s, &look)).children(status(s, &look)).child(page(s, &look))
+        let settings = s.view == View::Settings;
+        // Hidden, not gone, while Settings shows, so coming back finds it scrolled as it was.
+        let list = projects::view(s, cx, &look, &mut layer).hidden(settings);
+        let page = settings.then(|| center(&look, text("Settings")));
+        window.children(update(s, &look)).children(status(s, &look)).child(list).children(page)
     };
 
+    projects::dialogs(s, &look, &mut layer);
     setup_dialog(s, &look, &mut layer);
     Toaster::new("toasts", &s.toasts).on_change(|s: &mut App| &mut s.toasts, |_, _, _| {}).build(&*look, &mut layer);
     iro_ui::root(&look, window, layer)
-}
-
-fn page(s: &App, look: &Look) -> El {
-    let name = match s.view {
-        View::Projects => "Projects",
-        View::Settings => "Settings",
-    };
-    center(look, text(name).color(theme::color(look, "--iro-fg-3")))
 }
 
 #[cfg(test)]

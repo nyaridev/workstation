@@ -3,7 +3,6 @@
 
 // ── Imports ───────────────────────────────
 use iro_ui::rune::{ColorScheme, Tx};
-use iro_ui::{Toast, ToastTone};
 use workstation_core::settings::{self, Look, Settings, Theme};
 
 use crate::app::App;
@@ -13,8 +12,7 @@ fn saved(s: &mut App, answer: Result<Settings, String>, before: Settings, tx: &m
     let Err(error) = answer else { return };
     s.settings = before;
     apply_theme(s, tx);
-    let toast = Toast::new("Couldn't save the settings").description(error).tone(ToastTone::Error);
-    s.toasts.show(toast, tx.clock());
+    s.fail("Couldn't save the settings", error, tx);
 }
 
 // ── Public API ────────────────────────────

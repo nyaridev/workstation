@@ -1340,6 +1340,7 @@ version = "2.0.0"
 dependencies = [
  "iro-ui",
  "rune",
+ "serde_json",
  "workstation-core",
 ]
 

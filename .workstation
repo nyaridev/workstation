@@ -242,7 +242,7 @@
     },
     {
       "name": "N4 Project list",
-      "done": false,
+      "done": true,
       "track": "Native",
       "description": "Rows, filters, tags and adding a project."
     },
