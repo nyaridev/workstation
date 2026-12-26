@@ -260,7 +260,7 @@
     },
     {
       "name": "N7 Installers and updates",
-      "done": false,
+      "done": true,
       "track": "Native",
       "description": "Installers for every system, signed with the same key."
     },

@@ -13,7 +13,11 @@ use crate::config::INSTALLED;
 
 // ── Constants ─────────────────────────────
 /// The entry's name. On Windows every version used this one, so an upgrade replaces the entry instead of doubling it.
-const ENTRY: &str = if cfg!(windows) { "Workstation" } else { "workstation" };
+const ENTRY: &str = match option_env!("WORKSTATION_TEST_ID") {
+    Some(id) => id,
+    None if cfg!(windows) => "Workstation",
+    None => "workstation",
+};
 const WHAT: &str = if cfg!(windows) { "start with Windows" } else { "open at login" };
 
 // ── Public API ────────────────────────────

@@ -4,6 +4,7 @@
 pub mod git;
 pub mod kit;
 pub mod paths;
+pub mod release;
 pub mod scan;
 pub mod settings;
 pub mod start;

@@ -1,5 +1,5 @@
 // Sign a release: writes release.json (the version and each installer's SHA-512) and release.json.sig, the owner's
-// signature the app checks before it trusts an update (electron/core/release.ts). The release workflow runs it.
+// signature the app checks before it trusts an update (crates/workstation-core/src/release.rs). The release workflow runs it.
 // The key comes from SIGNING_KEY, the text of the minisign key file Tauri made for the first versions, and
 // SIGNING_KEY_PASSWORD, empty for a key without one.
 // Usage: node scripts/sign-release.mjs <folder with the installers>
@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // ── Constants ─────────────────────────────
-/** What an update can be: the names electron-builder.yml gives the installers. */
+/** What a release holds: the installers' names, as the release workflow gives them. */
 const INSTALLER = /\.(exe|dmg|zip|AppImage|deb)$/;
 /** An Ed25519 key in PKCS #8 is these bytes, then its 32-byte seed. */
 const PKCS8 = Buffer.from("302e020100300506032b657004220420", "hex");
@@ -42,13 +42,13 @@ export function readKey(text, password = "") {
   }
   const [seed, stored] = [keys.subarray(8, 40), keys.subarray(40, 72)];
   const key = createPrivateKey({ key: Buffer.concat([PKCS8, seed]), format: "der", type: "pkcs8" });
-  if (publicText(key) !== stored.toString("base64")) throw new Error("the key's password is wrong");
+  if (publicText(key) !== stored.toString("hex")) throw new Error("the key's password is wrong");
   return key;
 }
 
-/** The public half of `key`, as electron/core/release.ts writes it. */
+/** The public half of `key`, as crates/workstation-core/src/release.rs writes it. */
 export function publicText(key) {
-  return Buffer.from(createPublicKey(key).export({ format: "jwk" }).x, "base64url").toString("base64");
+  return Buffer.from(createPublicKey(key).export({ format: "jwk" }).x, "base64url").toString("hex");
 }
 
 /** The text of release.json for the installers in `folder`, and its signature. */
@@ -58,7 +58,7 @@ export function signRelease(folder, version, key) {
   const hash = (name) =>
     createHash("sha512")
       .update(readFileSync(join(folder, name)))
-      .digest("base64");
+      .digest("hex");
   const files = Object.fromEntries(names.sort().map((name) => [name, hash(name)]));
   const body = `${JSON.stringify({ version, files }, null, 2)}\n`;
   return { body, signature: `${sign(null, Buffer.from(body), key).toString("base64")}\n`, names };
@@ -71,10 +71,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   if (!folder || !SIGNING_KEY) throw new Error("Usage: SIGNING_KEY=… node scripts/sign-release.mjs <folder>");
   const repo = join(import.meta.dirname, "..");
   const key = readKey(SIGNING_KEY, SIGNING_KEY_PASSWORD);
-  const [, trusted] = /OWNER_KEY = "([^"]+)"/.exec(readFileSync(join(repo, "electron/core/release.ts"), "utf8"));
+  const source = readFileSync(join(repo, "crates/workstation-core/src/release.rs"), "utf8");
+  const [, trusted] = /None => "([0-9a-f]{64})"/.exec(source);
   // Every copy of the app would refuse a release signed by another key.
-  if (publicText(key) !== trusted) throw new Error("this key isn't the one the app trusts (electron/core/release.ts)");
-  const { version } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+  if (publicText(key) !== trusted)
+    throw new Error("this key isn't the one the app trusts (crates/workstation-core/src/release.rs)");
+  const [, version] = /^version = "([^"]+)"/m.exec(readFileSync(join(repo, "Cargo.toml"), "utf8"));
   const { body, signature, names } = signRelease(folder, version, key);
   writeFileSync(join(folder, "release.json"), body);
   writeFileSync(join(folder, "release.json.sig"), signature);

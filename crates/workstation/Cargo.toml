@@ -16,3 +16,12 @@ iro-ui.workspace = true
 rune.workspace = true
 serde_json.workspace = true
 workstation-core.workspace = true
+
+# What `rune bundle` calls the Mac and Linux packages (.github/workflows/release.yml).
+[package.metadata.rune.bundle]
+name = "Workstation"
+id = "com.nyaridev.workstation"
+copyright = "Copyright © 2026 nyaridev"
+
+[build-dependencies]
+rune-update = { workspace = true, features = ["win-resources"] }

@@ -11,34 +11,89 @@ on:
 permissions:
   contents: read
 
+env:
+  VERSION: ${{ github.ref_name }}
+
 jobs:
-  build:
-    strategy:
-      matrix:
-        os: [windows-latest, macos-latest, ubuntu-22.04]
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm package
+      - run: rustup toolchain install
+      - run: .\build.bat
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.os }}
+          name: windows
           if-no-files-found: error
-          path: |
-            release/Workstation-*
-            release/latest*.yml
+          path: release/Workstation-*
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: cargo build --locked --release --features installed --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - name: One program for both kinds of Mac
+        run: >
+          lipo -create -output target/workstation
+          target/aarch64-apple-darwin/release/workstation target/x86_64-apple-darwin/release/workstation
+      - uses: ./.github/actions/rune
+      # No Apple certificate: signed with none ("ad hoc"), which Apple silicon needs to start it at all.
+      - run: >
+          rune bundle --package workstation --bin-path target/workstation --icon build/icon.icns --out-dir target/bundle
+          --category public.app-category.developer-tools --format dmg --sign-identity -
+      - run: mkdir release && mv target/bundle/*.dmg "release/Workstation-${VERSION#v}-mac.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          if-no-files-found: error
+          path: release/Workstation-*
+
+  linux:
+    # The oldest Ubuntu GitHub has: a program built on it runs on newer systems, not the other way round.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev
+      - run: cargo build --locked --release --features installed
+      - uses: ./.github/actions/rune
+      # The tool and the starter it puts in every AppImage, each held to the hash of the version that was looked at.
+      - name: Get appimagetool
+        run: |
+          mkdir -p target/tools && cd target/tools
+          from=https://github.com/AppImage
+          curl -fsSLO "$from/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage"
+          curl -fsSLO "$from/type2-runtime/releases/download/20251108/runtime-x86_64"
+          sha256sum -c - <<'END'
+          ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool-x86_64.AppImage
+          2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime-x86_64
+          END
+          chmod +x appimagetool-x86_64.AppImage
+      # `--copyright` is what the .deb names as its maintainer.
+      - run: >
+          rune bundle --package workstation --bin-path target/release/workstation --icon build/icon.png
+          --out-dir target/bundle --category Development --format deb,appimage
+          --copyright "nyaridev <nyaridev@users.noreply.github.com>"
+          --appimagetool "$PWD/target/tools/appimagetool-x86_64.AppImage"
+          --appimage-runtime-file "$PWD/target/tools/runtime-x86_64"
+        env:
+          # The runner has no FUSE, which the tool would mount itself with.
+          APPIMAGE_EXTRACT_AND_RUN: 1
+      - run: |
+          mkdir release
+          mv target/bundle/*.deb "release/Workstation-${VERSION#v}-linux.deb"
+          mv target/bundle/*.AppImage "release/Workstation-${VERSION#v}-linux.AppImage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          if-no-files-found: error
+          path: release/Workstation-*
 
   # Apart from the builds, so the key never meets a dependency's code.
   publish:
-    needs: build
+    needs: [windows, macos, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -51,8 +106,8 @@ jobs:
         with:
           path: release
           merge-multiple: true
-      - name: The tag is package.json's version
-        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - name: The tag is Cargo.toml's version
+        run: grep -qx "version = \"${VERSION#v}\"" Cargo.toml
       - run: node scripts/sign-release.mjs release
         env:
           SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}

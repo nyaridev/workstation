@@ -6,8 +6,12 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 
 // ── Constants ─────────────────────────────
-/// The app's id, which also names its config folder. Every version used the same one, so settings carry over.
-pub const ID: &str = "com.nyaridev.workstation";
+/// The app's id, which also names its config folder. Every version used the same one, so settings carry over. A build for
+/// trying the installer takes another, to stay apart from the user's own copy.
+pub const ID: &str = match option_env!("WORKSTATION_TEST_ID") {
+    Some(id) => id,
+    None => "com.nyaridev.workstation",
+};
 /// A build made for an installer (the `installed` feature). Any other never updates or touches what starts with the
 /// system.
 pub const INSTALLED: bool = cfg!(feature = "installed");

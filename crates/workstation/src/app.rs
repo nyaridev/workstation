@@ -6,8 +6,10 @@ use std::path::PathBuf;
 
 use iro_ui::rune::{AppHandle, Tx, task};
 use iro_ui::{Toast, ToastTone, Toasts};
+use workstation_core::release;
 use workstation_core::settings::{Settings, Theme};
 
+use crate::config;
 use crate::system::start;
 use crate::{history, milestones, panels, preferences, projects, settings, update, workstations};
 
@@ -88,6 +90,11 @@ impl Jobs {
         }
     }
 
+    /// The window, for work that reports how far it is; `None` on made-up data.
+    pub fn window(&self) -> Option<AppHandle<App>> {
+        self.0.as_ref().map(|live| live.window.clone())
+    }
+
     /// What another thread calls to have `then` run on the UI thread, as often as it likes.
     pub fn reporter(&self, then: fn(&mut App, &mut Tx)) -> impl Fn() + Send + 'static {
         let live = self.0.clone();
@@ -122,6 +129,9 @@ impl App {
     /// Reads everything the window opens with.
     pub fn start(&mut self, _: &mut Tx) {
         workstations::load(self);
+        self.update.can_update = config::INSTALLED;
+        self.update.by_hand = release::by_hand();
+        self.jobs.run("clean up", |config| release::clean(&update::folder(&config)), |_, _, _| {});
         self.jobs.run(
             "start entry",
             |config| start::restore(&config),
@@ -164,5 +174,6 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
     preferences::poll(s, tx);
     panels::poll(s, now, tx);
     let toasts = s.toasts.poll(now, tx);
+    update::poll(s, now, tx);
     projects::poll(s, now, tx) | history::poll(s, now, tx) | toasts
 }

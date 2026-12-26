@@ -1,10 +1,22 @@
-//! Update: what the app's own updater knows. The notice under the header and Settings → About show it.
+//! Update: the app's own updates from its GitHub releases. It checks after the start and every 6 hours while "Check for
+//! updates" is on, and when the user asks; installing runs only on the user's click. The notice under the header and
+//! Settings → About show where it stands.
 
 // ── Imports ───────────────────────────────
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use iro_ui::rune::Tx;
 use iro_ui::{Button, Size, Variant};
+use workstation_core::release::{self, Release};
 
 use crate::app::App;
 use crate::when;
+
+// ── Constants ─────────────────────────────
+/// The first check waits for the window to settle, in seconds.
+const FIRST: f64 = 10.0;
+const EVERY: f64 = 6.0 * 60.0 * 60.0;
 
 // ── Types ─────────────────────────────────
 /// What the updater is doing.
@@ -31,6 +43,10 @@ pub struct State {
     pub by_hand: bool,
     /// When the last check finished, in Unix seconds.
     pub checked_at: Option<u64>,
+    /// The newer release as it was signed, to download it by.
+    release: Option<Release>,
+    /// When the next check is due on the app's clock.
+    next: Option<f64>,
     /// The version the user put off with "Later", until the next start.
     pub put_off: Option<String>,
 }
@@ -45,6 +61,8 @@ impl Default for State {
             can_update: false,
             by_hand: false,
             checked_at: None,
+            release: None,
+            next: None,
             put_off: None,
         }
     }
@@ -93,9 +111,86 @@ impl State {
 }
 
 // ── Public API ────────────────────────────
-/// Looks for a newer version now.
+/// Where a downloaded installer waits, in the app's own folder.
+pub fn folder(config: &Path) -> PathBuf {
+    config.join("update")
+}
+
+/// Looks for a newer version, unless this build can't update or the updater is busy.
 pub fn check(s: &mut App) {
-    s.update.step = Some(Step::Checking);
+    if !s.update.can_update || s.update.step.is_some() {
+        return;
+    }
+    (s.update.step, s.update.error) = (Some(Step::Checking), None);
+    let current = s.update.current.clone();
+    s.jobs.run(
+        "check for updates",
+        move |_| release::check(&current),
+        |s, found, _| {
+            s.update.step = None;
+            let (release, error) = match found {
+                Ok(release) => (release, None),
+                Err(error) => (None, Some(error)),
+            };
+            if error.is_none() {
+                s.update.checked_at = Some(when::now() as u64);
+            }
+            s.update.latest = release.as_ref().map(|release| release.version.clone());
+            (s.update.release, s.update.error) = (release, error);
+        },
+    );
+}
+
+/// Checks after the start and every 6 hours while "Check for updates" is on.
+pub fn poll(s: &mut App, now: f64, tx: &mut Tx) {
+    if !s.update.can_update || s.jobs.window().is_none() {
+        return;
+    }
+    let next = *s.update.next.get_or_insert(now + FIRST);
+    if now >= next {
+        s.update.next = Some(now + EVERY);
+        if s.settings.preferences.check_for_updates {
+            check(s);
+        }
+    }
+    tx.wake_after(Duration::from_secs_f64((s.update.next.unwrap_or(next) - now).max(0.0)));
+}
+
+/// Downloads the release a check found, starts its installer and quits, so it can take this version's place; opens the
+/// download page where the app can't replace itself.
+fn install(s: &mut App, tx: &mut Tx) {
+    if s.update.by_hand {
+        if let Err(error) = tx.open_url(&release::page()) {
+            s.update.error = Some(format!("Couldn't open the download page: {error}"));
+        }
+        return;
+    }
+    let Some((release, window)) = s.update.release.clone().zip(s.jobs.window()) else { return };
+    if s.update.step.is_some() {
+        return;
+    }
+    (s.update.step, s.update.error) = (Some(Step::Downloading(None)), None);
+    let work = move |config: PathBuf| {
+        let (mut told, shown) = (0, window.clone());
+        let report = move |done: f32| {
+            let percent = (done * 100.0) as u32;
+            if percent > told {
+                told = percent;
+                shown.update(move |s, _| s.update.step = Some(Step::Downloading(Some(percent as f32 / 100.0))));
+            }
+        };
+        let file = release::download(&release, &folder(&config), report)?;
+        window.update(|s, _| s.update.step = Some(Step::Installing));
+        release::install(&file)
+    };
+    s.jobs.run("update", work, |s, installed, tx| {
+        match installed {
+            // On Windows the installer opens the new version; an AppImage is in place already.
+            Ok(()) if cfg!(windows) => tx.quit(),
+            Ok(()) => tx.relaunch(),
+            Err(error) => (s.update.step, s.update.error) = (None, Some(error)),
+        }
+    });
 }
 
 /// The button that installs the newer version, or opens its page where the app can't replace itself.
@@ -106,6 +201,7 @@ pub fn install_button(state: &State) -> Button {
         .variant(Variant::Primary)
         .loading(state.busy())
         .disabled(state.step.is_some())
+        .on_press(install)
 }
 
 #[cfg(test)]

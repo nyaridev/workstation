@@ -47,6 +47,9 @@ fn frame_for(look: &Look) -> Frame {
 
 fn main() {
     rune::set_app_id(config::ID);
+    // The icon `build.rs` puts in the program.
+    #[cfg(windows)]
+    rune::set_app_icon_resource(1);
     // A second start brings the running copy forward and ends here.
     if !rune::is_headless() && !rune::single_instance(&config::instance()) {
         return;

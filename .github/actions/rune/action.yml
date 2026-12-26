@@ -1,0 +1,10 @@
+# Installs Rune's `rune bundle`, which makes the Mac and Linux packages, at the revision Cargo.toml names.
+name: Install the rune command
+description: Rune's packager, at the app's own Rune revision
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        rev=$(sed -n 's/^rune = .* rev = "\([0-9a-f]*\)".*/\1/p' Cargo.toml)
+        cargo install --locked --git https://github.com/anomalyco/rune --rev "$rev" rune-cli

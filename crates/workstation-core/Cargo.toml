@@ -10,5 +10,6 @@ rust-version.workspace = true
 [dependencies]
 include_dir.workspace = true
 notify-debouncer-full.workspace = true
+rune-update = { workspace = true, features = ["net", "ed25519"] }
 serde.workspace = true
 serde_json.workspace = true
