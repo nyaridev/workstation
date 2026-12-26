@@ -195,7 +195,8 @@ impl<'a> Line<'a> {
         } else if let Some(width) = remote {
             cells = cells.child(last.w(width).justify_end());
         }
-        let text = col().grow(1.0).flex_basis(0.0).min_w(0.0).gap(2.0).child(cells).children(self.below);
+        let below = (!self.below.is_empty()).then(|| col().items_start().children(self.below));
+        let text = col().grow(1.0).flex_basis(0.0).min_w(0.0).gap(2.0).child(cells).children(below);
         let content = row()
             .grow(1.0)
             .flex_basis(0.0)

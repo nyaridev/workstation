@@ -1,7 +1,7 @@
 //! Projects: the open workstation's project list. This file holds what the list knows and how it's read; the rest of the
 //! folder draws it.
 
-mod badges;
+pub mod badges;
 mod fields;
 pub mod filter;
 mod filters;

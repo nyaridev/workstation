@@ -6,7 +6,7 @@ mod header;
 mod notice;
 
 // ── Imports ───────────────────────────────
-use iro_ui::rune::{Cx, El, ScrollSpec, col, row, text};
+use iro_ui::rune::{Cx, El, ScrollSpec, col, row};
 use iro_ui::style::Look;
 use iro_ui::{Backdrop, BannerTone, Button, EmptyState, ProgressBar, Size, Spinner, Toaster, Variant, icons};
 
@@ -16,8 +16,8 @@ pub use notice::Notice;
 
 use crate::app::{App, View};
 use crate::theme::{self, plain, px, words};
-use crate::update::Step;
-use crate::{projects, workstations};
+use crate::update::{Step, install_button};
+use crate::{history, milestones, projects, settings, workstations};
 
 // ── Private helpers ───────────────────────
 /// The last error, with an offer to set the folder up when it wasn't a workstation, or the last notice.
@@ -51,13 +51,7 @@ fn update(s: &App, look: &Look) -> Option<El> {
         let error = error.map(|e| words(c, e, "--iro-text-sm", "--iro-danger").wrap().selectable(true));
         row().flex_wrap().gaps(gaps.0, gaps.1).items_center().child(line).children(error)
     });
-    let install = Button::new(if state.by_hand { "Download" } else { "Update and restart" })
-        .key("install-update")
-        .size(Size::Sm)
-        .variant(Variant::Primary)
-        .loading(state.busy())
-        .disabled(state.step.is_some());
-    let mut actions = vec![install];
+    let mut actions = vec![install_button(state)];
     if !state.busy() {
         let later = Button::new("Later").key("later").size(Size::Sm).variant(Variant::Ghost);
         actions.push(later.on_press(|s: &mut App| s.update.put_off = s.update.latest.clone()));
@@ -121,14 +115,17 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
     } else if s.workstations.current().is_none() {
         window.children(update(s, &look)).child(first_run(s, &look))
     } else {
-        let settings = s.view == View::Settings;
+        let in_settings = s.view == View::Settings;
         // Hidden, not gone, while Settings shows, so coming back finds it scrolled as it was.
-        let list = projects::view(s, cx, &look, &mut layer).hidden(settings);
-        let page = settings.then(|| center(&look, text("Settings")));
+        let list = projects::view(s, cx, &look, &mut layer).hidden(in_settings);
+        let page = in_settings.then(|| settings::view(s, &look, &mut layer));
         window.children(update(s, &look)).children(status(s, &look)).child(list).children(page)
     };
 
+    history::view(s, &look, &mut layer);
+    milestones::view(s, &look, &mut layer);
     projects::dialogs(s, &look, &mut layer);
+    settings::dialogs(s, &look, &mut layer);
     setup_dialog(s, &look, &mut layer);
     Toaster::new("toasts", &s.toasts).on_change(|s: &mut App| &mut s.toasts, |_, _, _| {}).build(&*look, &mut layer);
     iro_ui::root(&look, window, layer)

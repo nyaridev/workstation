@@ -248,7 +248,7 @@
     },
     {
       "name": "N5 Panels and Settings",
-      "done": false,
+      "done": true,
       "track": "Native",
       "description": "Git history, milestones and the settings tabs."
     },

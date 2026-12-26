@@ -1,6 +1,8 @@
 //! The made-up projects and their git statuses, covering every flag and a few kinds.
 
-use workstation_core::git::Status;
+use std::collections::HashMap;
+
+use workstation_core::git::{Change, Commit, FileDiff, Overview, Status};
 use workstation_core::scan::{Folder, Milestone, Project, Step};
 
 use crate::projects::filter::Statuses;
@@ -185,4 +187,34 @@ pub fn statuses() -> Statuses {
     ]
     .map(|(path, status)| (path.to_string(), status))
     .into()
+}
+
+/// A git overview with enough files and commits that both lists page.
+pub fn overview() -> (Option<Overview>, HashMap<String, FileDiff>, Option<Vec<Commit>>) {
+    let change = |code: &str, path: String| Change { code: code.into(), path };
+    let mut changes = vec![change(" M", "src/app/App.tsx".into()), change("??", "docs/notes.md".into())];
+    changes.extend((1..=22).map(|i| change("??", format!("assets/tiles/tile-{i}.png"))));
+    let diff = "@@ -12,4 +12,5 @@ export function App() {\n   const [view, setView] = useState(\"home\");\n-  const \
+                drag = frame === \"custom\";\n+  const drag = frame !== \"native\";\n+  const mac = frame === \
+                \"overlay\";\n   return (";
+    let diff = FileDiff { path: changes[0].path.clone(), added: Some(2), removed: Some(1), diff: Some(diff.into()) };
+    let commit = |i: usize| Commit {
+        hash: format!("{i:040}"),
+        short: format!("aaaaaa{}", i % 10),
+        subject: ["Open a git overview from a repo's row", "Totals for homes and suites", "Suites open to their repos"]
+            [i % 3]
+            .into(),
+        author: "Nari".into(),
+        date: format!("2026-11-{:02}T12:00:00+01:00", 28 - i),
+        unpushed: i < 2,
+    };
+    let overview = Overview {
+        branch: "main".into(),
+        upstream: Some("origin/main".into()),
+        behind: Some(1),
+        unpushed: 2,
+        changes,
+        commits: 45,
+    };
+    (Some(overview), HashMap::from([(diff.path.clone(), diff)]), Some((0..20).map(commit).collect()))
 }

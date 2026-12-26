@@ -9,9 +9,9 @@ use workstation_core::scan::Scan;
 use workstation_core::settings::{Settings, Theme};
 use workstation_core::workstations::{Entry, Listing};
 
-use crate::app::{App, Frame, Jobs, Scene};
-use crate::projects;
+use crate::app::{App, Frame, Jobs, Scene, View};
 use crate::update::Step;
+use crate::{history, milestones, projects, settings, when};
 pub use made_up::{projects, statuses};
 
 // ── Constants ─────────────────────────────
@@ -77,6 +77,25 @@ pub const SCENES: &[Scene] = &[
         *s = app();
         projects::tag_dialog::open(s, "games/godot/swamp/");
     }),
+    ("history", |s| *s = overview()),
+    ("history-dark", |s| *s = dark(overview())),
+    ("commits", |s| {
+        *s = overview();
+        let panel = s.history.as_mut().expect("the panel");
+        panel.overview.as_mut().expect("an overview").changes.truncate(2);
+        panel.open.clear();
+    }),
+    ("milestones", |s| {
+        *s = app();
+        milestones::open(s, "games/godot/swamp/".into(), Some("Server".into()));
+    }),
+    ("settings", |s| *s = in_settings(settings::Page::Workstations)),
+    ("settings-app", |s| *s = in_settings(settings::Page::App)),
+    ("settings-dark", |s| *s = dark(in_settings(settings::Page::App))),
+    ("removing", |s| {
+        *s = in_settings(settings::Page::Workstations);
+        s.settings_page.removing = Some("D:/work".into());
+    }),
     ("register", |s| {
         *s = app();
         projects::register::open(s, "tools/rename/");
@@ -86,6 +105,25 @@ pub const SCENES: &[Scene] = &[
 // ── Private helpers ───────────────────────
 fn dark(mut s: App) -> App {
     s.settings.look.theme = Theme::Dark;
+    s
+}
+
+// The app's own git overview, its first file open.
+pub fn overview() -> App {
+    let mut s = app();
+    let mut panel = history::State::new("apps/desktop/workstation/".into(), "Workstation".into());
+    (panel.overview, panel.diffs, panel.commits) = made_up::overview();
+    panel.open = vec!["src/app/App.tsx".into()];
+    s.history = Some(panel);
+    s
+}
+
+fn in_settings(page: settings::Page) -> App {
+    let mut s = app();
+    s.view = View::Settings;
+    s.settings_page.page = page;
+    let update = &mut s.update;
+    (update.can_update, update.checked_at) = (true, Some(when::now() as u64 - 600));
     s
 }
 

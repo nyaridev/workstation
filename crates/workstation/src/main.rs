@@ -8,15 +8,18 @@ mod config;
 mod fake;
 mod history;
 mod milestones;
+mod panels;
 mod preferences;
 mod projects;
+mod settings;
 mod shell;
 mod theme;
 mod update;
+mod when;
 mod workstations;
 
 use iro_ui::rune::{self, AppSpec, Titlebar};
-use workstation_core::settings;
+use workstation_core::settings::{Look, Settings, load};
 
 use app::{App, Frame, Jobs};
 
@@ -32,7 +35,7 @@ const SCENES: &[app::Scene] = &[];
 
 // ── Private helpers ───────────────────────
 // The frame for this system: its own when the look asks for it, else overlay on macOS and custom elsewhere.
-fn frame_for(look: &settings::Look) -> Frame {
+fn frame_for(look: &Look) -> Frame {
     match look.native_frame {
         true => Frame::Native,
         false if cfg!(target_os = "macos") => Frame::Overlay,
@@ -43,7 +46,7 @@ fn frame_for(look: &settings::Look) -> Frame {
 fn main() {
     rune::set_app_id(config::ID);
     let config = config::dir();
-    let settings = if rune::is_headless() { settings::Settings::default() } else { settings::load(&config) };
+    let settings = if rune::is_headless() { Settings::default() } else { load(&config) };
     let frame = frame_for(&settings.look);
 
     let mut window = rune::App::new(AppSpec {

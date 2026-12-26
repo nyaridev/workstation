@@ -30,12 +30,12 @@ fn a_home_opens_to_its_folders_and_folds_shut_again() {
     let game = "games/godot/swamp/game/-line";
     assert!(rt.find(game).is_none());
     rt.click("games/godot/swamp/-line");
-    let step = |rt: &mut Runtime<App>, from: u32| (from..from + 180).for_each(|i| drop(rt.frame(f64::from(i) / 60.0)));
+    let step = |rt: &mut Runtime<App>, from: u32| (from..from + 60).for_each(|i| _ = rt.frame(f64::from(i) / 20.0));
     step(&mut rt, 1);
     assert!(rt.find(game).is_some());
     assert!(rt.state.projects.folds.is_empty(), "the ink has settled");
     rt.click("games/godot/swamp/-line");
-    step(&mut rt, 181);
+    step(&mut rt, 61);
     assert!(rt.find(game).is_none());
 }
 

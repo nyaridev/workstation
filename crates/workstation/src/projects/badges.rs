@@ -35,13 +35,16 @@ pub fn status(within: &impl Within, status: &str) -> El {
     }
 }
 
+/// The branch checked out.
+pub fn branch(within: &impl Within, name: &str) -> El {
+    let icon = |l: &Looks| Glyph::new(&icons::BRANCH).size(12.0).build(&l.rest);
+    tooltip(marked(within, name, true, icon), "Branch")
+}
+
 /// What git says, or nothing for projects that aren't repos and hold none. Totals over the repos inside a suite or home
 /// come without a branch.
 pub fn git(within: &impl Within, git: &Status) -> Vec<El> {
-    let branch = (!git.branch.is_empty()).then(|| {
-        let icon = |l: &Looks| Glyph::new(&icons::BRANCH).size(12.0).build(&l.rest);
-        tooltip(marked(within, &git.branch, true, icon), "Branch")
-    });
+    let branch = (!git.branch.is_empty()).then(|| branch(within, &git.branch));
     let count =
         |n: usize, what: &str, tone| (n > 0).then(|| Badge::new(format!("{n} {what}")).tone(tone).build(within));
     let changed = count(git.uncommitted, "uncommitted", BadgeTone::Warning);

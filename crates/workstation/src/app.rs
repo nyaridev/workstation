@@ -6,9 +6,9 @@ use std::path::PathBuf;
 
 use iro_ui::rune::{AppHandle, Tx, task};
 use iro_ui::{Toast, ToastTone, Toasts};
-use workstation_core::settings::Settings;
+use workstation_core::settings::{Settings, Theme};
 
-use crate::{history, milestones, preferences, projects, update, workstations};
+use crate::{history, milestones, panels, preferences, projects, settings, update, workstations};
 
 // ── Types ─────────────────────────────────
 /// How the window is framed: `Custom` draws its own title bar, `Overlay` has macOS's buttons over the header,
@@ -42,6 +42,13 @@ pub struct App {
     pub projects: projects::State,
     pub history: Option<history::State>,
     pub milestones: Option<milestones::State>,
+    pub settings_page: settings::State,
+    /// The copy buttons showing their check.
+    pub copies: history::Copies,
+    /// A side panel just dragged to another width.
+    pub resized: Option<panels::Resized>,
+    /// The theme the system's own parts of the window have; `None` before the first poll.
+    pub painted: Option<Theme>,
     pub update: update::State,
     pub toasts: Toasts,
 }
@@ -102,14 +109,17 @@ impl App {
             projects: projects::State::default(),
             history: None,
             milestones: None,
+            settings_page: settings::State::default(),
+            copies: history::Copies::new(),
+            resized: None,
+            painted: None,
             update: update::State::default(),
             toasts: Toasts::default(),
         }
     }
 
     /// Reads everything the window opens with.
-    pub fn start(&mut self, tx: &mut Tx) {
-        preferences::apply_theme(self, tx);
+    pub fn start(&mut self, _: &mut Tx) {
         workstations::load(self);
     }
 
@@ -133,11 +143,14 @@ pub fn close(s: &mut App, tx: &mut Tx) {
 pub fn focused(s: &mut App, front: bool, _: &mut Tx) {
     if front {
         projects::refresh(s);
+        history::refresh(s);
     }
 }
 
 /// Runs after every event and whenever something's time is up; says whether the window changed.
 pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
+    preferences::poll(s, tx);
+    panels::poll(s, now, tx);
     let toasts = s.toasts.poll(now, tx);
-    projects::poll(s, now, tx) | toasts
+    projects::poll(s, now, tx) | history::poll(s, now, tx) | toasts
 }
