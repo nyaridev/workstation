@@ -15,7 +15,7 @@ people can share a PC.
   its place says where it is. A repo commits it; in someone else's repo, `.git/info/exclude` keeps it out.
 - **The app finds them by walking** 4 folder levels below the root, 5 under `archive/`. That covers the deepest place a
   project sits (`frameworks/<suite>/<group>/<repo>/`) without reading whole repos, caches or asset trees.
-- **Place rules** (`electron/core/scan/layout.ts`) say where projects belong, so a project folder without a file is
+- **Place rules** (`crates/workstation-core/src/scan/layout.rs`) say where projects belong, so a project folder without a file is
   flagged instead of missed. Nothing under `archive/` is flagged.
 - **A file that can't be read is reported,** with its line, and never overwritten. Writing keeps the keys the app
   doesn't know.

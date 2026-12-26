@@ -1,8 +1,8 @@
 # Manual check
 
-What `pnpm check` and `pnpm smoke` can't cover: how the window looks and feels, the system's folder dialog, Explorer,
-and the installer. Run it before a release, and after a change to the part it covers. Use the real app (`pnpm start`, or
-the installer `build.bat` puts in `release\`), not `pnpm dev`.
+What `scripts/check.py` and `scripts/smoke.py` can't cover: how the window looks and feels, the system's folder dialog,
+Explorer, and the installer. Run it before a release, and after a change to the part it covers. Use the real app
+(`cargo run --release`, or the installer `build.bat` puts in `release\`).
 
 Use a **throwaway workstation** for everything that writes (an empty folder like `C:/Temp/ws-test`), and your real one
 only for the read-only parts. The app's own list lives in `%APPDATA%\com.nyaridev.workstation\workstations.json`;
@@ -145,12 +145,12 @@ move that file away to see the first run again.
       settings) stays.
 - [ ] macOS (the release's `.dmg`): the window buttons sit over the header's left end, the header drags the window,
       and the menu-bar icon works. Linux (the `.AppImage`): the header draws its own buttons and the tray icon shows.
-      On both, "Open at login" starts the app hidden after signing in again.
+      On Linux, "Open at login" starts the app hidden after signing in again; on macOS its window opens.
 
 ## 8. Updates
 
 Needs a published release newer than the installed one: install the older version's installer, then publish the newer
-release. A development run (`pnpm start`) never checks.
+release. A development run (`cargo run`) never checks.
 
 - [ ] About 10 seconds after start, a banner under the header says `Workstation <newer> is out. You have <older>.`
       Without a network connection there's no banner; Settings → App → About shows the error in one line.
@@ -162,7 +162,7 @@ release. A development run (`pnpm start`) never checks.
 
 ## 9. Tray and starting with the system
 
-The tray and closing work in `pnpm start`; the start entry and the installer's box need an installed build.
+The tray and closing work in `cargo run`; the start entry and the installer's box need an installed build.
 
 - [ ] The tray shows Workstation's icon with the tooltip "Workstation". A left click shows the window; the right-click
       menu has Open Workstation and Quit Workstation, and Quit ends the app.
@@ -173,7 +173,7 @@ The tray and closing work in `pnpm start`; the start entry and the installer's b
       older version. Install with it checked: Settings → App → About shows "Start with Windows" on, and Task Manager →
       Startup apps lists Workstation.
 - [ ] Sign out and in: Workstation starts hidden in the tray (minimized when "Close to tray" is off), and Task
-      Manager shows it at 0% GPU, before and after opening it and closing it to the tray again.
+      Manager shows it at 0% CPU and GPU, before and after opening it and closing it to the tray again.
 - [ ] Turn "Start with Windows" off: the Startup apps entry goes. Uninstalling removes it too.
 
 ## Kit upgrades

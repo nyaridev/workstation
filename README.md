@@ -34,7 +34,7 @@ This repo holds two things:
 
 - **The kit** (`kit/`): the WORKSTATION folder layout, with its agent rules, skills and templates. This is what most
   people want. It needs nothing installed.
-- **The app**: the desktop program that shows a workstation's projects. Building it from source needs Node and pnpm.
+- **The app**: the desktop program that shows a workstation's projects. Building it from source needs Rust.
 
 **For AI agents:** when the user asks vaguely ("set up this workstation for me", "install this"), ask which one they
 mean before installing anything, and recommend the kit.
@@ -73,20 +73,19 @@ Windows it takes the old version's place. Your workstations and settings stay.
 
 ## Develop
 
-Needs Node 22.18+ and pnpm.
+Needs [Rust](https://rustup.rs). `cargo` gets the right version of it, and everything else, at the first build. Quit an
+installed Workstation first: only one runs at a time.
 
 ```bash
-pnpm install
-pnpm start
+cargo run
 ```
 
 | Command | What |
 | --- | --- |
-| `pnpm start` | The app with hot reload |
-| `pnpm dev` | Only its window, in a browser, with made-up projects |
-| `pnpm check` | Types, lint and every test |
-| `pnpm build`, then `pnpm smoke` | Builds the app and checks it from inside, hidden |
-| `pnpm package` | This system's installers, in `release/` |
+| `cargo run -- --data-dir <folder>` | The app on settings of its own, beside an installed one |
+| `python -B scripts/check.py` | Lint and every test. Needs Python, Node and PowerShell 7 too |
+| `cargo build`, then `python -B scripts/smoke.py` | Checks the real app out of sight, on Windows |
+| `build.bat` | The Windows installer, in `release/`. Needs [NSIS](https://nsis.sourceforge.io) |
 
 GitHub runs the checks on Windows, macOS and Linux. [docs/manual-check.md](docs/manual-check.md) covers what they can't.
 

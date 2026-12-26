@@ -6,8 +6,8 @@
 ## Context
 
 The app ships for Windows, macOS and Linux from its public GitHub repo, and updates itself. It has no Windows or Apple
-certificate. electron-updater then trusts whatever the release says, so anyone who could write to the releases could
-send every user a program of their own.
+certificate, so nothing on the user's computer can tell a real installer from another one. Anyone who could write to the
+releases could send every user a program of their own.
 
 ## Decision
 
@@ -25,6 +25,8 @@ send every user a program of their own.
 
 ## Options considered
 
+- **Rune's own updater:** also signed, but in a format of its own, and on Windows it needs Rune's installer, which can't
+  ask about starting with Windows or replace the Tauri versions. The app uses its HTTPS client and signature check.
 - **Trust GitHub alone:** nothing to sign, and nothing left once an account or token leaks.
 - **Buy certificates:** also removes the systems' warnings, for a yearly price. The signature check stays useful then.
 - **Teach one last Tauri version to install 2.0.0:** saves one download, for a release nobody needs afterwards.

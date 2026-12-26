@@ -1,7 +1,7 @@
 """Smoke test: runs the real app on a made-up workstation and checks what unit tests can't: the window opens, a second
-start brings back the running copy, closing keeps it in the tray or ends it as the settings say, starting at sign-in stays
-out of the way. It runs on a desktop of its own, so nothing shows on the screen or takes
-the focus, and never touches the user's settings. Windows only.
+start brings back the running copy, closing keeps it in the tray or ends it as the settings say, and starting at sign-in
+stays out of the way. It runs on a desktop of its own, so nothing shows on the screen or takes the focus, and never
+touches the user's settings. Windows only.
 
 Usage: python -B scripts/smoke.py [path to workstation.exe]   (default: the debug build)
 """

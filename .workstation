@@ -1,7 +1,7 @@
 {
   "name": "Workstation",
   "kind": "app",
-  "stack": ["Electron", "TypeScript", "React", "iro-ui"],
+  "stack": ["Rust", "Rune", "iro-ui"],
   "owner": "nyaridev",
   "status": "released",
   "description": "Overseer for WORKSTATION folders: lists and tags projects, watches for changes, switches workstations, ships a starter kit.",
