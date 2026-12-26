@@ -254,7 +254,7 @@
     },
     {
       "name": "N6 Runs in the background",
-      "done": false,
+      "done": true,
       "track": "Native",
       "description": "Tray, one copy, start with the system, live updates."
     },

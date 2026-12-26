@@ -1,12 +1,16 @@
-//! Config: where the app keeps its settings and the workstation list.
+//! Config: where the app keeps its settings and the workstation list, and whether this is an installed build.
 
 // ── Imports ───────────────────────────────
 use std::env;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 
 // ── Constants ─────────────────────────────
 /// The app's id, which also names its config folder. Every version used the same one, so settings carry over.
 pub const ID: &str = "com.nyaridev.workstation";
+/// A build made for an installer (the `installed` feature). Any other never updates or touches what starts with the
+/// system.
+pub const INSTALLED: bool = cfg!(feature = "installed");
 /// Keeps the settings in another folder, for tests: `--data-dir C:/path/to/folder`.
 const DATA_DIR: &str = "--data-dir";
 
@@ -24,11 +28,35 @@ fn app_data() -> Option<PathBuf> {
     }
 }
 
+fn asked() -> Option<PathBuf> {
+    env::args_os().skip_while(|arg| arg != DATA_DIR).nth(1).map(PathBuf::from)
+}
+
 // ── Public API ────────────────────────────
 /// The folder with `settings.json` and `workstations.json`.
 pub fn dir() -> PathBuf {
-    let mut args = env::args_os().skip_while(|arg| arg != DATA_DIR).skip(1);
-    let asked = args.next().map(PathBuf::from);
     // Without a home there's nowhere of the user's own to save; the folder of this run at least works.
-    asked.or_else(|| Some(app_data()?.join(ID))).unwrap_or_else(|| PathBuf::from(ID))
+    asked().or_else(|| Some(app_data()?.join(ID))).unwrap_or_else(|| PathBuf::from(ID))
+}
+
+/// Names the one copy that may run at a time: one for each data folder, so a test runs beside the user's own.
+pub fn instance() -> String {
+    let Some(folder) = asked() else { return ID.into() };
+    let mut hash = DefaultHasher::new();
+    folder.hash(&mut hash);
+    format!("{ID}.t{:x}", hash.finish())
+}
+
+/// The arguments meant for Rune (`--scene`, `--snap`…): all but the app's own.
+pub fn others() -> Vec<String> {
+    let mut args = env::args().skip(1);
+    let mut others = Vec::new();
+    while let Some(arg) = args.next() {
+        if arg == DATA_DIR {
+            args.next();
+        } else if arg != workstation_core::start::MINIMIZED {
+            others.push(arg);
+        }
+    }
+    others
 }

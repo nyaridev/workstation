@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+[features]
+# A build made for an installer: it updates itself and may start with the system.
+installed = []
+
 [dependencies]
 iro-ui.workspace = true
 rune.workspace = true

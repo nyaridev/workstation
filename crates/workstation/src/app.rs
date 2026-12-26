@@ -8,6 +8,7 @@ use iro_ui::rune::{AppHandle, Tx, task};
 use iro_ui::{Toast, ToastTone, Toasts};
 use workstation_core::settings::{Settings, Theme};
 
+use crate::system::start;
 use crate::{history, milestones, panels, preferences, projects, settings, update, workstations};
 
 // ── Types ─────────────────────────────────
@@ -121,6 +122,15 @@ impl App {
     /// Reads everything the window opens with.
     pub fn start(&mut self, _: &mut Tx) {
         workstations::load(self);
+        self.jobs.run(
+            "start entry",
+            |config| start::restore(&config),
+            |s, chosen, _| {
+                if let Some(preferences) = chosen {
+                    s.settings.preferences = preferences;
+                }
+            },
+        );
     }
 
     /// Says for a moment that something was done.
@@ -134,9 +144,11 @@ impl App {
     }
 }
 
-/// Closes the window; without "Close to tray" that ends the app.
-pub fn close(s: &mut App, tx: &mut Tx) {
-    if s.settings.preferences.close_to_tray { tx.close_window() } else { tx.quit() }
+/// The window closed, however it was: without "Close to tray" that ends the app.
+pub fn closed(s: &mut App, tx: &mut Tx) {
+    if !s.settings.preferences.close_to_tray {
+        tx.quit();
+    }
 }
 
 /// The window came to the front, or left it.

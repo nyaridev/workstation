@@ -243,7 +243,7 @@ pub fn bar(s: &App, look: &Look, groups: &[Group], layer: &mut Vec<El>) -> El {
             let fill = color(&look.root().child(fill), "background-color");
             chip = chip.fill(fill).hover_fill(fill).border(1.0, color(look, "--iro-line-strong"));
         }
-        chip
+        chip.key(format!("kind-chip-{words}"))
     });
     let kinds = row().w_full().flex_wrap().gap(gap).mt(px(look, "--iro-space-3")).label("Kind").children(kinds);
 
@@ -262,6 +262,7 @@ pub fn bar(s: &App, look: &Look, groups: &[Group], layer: &mut Vec<El>) -> El {
                 .selected(true)
                 .on_remove(remove, move |s: &mut App| set_filters(s, &off))
                 .build(look)
+                .key(format!("set-chip-{label}"))
         });
         let clear = Button::new("Clear filters").key("clear-filters").size(Size::Sm).variant(Variant::Ghost);
         let clear = clear.on_press(|s: &mut App| clear_filters(s)).build(look);

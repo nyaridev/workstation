@@ -15,7 +15,8 @@ pub use header::{HEIGHT, TRAFFIC_LIGHTS};
 pub use notice::Notice;
 
 use crate::app::{App, View};
-use crate::theme::{self, plain, px, words};
+use crate::system::edge;
+use crate::theme::{self, color, plain, px, words};
 use crate::update::{Step, install_button};
 use crate::{history, milestones, projects, settings, workstations};
 
@@ -30,9 +31,9 @@ fn status(s: &App, look: &Look) -> Option<El> {
             notice =
                 notice.actions([set_up.on_press(move |s: &mut App| s.workstations.pending_setup = Some(root.clone()))]);
         }
-        return Some(notice.build(look));
+        return Some(notice.build(look).key("error"));
     }
-    state.notice.as_ref().map(|line| Notice::new(BannerTone::Success, line).build(look))
+    state.notice.as_ref().map(|line| Notice::new(BannerTone::Success, line).build(look).key("notice"))
 }
 
 /// The newer version, its download or its error, and what to do about it; nothing until one is out, or once put off.
@@ -56,7 +57,7 @@ fn update(s: &App, look: &Look) -> Option<El> {
         let later = Button::new("Later").key("later").size(Size::Sm).variant(Variant::Ghost);
         actions.push(later.on_press(|s: &mut App| s.update.put_off = s.update.latest.clone()));
     }
-    Some(notice.actions(actions).build(look))
+    Some(notice.actions(actions).build(look).key("update"))
 }
 
 /// What fills the window when there's no view to show, in its middle.
@@ -103,6 +104,8 @@ fn setup_dialog(s: &App, look: &Look, layer: &mut Vec<El>) {
 /// The window's view.
 pub fn view(s: &App, cx: &mut Cx<App>) -> El {
     let look = theme::look(s, cx);
+    // The window's edge follows its background, light or dark.
+    edge::paint(color(&*look, "--iro-bg"));
     let mut layer = Vec::new();
     let backdrop = Backdrop::new();
     let backdrop = if s.settings.look.liquid_background { backdrop.liquid(&[]) } else { backdrop };
@@ -111,13 +114,13 @@ pub fn view(s: &App, cx: &mut Cx<App>) -> El {
     let mut window =
         col().w_full().h_full().child(backdrop.build(&look)).child(header::header(s, &look, cx.is_maximized(), width));
     window = if s.workstations.listing.is_none() {
-        window.child(center(&look, status(s, &look).unwrap_or_else(|| Spinner::new().build(&*look))))
+        window.child(center(&look, status(s, &look).unwrap_or_else(|| Spinner::new().build(&*look))).key("loading"))
     } else if s.workstations.current().is_none() {
-        window.children(update(s, &look)).child(first_run(s, &look))
+        window.children(update(s, &look)).child(first_run(s, &look).key("first-run"))
     } else {
         let in_settings = s.view == View::Settings;
         // Hidden, not gone, while Settings shows, so coming back finds it scrolled as it was.
-        let list = projects::view(s, cx, &look, &mut layer).hidden(in_settings);
+        let list = projects::view(s, cx, &look, &mut layer).hidden(in_settings).key("projects");
         let page = in_settings.then(|| settings::view(s, &look, &mut layer));
         window.children(update(s, &look)).children(status(s, &look)).child(list).children(page)
     };

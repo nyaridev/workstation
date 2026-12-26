@@ -6,7 +6,7 @@ use iro_ui::rune::{El, Icon, Tx, icon, row, text};
 use iro_ui::style::Look;
 use iro_ui::{IconButton, headless, icons, tooltip};
 
-use crate::app::{self, App, Frame, View};
+use crate::app::{App, Frame, View};
 use crate::theme::{color, face, px};
 
 // ── Constants ─────────────────────────────
@@ -90,7 +90,7 @@ pub fn header(s: &App, look: &Look, maximized: bool, width: f32) -> El {
             } else {
                 window_button(look, &MAXIMIZE, "Maximize", |_, tx| tx.toggle_maximized())
             })
-            .child(window_button(look, &icons::CLOSE, "Close", app::close));
+            .child(window_button(look, &icons::CLOSE, "Close", |_: &mut App, tx: &mut Tx| tx.close_window()));
     }
 
     let start = match s.frame {

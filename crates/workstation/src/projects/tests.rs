@@ -40,6 +40,16 @@ fn a_home_opens_to_its_folders_and_folds_shut_again() {
 }
 
 #[test]
+fn a_window_at_rest_stops_drawing() {
+    let mut s = fake::app();
+    s.settings.look.liquid_background = false;
+    let mut rt = window(s);
+    (1..40).for_each(|_| _ = rt.frame(0.1));
+    assert!(!rt.animating(), "something still moves");
+    assert_eq!(rt.next_wake(), None, "something still asks for a frame");
+}
+
+#[test]
 fn a_missing_file_opens_its_form_prefilled() {
     let mut rt = window(fake::app());
     rt.click_by_role("button", "Add .workstation…");

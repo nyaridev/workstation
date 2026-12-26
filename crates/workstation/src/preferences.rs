@@ -8,6 +8,7 @@ use iro_ui::rune::{ColorScheme, Tx};
 use workstation_core::settings::{self, Look, Preferences, Settings, Theme};
 
 use crate::app::App;
+use crate::system::start;
 
 // ── Private helpers ───────────────────────
 /// Shows `changed` and runs `save`.
@@ -49,5 +50,12 @@ pub fn set_look(s: &mut App, look: Look) {
 /// Changes how the app starts, closes and updates.
 pub fn set_preferences(s: &mut App, preferences: Preferences) {
     let changed = Settings { preferences: preferences.clone(), ..s.settings.clone() };
-    change(s, changed, move |config| settings::set_preferences(config, preferences));
+    let entry = (preferences.start_with_system != s.settings.preferences.start_with_system)
+        .then_some(preferences.start_with_system);
+    change(s, changed, move |config| {
+        if let Some(on) = entry {
+            start::sync(on)?;
+        }
+        settings::set_preferences(config, preferences)
+    });
 }

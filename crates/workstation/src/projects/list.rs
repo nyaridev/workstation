@@ -113,7 +113,7 @@ pub fn view(s: &App, cx: &Cx<App>, look: &Rc<Look>, layer: &mut Vec<El>) -> El {
     }
     let list = &s.projects;
     if list.scan.is_none() {
-        return center(look, Spinner::new().label("Scanning").build(&**look));
+        return center(look, Spinner::new().label("Scanning").build(&**look)).key("scanning");
     }
 
     let (width, _) = cx.window_size();
@@ -131,14 +131,20 @@ pub fn view(s: &App, cx: &Cx<App>, look: &Rc<Look>, layer: &mut Vec<El>) -> El {
 
     let mut inside = col().w_full().px(pad).pt(pad).pb(pad).gap(pad);
     inside = if cards.is_empty() { inside.child(nothing(s, look)) } else { inside.children(cards) };
-    col().w_full().grow(1.0).min_h(0.0).children(notices(s, look)).child(filters::bar(s, look, &groups, layer)).child(
-        col()
-            .w_full()
-            .grow(1.0)
-            .flex_basis(0.0)
-            .min_h(0.0)
-            .scroll(ScrollSpec::default())
-            .key("project-list")
-            .child(inside),
-    )
+    col()
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .child(col().w_full().children(notices(s, look)).key("notices"))
+        .child(filters::bar(s, look, &groups, layer).key("bar"))
+        .child(
+            col()
+                .w_full()
+                .grow(1.0)
+                .flex_basis(0.0)
+                .min_h(0.0)
+                .scroll(ScrollSpec::default())
+                .key("project-list")
+                .child(inside),
+        )
 }
