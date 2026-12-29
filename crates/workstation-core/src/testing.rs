@@ -35,6 +35,14 @@ impl Temp {
 }
 
 impl Temp {
+    /// Holds `<temp>/<rel>` as a virus scanner does: until it's dropped nobody else can read it, only replace it.
+    #[cfg(windows)]
+    pub fn hold(&self, rel: &str) -> fs::File {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_DELETE: u32 = 4;
+        fs::OpenOptions::new().read(true).share_mode(FILE_SHARE_DELETE).open(self.0.join(rel)).unwrap()
+    }
+
     /// Links `<temp>/<link>` to the folder `<temp>/<target>`: a junction on Windows, which needs no special rights.
     pub fn link(&self, target: &str, link: &str) {
         let (target, link) = (self.0.join(target), self.0.join(link));

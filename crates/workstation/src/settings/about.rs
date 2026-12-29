@@ -6,7 +6,7 @@ use iro_ui::rune::{El, col, row};
 use iro_ui::style::Look;
 use iro_ui::{Button, ProgressBar, Size, icons};
 
-use super::app_tab::preference;
+use super::app::preference;
 use super::rows::{card, setting};
 use crate::app::App;
 use crate::theme::{px, words};

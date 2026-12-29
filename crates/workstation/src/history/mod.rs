@@ -12,12 +12,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use iro_ui::Sheet;
 use iro_ui::rune::Tx;
 use workstation_core::git::{self, Commit, FileDiff, Overview};
 
 use crate::app::App;
-use crate::{panels, projects};
+use crate::projects;
 
 pub use diff_view::Copies;
 pub use overview::view;
@@ -39,7 +38,7 @@ pub struct State {
     pub commits: Option<Vec<Commit>>,
     /// How many of the files show.
     shown: usize,
-    loading_commits: bool,
+    pub loading_commits: bool,
     error: Option<String>,
     /// The files showing their diff, by path.
     pub open: Vec<String>,
@@ -67,8 +66,10 @@ fn read<T: Send + 'static>(
     let (Some(panel), Some(root)) = (&s.history, projects::root(s)) else { return };
     let (path, reading) = (panel.path.clone(), panel.reading);
     let work = move |_| work(&projects::repo_at(&root, &path)?);
-    s.jobs.run(name, work, move |s, answer, _| {
+    s.jobs.run(name, work, move |s, answer, tx| {
         let Some(panel) = s.history.as_mut().filter(|panel| panel.reading == reading) else { return };
+        // Rune shows at once what no click asked for, unless told to move.
+        tx.animated();
         match answer {
             Ok(answer) => done(s, answer),
             Err(error) => (panel.error, panel.loading_commits) = (Some(error), false),
@@ -153,19 +154,17 @@ fn more_files(s: &mut App) {
 /// Reads the next page of commits.
 fn more_commits(s: &mut App) {
     let Some(panel) = &mut s.history else { return };
-    let Some(have) = panel.commits.as_ref().map(Vec::len) else { return };
+    let Some(have) = panel.commits.as_ref().map(Vec::len).filter(|_| !panel.loading_commits) else { return };
     panel.loading_commits = true;
-    read(
-        s,
-        "git commits",
-        move |repo| Ok(git::commits(repo, have, PAGE)),
-        |s, page| {
-            if let Some(panel) = &mut s.history {
-                panel.loading_commits = false;
-                panel.commits.get_or_insert_default().extend(page);
-            }
-        },
-    );
+    read(s, "git commits", move |repo| Ok(git::commits(repo, have, PAGE)), add_commits);
+}
+
+/// Puts the next page under the commits already shown.
+pub fn add_commits(s: &mut App, page: Vec<Commit>) {
+    if let Some(panel) = &mut s.history {
+        panel.loading_commits = false;
+        panel.commits.get_or_insert_default().extend(page);
+    }
 }
 
 /// Stops waiting for a slow repo, and ends the copy buttons' checks; says whether the panel changed.
@@ -183,11 +182,6 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
         return copied;
     }
     panel.late = true;
+    tx.animated();
     true
-}
-
-/// The panel's frame: its place, width and close button.
-fn sheet<'a>(s: &App, title: &str) -> Sheet<'a> {
-    let sheet = Sheet::new("history", true).title(title).close_label("Close the git overview");
-    panels::resizable(sheet, s, "history", 560.0).on_close(|s: &mut App| s.history = None)
 }

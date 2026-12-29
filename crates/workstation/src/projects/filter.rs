@@ -3,8 +3,10 @@
 
 // ── Imports ───────────────────────────────
 use std::cmp::{Ordering, Reverse};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::sync::Arc;
 
+use crate::milestones::plan::is_left;
 use serde_json::{Value, json};
 use workstation_core::git::Status;
 use workstation_core::scan::Project;
@@ -26,6 +28,8 @@ const GROUPS: [(&[&str], &str); 10] = [
 const OTHER: &str = "Other";
 /// Archived projects always go to the last group.
 const ARCHIVE: &str = "Archive";
+/// The group pinned projects move to.
+pub const PINNED: &str = "Pinned";
 
 /// The value of a picker (kind, status, owner, stack) that lets everything through.
 pub const ANY: &str = "";
@@ -43,6 +47,22 @@ pub enum SortBy {
     #[default]
     Name,
     Edited,
+    Size,
+}
+
+impl SortBy {
+    pub fn name(self) -> &'static str {
+        match self {
+            SortBy::Name => "name",
+            SortBy::Edited => "edited",
+            SortBy::Size => "size",
+        }
+    }
+
+    /// The one with this name; by name for any other.
+    pub fn named(name: &str) -> SortBy {
+        [SortBy::Edited, SortBy::Size].into_iter().find(|sort| sort.name() == name).unwrap_or_default()
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -59,10 +79,12 @@ pub struct Filters {
     pub stack: String,
     /// Only repos with uncommitted changes or unpushed commits.
     pub changed: bool,
-    /// Only projects missing their `.workstation` ([`is_flagged`]).
+    /// Only projects whose `.workstation` is missing or incorrect ([`needs_attention`]).
     pub flagged: bool,
     /// Only projects with a milestone not done yet.
     pub planned: bool,
+    /// Leaves out finished projects ([`is_finished`]), unless a status is picked: that one shows whatever it is.
+    pub unfinished: bool,
     /// Not a filter: the order inside each group.
     pub sort: SortBy,
 }
@@ -71,7 +93,7 @@ pub struct Filters {
 #[derive(Clone, Debug)]
 pub struct Group<'a> {
     pub label: &'static str,
-    pub projects: Vec<&'a Project>,
+    pub projects: Vec<&'a Arc<Project>>,
 }
 
 // ── Private helpers ───────────────────────
@@ -95,18 +117,20 @@ fn chunks(text: &str) -> Vec<Result<u64, String>> {
     chunks.into_iter().map(|(digit, c)| if digit { c.parse().map_err(|_| c) } else { Err(c) }).collect()
 }
 
+/// The projects, which come by name, in that order or the one with the most in `by` first.
+fn ordered<'a>(projects: &'a [Arc<Project>], sort: SortBy, by: &HashMap<String, u64>) -> Vec<&'a Arc<Project>> {
+    let mut sorted: Vec<&Arc<Project>> = projects.iter().collect();
+    if sort != SortBy::Name {
+        sorted.sort_by_cached_key(|p| Reverse(by.get(&p.path)));
+    }
+    sorted
+}
+
 // ── Public API ────────────────────────────
 /// Orders names as people do: whatever their case, numbers by value.
 pub fn by_name(a: &str, b: &str) -> Ordering {
-    let order = |a: &Result<u64, String>, b: &Result<u64, String>| match (a, b) {
-        (Ok(a), Ok(b)) => a.cmp(b),
-        (Ok(_), Err(_)) => Ordering::Less,
-        (Err(_), Ok(_)) => Ordering::Greater,
-        (Err(a), Err(b)) => a.cmp(b),
-    };
-    let (left, right) = (chunks(a), chunks(b));
-    let first = left.iter().zip(&right).map(|(a, b)| order(a, b)).find(|o| o.is_ne());
-    first.unwrap_or_else(|| left.len().cmp(&right.len())).then_with(|| a.cmp(b))
+    // A number (`Ok`) comes before a text (`Err`).
+    chunks(a).cmp(&chunks(b)).then_with(|| a.cmp(b))
 }
 
 impl Filters {
@@ -121,10 +145,8 @@ impl Filters {
             "changed": self.changed,
             "flagged": self.flagged,
             "planned": self.planned,
-            "sort": match self.sort {
-                SortBy::Name => "name",
-                SortBy::Edited => "edited",
-            },
+            "unfinished": self.unfinished,
+            "sort": self.sort.name(),
         })
     }
 
@@ -145,13 +167,14 @@ impl Filters {
             changed: flag("changed"),
             flagged: flag("flagged"),
             planned: flag("planned"),
-            sort: if saved["sort"] == "edited" { SortBy::Edited } else { SortBy::Name },
+            unfinished: flag("unfinished"),
+            sort: SortBy::named(&text("sort")),
         }
     }
 
-    /// Nothing filtered, in the same order.
+    /// Nothing filtered, in the same order. Finished projects stay out: the eye beside the search says so.
     pub fn cleared(&self) -> Filters {
-        Filters { sort: self.sort, ..Filters::default() }
+        Filters { sort: self.sort, unfinished: self.unfinished, ..Filters::default() }
     }
 
     /// Whether `p` passes every filter. The search needs every word somewhere in the project.
@@ -165,8 +188,9 @@ impl Filters {
         }
         if self.stack != ANY && !p.stack.contains(&self.stack)
             || self.changed && !git_of(p, git, inside).is_some_and(|status| has_changes(&status))
-            || self.flagged && !is_flagged(p)
-            || self.planned && p.milestones.iter().all(|m| m.done)
+            || self.flagged && !needs_attention(p)
+            || self.planned && !is_left(&p.tracks)
+            || self.unfinished && self.status == ANY && is_finished(p)
             || !self.tags.iter().all(|tag| p.tags.contains(tag))
         {
             return false;
@@ -213,39 +237,67 @@ pub fn git_of(p: &Project, git: &Statuses, inside: &Inside) -> Option<Status> {
     })
 }
 
-/// Whether a project needs attention: its folder has no `.workstation`. Archived folders are never flagged.
+/// Whether nobody works on a project any more: it's out, done or in the archive.
+pub fn is_finished(p: &Project) -> bool {
+    p.archived || ["released", "complete"].contains(&p.status.as_str())
+}
+
+/// Whether a project's folder has no `.workstation`. Archived folders are never flagged.
 pub fn is_flagged(p: &Project) -> bool {
     !p.registered && !p.archived
 }
 
-/// Splits the list into top-level projects and, by parent path, the projects inside them (a suite's repos).
-pub fn nest(projects: &[Project]) -> (Vec<Project>, Inside) {
-    let parent_of = |p: &Project| {
-        let around = projects.iter().filter(|other| other.path != p.path && p.path.starts_with(&other.path));
-        around.max_by_key(|other| other.path.len())
+/// Whether a project's `.workstation` is missing or incorrect.
+pub fn needs_attention(p: &Project) -> bool {
+    is_flagged(p) || !p.problems.is_empty()
+}
+
+/// Splits the list into top-level projects, by name, and, by parent path, the projects inside them (a suite's repos).
+pub fn nest(projects: &[Project]) -> (Vec<Arc<Project>>, Inside) {
+    let paths: HashSet<&str> = projects.iter().map(|p| p.path.as_str()).collect();
+    // The folders a project is in, the nearest first.
+    let around = |path: &str| {
+        let ends = path.trim_end_matches('/').rmatch_indices('/').map(|(end, _)| end);
+        ends.map(|end| &path[..=end]).find(|folder| paths.contains(folder)).map(String::from)
     };
     let (mut top, mut inside) = (Vec::new(), Inside::new());
     for p in projects {
-        match parent_of(p) {
-            Some(parent) => inside.entry(parent.path.clone()).or_default().push(p.clone()),
-            None => top.push(p.clone()),
+        match around(&p.path) {
+            Some(parent) => inside.entry(parent).or_default().push(p.clone()),
+            None => top.push(Arc::new(p.clone())),
         }
     }
+    top.sort_by_cached_key(|p| (chunks(&p.name), p.name.clone()));
     (top, inside)
 }
 
-/// Projects grouped by kind in a fixed order, then "Other" and "Archive"; empty groups are left out. Each group is by
-/// name, or last edited first (`edited`: Unix seconds by path; those without a time go last, by name).
-pub fn group<'a>(projects: &'a [Project], sort: SortBy, edited: &HashMap<String, u64>) -> Vec<Group<'a>> {
-    let mut sorted: Vec<&Project> = projects.iter().collect();
-    sorted.sort_by(|a, b| by_name(&a.name, &b.name));
-    if sort == SortBy::Edited {
-        sorted.sort_by_key(|p| Reverse(edited.get(&p.path)));
-    }
+/// Projects grouped by kind in a fixed order, then "Other" and "Archive"; empty groups are left out. Each group stays by
+/// name, as [`nest`] gives them, or has the one with the most in `by` first (when it was edited, how large it is); those
+/// not in there go last, by name.
+pub fn group<'a>(projects: &'a [Arc<Project>], sort: SortBy, by: &HashMap<String, u64>) -> Vec<Group<'a>> {
+    let sorted = ordered(projects, sort, by);
     let labels = GROUPS.iter().map(|(_, label)| *label).chain([OTHER, ARCHIVE]);
     let groups = labels
         .map(|label| Group { label, projects: sorted.iter().copied().filter(|p| group_of(p) == label).collect() });
     groups.filter(|group| !group.projects.is_empty()).collect()
+}
+
+/// The groups with the pinned projects taken out of them into one of their own, first and in the same order.
+pub fn with_pinned<'a>(
+    mut groups: Vec<Group<'a>>,
+    projects: &'a [Arc<Project>],
+    pins: &[String],
+    sort: SortBy,
+    by: &HashMap<String, u64>,
+) -> Vec<Group<'a>> {
+    let is_pinned = |p: &&Arc<Project>| pins.contains(&p.path);
+    for group in &mut groups {
+        group.projects.retain(|p| !is_pinned(p));
+    }
+    let pinned = ordered(projects, sort, by).into_iter().filter(is_pinned).collect();
+    groups.insert(0, Group { label: PINNED, projects: pinned });
+    groups.retain(|group| !group.projects.is_empty());
+    groups
 }
 
 /// Every tag in use with how many projects have it, most used first, then by name.
@@ -261,9 +313,9 @@ pub fn tag_counts(projects: &[Project]) -> Vec<(String, usize)> {
 
 /// The distinct non-empty values among `values`, sorted.
 pub fn values_in_use<'a>(values: impl Iterator<Item = &'a String>) -> Vec<String> {
-    let mut values: Vec<String> = values.filter(|value| !value.is_empty()).cloned().collect();
+    let distinct: BTreeSet<&String> = values.filter(|value| !value.is_empty()).collect();
+    let mut values: Vec<String> = distinct.into_iter().cloned().collect();
     values.sort_by(|a, b| by_name(a, b));
-    values.dedup();
     values
 }
 

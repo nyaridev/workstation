@@ -3,7 +3,7 @@
 
 // ── Imports ───────────────────────────────
 use iro_ui::paint::{Looks, anim, decorate, ink, transition};
-use iro_ui::rune::{El, col, icon, row, text};
+use iro_ui::rune::{El, Transition, col, icon, row, text};
 use iro_ui::style::Look;
 use iro_ui::{
     Badge, BadgeTone, Button, IconButton, IconSize, Node, Notice, NoticeTone, SectionTitle, Size, Spinner, Variant,
@@ -12,8 +12,10 @@ use iro_ui::{
 use workstation_core::git::{Change, FileDiff, Overview};
 
 use super::diff::change_label;
-use super::{PAGE, State, commits, diff_view, more_commits, more_files, refresh, sheet};
+use super::{PAGE, State, commits, diff_view, more_commits, more_files, refresh};
 use crate::app::App;
+use crate::motion;
+use crate::panels;
 use crate::projects::{self, badges};
 use crate::theme::{color, face, px, styled, words};
 
@@ -23,8 +25,20 @@ fn more_label(left: usize) -> String {
     if left > PAGE { format!("Load {PAGE} more ({left} left)") } else { format!("Load the last {left}") }
 }
 
-fn more(key: &str, left: usize) -> Button {
-    Button::new(more_label(left)).key(key).size(Size::Sm).variant(Variant::Ghost)
+/// The button for `left` more items; while they load, a spinner turns in its place.
+// shortcut: iro-ui's own loading button stretches its spinner out of its words as it starts, and gets wider. Use that once
+// it keeps the two apart.
+fn more(look: &Look, key: &str, left: usize, loading: bool, press: fn(&mut App)) -> El {
+    let button = Button::new(more_label(left)).key(key).size(Size::Sm).variant(Variant::Ghost);
+    let button = button.on_press(press).build(look);
+    let spinner = loading.then(|| {
+        let middle = row().center().pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).key("spinner");
+        middle.transition(Transition::opacity()).child(Spinner::new().label("Loading more").build(look))
+    });
+    let shown = if loading { 0.0 } else { 1.0 };
+    let button = col().opacity(shown).opacity_motion(motion::curve(look, "--iro-dur")).child(button);
+    // Another one takes its place under what came, rather than flying there.
+    motion::page(look, format!("{key}-{left}"), row().child(button).children(spinner))
 }
 
 /// A path in the mono font; a long one keeps its end.
@@ -97,7 +111,8 @@ fn file(s: &App, panel: &State, change: &Change, look: &Look, (i, n): (usize, us
             section.content(decorate(col(), &body).w_full().child(diff_view::view(&s.copies, change, diff, look)));
     }
     let (trigger, content) = section.build_parts();
-    decorate(col(), &item).w_full().child(trigger).children(content).key(change.path.clone())
+    let changes = motion::fold(look, "changes", content);
+    decorate(col(), &item).w_full().child(trigger).child(changes).key(change.path.clone())
 }
 
 fn branch(overview: &Overview, look: &Look) -> El {
@@ -163,7 +178,7 @@ fn inside(s: &App, panel: &State, look: &Look) -> El {
         let files = files.map(|(i, change)| file(s, panel, change, look, (i, shown)));
         let mut content = vec![col().w_full().children(files.collect::<Vec<_>>())];
         if overview.changes.len() > shown {
-            content.push(more("more-files", overview.changes.len() - shown).on_press(more_files).build(look));
+            content.push(more(look, "more-files", overview.changes.len() - shown, false, more_files));
         }
         page = page.child(section(look, format!("Uncommitted ({})", overview.changes.len()), content));
     }
@@ -174,8 +189,7 @@ fn inside(s: &App, panel: &State, look: &Look) -> El {
         };
         let have = panel.commits.as_ref().map(Vec::len);
         if let Some(have) = have.filter(|have| *have < overview.commits) {
-            let more = more("more-commits", overview.commits - have).loading(panel.loading_commits);
-            content.push(more.on_press(more_commits).build(look));
+            content.push(more(look, "more-commits", overview.commits - have, panel.loading_commits, more_commits));
         }
         page = page.child(section(look, format!("Commits ({})", overview.commits), content));
     }
@@ -196,14 +210,38 @@ pub fn view(s: &App, look: &Look, layer: &mut Vec<El>) {
             let site = IconButton::new(&icons::EXTERNAL_LINK, "Open in browser").key("history-page").size(IconSize::Sm);
             site.on_press(move |s: &mut App| projects::open_page(s, path.clone())).build(c)
         });
-        row().gap(px(look, "--iro-space-1")).child(open).children(site)
+        std::iter::once(open).chain(site).collect()
     };
-    sheet(s, &panel.name).actions(actions).body(|_| inside(s, panel, look)).build(look, layer);
+    let body = inside(s, panel, look);
+    panels::build(s, look, panels::Panel::History, &panel.name, actions, body, layer);
 }
 
 #[cfg(test)]
 mod tests {
+    use iro_ui::rune::{Env, Runtime};
+    use workstation_core::git::Commit;
+
+    use super::super::add_commits;
     use super::*;
+    use crate::{fake, shell};
+
+    #[test]
+    fn the_last_commits_marker_holds_still_as_more_come() {
+        let mut rt = Runtime::new(fake::overview(), shell::view, (1200.0, 780.0), Env::new(false, 1.0));
+        (0..60).for_each(|i| _ = rt.frame(f64::from(i) / 20.0));
+        let marker = |rt: &Runtime<App>| rt.find(&format!("{:040}/marker", 19)).expect("the last commit's marker").0;
+        let before = marker(&rt);
+        let more = rt.state.history.as_ref().and_then(|panel| panel.commits.clone()).expect("commits");
+        let more = more.into_iter().map(|commit| Commit { hash: format!("next {}", commit.hash), ..commit }).collect();
+        rt.update(|s, tx| {
+            tx.animated();
+            add_commits(s, more);
+        });
+        for i in 0..30 {
+            rt.frame(3.0 + f64::from(i) / 60.0);
+            assert!((marker(&rt) - before).abs() < 0.5, "it's stretched to {}", marker(&rt));
+        }
+    }
 
     #[test]
     fn the_button_says_how_many_come_next() {

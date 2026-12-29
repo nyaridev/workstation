@@ -54,6 +54,18 @@ fn kind_owner_stack_and_flags_filter() {
 }
 
 #[test]
+fn finished_projects_are_left_out_unless_their_status_is_picked() {
+    let unfinished = Filters { unfinished: true, ..none() };
+    let left = found(unfinished.clone());
+    for name in ["kit-core", "Roblox Game Loops", "obby"] {
+        assert!(!left.contains(&name.to_string()), "{name} is released, complete or archived");
+    }
+    assert_eq!(left.len(), projects().len() - 3);
+    assert_eq!(found(Filters { status: "complete".into(), ..unfinished.clone() }), ["Roblox Game Loops"]);
+    assert_eq!(Filters { query: "loops".into(), ..unfinished.clone() }.cleared(), unfinished, "the eye stays as it is");
+}
+
+#[test]
 fn has_changes_keeps_repos_with_work_in_them() {
     let git = Statuses::from([
         ("games/roblox/fish-dive/".into(), status(0, Some(0))),
@@ -65,24 +77,28 @@ fn has_changes_keeps_repos_with_work_in_them() {
 
 #[test]
 fn groups_come_by_kind_with_the_archive_last() {
-    let projects = projects();
+    let (projects, _) = nest(&projects());
     let groups = group(&projects, SortBy::Name, &HashMap::new());
     let labels: Vec<_> = groups.iter().map(|g| g.label).collect();
     assert_eq!(labels, ["Games", "Apps", "Tools", "Frameworks", "Research", "Archive"]);
-    assert_eq!(names(groups[0].projects.iter().copied()), ["Fish Dive", "Swamp"]);
+    assert_eq!(names(groups[0].projects.iter().map(|p| &***p)), ["Fish Dive", "Swamp"]);
 }
 
 #[test]
-fn the_last_edited_come_first_and_those_without_a_time_last_by_name() {
+fn the_last_edited_or_largest_come_first_and_those_without_a_number_last_by_name() {
     let kits: Vec<Project> = ["d", "b10", "b2", "a", "C"]
         .map(|name| Project { name: name.into(), path: format!("tools/{name}/"), ..projects()[8].clone() })
         .to_vec();
-    let order = |sort, edited: &[(&str, u64)]| {
-        let edited = edited.iter().map(|(name, at)| (format!("tools/{name}/"), *at)).collect();
-        names(group(&kits, sort, &edited)[0].projects.iter().copied()).join(" ")
+    let (kits, _) = nest(&kits);
+    let order = |sort, by: &[(&str, u64)]| {
+        let by = by.iter().map(|(name, at)| (format!("tools/{name}/"), *at)).collect();
+        names(group(&kits, sort, &by)[0].projects.iter().map(|p| &***p)).join(" ")
     };
     assert_eq!(order(SortBy::Name, &[]), "a b2 b10 C d", "numbers in order, whatever the case");
-    assert_eq!(order(SortBy::Edited, &[("d", 300), ("a", 100), ("b10", 200)]), "d b10 a b2 C");
+    for sort in [SortBy::Edited, SortBy::Size] {
+        assert_eq!(order(sort, &[("d", 300), ("a", 100), ("b10", 200)]), "d b10 a b2 C");
+        assert_eq!(SortBy::named(sort.name()), sort);
+    }
 }
 
 #[test]
@@ -99,8 +115,8 @@ fn a_suites_repos_nest_under_it_and_keep_it_shown_when_one_matches() {
     assert_eq!(names(&inside["frameworks/kit/"]), ["kit-core", "kit-ui"]);
     let filters = Filters { stack: "TypeScript".into(), ..none() };
     let git = Statuses::new();
-    assert_eq!(names(top.iter().filter(|p| filters.show(p, &git, &inside))), ["Kit"]);
-    assert_eq!(names(top.iter().filter(|p| filters.show(p, &git, &Inside::new()))), Vec::<&str>::new());
+    assert_eq!(names(top.iter().map(|p| &**p).filter(|p| filters.show(p, &git, &inside))), ["Kit"]);
+    assert_eq!(names(top.iter().map(|p| &**p).filter(|p| filters.show(p, &git, &Inside::new()))), Vec::<&str>::new());
 }
 
 #[test]
@@ -132,8 +148,9 @@ fn saved_filters_come_back_and_junk_takes_the_defaults() {
     });
     let expected = Filters { tags: vec!["game".into()], status: "shipped".into(), sort: SortBy::Edited, ..none() };
     assert_eq!(Filters::restore(Some(&saved)), expected);
-    assert_eq!(Filters::restore(Some(&expected.save())), expected);
-    for junk in [None, Some(&json!("text")), Some(&json!({ "sort": "size" }))] {
+    let kept = Filters { unfinished: true, ..expected };
+    assert_eq!(Filters::restore(Some(&kept.save())), kept);
+    for junk in [None, Some(&json!("text")), Some(&json!({ "sort": "color" }))] {
         assert_eq!(Filters::restore(junk), none());
     }
 }

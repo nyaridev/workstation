@@ -64,20 +64,25 @@ fn open(body: &[u8], signature: &str, owner: &str) -> Result<Release, String> {
     Ok(release)
 }
 
-/// Asks for `url` and nothing more: no cookies, no ids.
-fn get(url: &str, timeout: Duration) -> Result<HttpResponse, String> {
+/// Asks for `url` and nothing more: no cookies, no ids. `None` when it isn't there.
+fn find(url: &str, timeout: Duration) -> Result<Option<HttpResponse>, String> {
     let headers = vec![("User-Agent".to_string(), "Workstation".to_string())];
     let request = HttpRequest { url: url.into(), headers, timeout: Some(timeout) };
     let answer = UreqTransport::new().get(&request).map_err(|e| e.to_string())?;
     match answer.status {
-        200 => Ok(answer),
+        200 => Ok(Some(answer)),
+        404 => Ok(None),
         status => Err(format!("GitHub answered {status}")),
     }
 }
 
-fn read(url: &str) -> Result<Vec<u8>, String> {
+fn get(url: &str, timeout: Duration) -> Result<HttpResponse, String> {
+    find(url, timeout)?.ok_or_else(|| "GitHub answered 404".into())
+}
+
+fn read(answer: HttpResponse) -> Result<Vec<u8>, String> {
     let mut body = Vec::new();
-    get(url, ANSWER)?.body.take(LARGEST_LIST).read_to_end(&mut body).map_err(|e| e.to_string())?;
+    answer.body.take(LARGEST_LIST).read_to_end(&mut body).map_err(|e| e.to_string())?;
     Ok(body)
 }
 
@@ -132,16 +137,18 @@ impl Release {
     }
 }
 
-/// Looks for a release newer than `current`.
+/// Looks for a release newer than `current`. A latest release without a `release.json` is older than this way of updating
+/// (1.0.1 and before), so there's nothing newer.
 pub fn check(current: &str) -> Result<Option<Release>, String> {
     let list = format!("{RELEASES}/latest/download/release.json");
-    let find = || {
-        let body = read(&list)?;
-        let signature = read(&format!("{list}.sig"))?;
-        open(&body, &String::from_utf8_lossy(&signature), OWNER_KEY)
+    let latest = || {
+        let Some(answer) = find(&list, ANSWER)? else { return Ok(None) };
+        let body = read(answer)?;
+        let signature = read(get(&format!("{list}.sig"), ANSWER)?)?;
+        open(&body, &String::from_utf8_lossy(&signature), OWNER_KEY).map(Some)
     };
-    let release = find().map_err(|e| format!("Couldn't check for updates: {e}"))?;
-    Ok(Some(release).filter(|release| release.is_newer_than(current)))
+    let release = latest().map_err(|e: String| format!("Couldn't check for updates: {e}"))?;
+    Ok(release.filter(|release| release.is_newer_than(current)))
 }
 
 /// Downloads the release's installer into `folder`, reporting the share done. A file that isn't the one that was signed

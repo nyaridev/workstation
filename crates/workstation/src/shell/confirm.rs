@@ -14,7 +14,7 @@ use crate::theme::plain;
 pub struct Confirm {
     pub key: &'static str,
     pub title: String,
-    pub description: &'static str,
+    pub description: String,
     pub confirm: &'static str,
     /// The confirm button's look: `Danger`, or `Primary` for a question that takes nothing away.
     pub variant: Variant,
@@ -47,7 +47,7 @@ impl Confirm {
             .on_press(confirm);
         let panel = decorate(col(), &l)
             .child(words(Node::new(&["h2", "iro-dialog-title", "iro-alert-dialog-title"]), &self.title))
-            .child(words(Node::new(&["p", "iro-alert-dialog-description"]), self.description))
+            .child(words(Node::new(&["p", "iro-alert-dialog-description"]), &self.description))
             .child(decorate(row(), &actions).child(no.build(&actions.rest)).child(yes.build(&actions.rest)));
         let scrim = Looks::of(look.root(), Node::new(&["div", "iro-dialog-backdrop"]));
         headless::AlertDialog::new(self.key)

@@ -3,11 +3,10 @@
 
 // ── Imports ───────────────────────────────
 use crate::paths::folder_of;
+use crate::walk::walk;
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::thread;
 use std::time::UNIX_EPOCH;
 
 // ── Constants ─────────────────────────────
@@ -30,54 +29,34 @@ const SKIP: [&str; 16] = [
     ".next",
     ".cache",
 ];
-/// The most files and folders looked at in one project, so a huge one stays quick.
-const MAX_ENTRIES: usize = 20_000;
-/// How many threads read. More barely helps: they wait on the same disk.
-const THREADS: usize = 4;
-
-// ── Private helpers ───────────────────────
-// The newest change time under `dir`, in Unix seconds. Links (and Windows junctions) aren't followed.
-// shortcut: stops after MAX_ENTRIES entries, so a giant project may miss a newer file; walk more if that shows.
-fn newest(dir: &Path) -> Option<u64> {
-    let mut folders = vec![dir.to_path_buf()];
-    let (mut seen, mut newest) = (0, None);
-    while let Some(dir) = folders.pop() {
-        let Ok(entries) = fs::read_dir(&dir) else { continue };
-        for entry in entries.flatten() {
-            seen += 1;
-            if seen > MAX_ENTRIES {
-                return newest;
-            }
-            let Ok(kind) = entry.file_type() else { continue };
-            if kind.is_symlink() || (kind.is_dir() && SKIP.contains(&entry.file_name().to_string_lossy().as_ref())) {
-                continue;
-            }
-            if kind.is_dir() {
-                folders.push(entry.path());
-                continue;
-            }
-            let changed = entry.metadata().and_then(|m| m.modified()).ok();
-            newest = newest.max(changed.and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs()));
-        }
-    }
-    newest
-}
 
 // ── Public API ────────────────────────────
 /// When each of these projects (paths from the workstation root) was last edited, in Unix seconds. Paths that aren't
-/// folders in the workstation, and empty folders, are left out.
+/// folders in the workstation, and empty folders, are left out. Links (and Windows junctions) aren't followed.
 pub fn last_edited(root: &Path, paths: &[String]) -> HashMap<String, u64> {
-    let next = AtomicUsize::new(0);
-    // Each thread takes the next project, so one huge project doesn't hold up the ones behind it.
-    let read = || {
-        std::iter::from_fn(|| paths.get(next.fetch_add(1, Ordering::Relaxed)))
-            .filter_map(|path| Some((path.clone(), newest(&folder_of(root, path).ok()?)?)))
-            .collect::<Vec<_>>()
-    };
-    thread::scope(|scope| {
-        let workers: Vec<_> = (0..THREADS.min(paths.len())).map(|_| scope.spawn(read)).collect();
-        workers.into_iter().flat_map(|worker| worker.join().unwrap_or_default()).collect()
-    })
+    let folders = paths.iter().filter_map(|path| Some((folder_of(root, path).ok()?, path))).collect();
+    let walked = walk(folders, |(folder, project), more, newest: &mut HashMap<&String, u64>| {
+        for entry in fs::read_dir(&folder).into_iter().flatten().flatten() {
+            let Ok(kind) = entry.file_type() else { continue };
+            if kind.is_dir() {
+                if !SKIP.contains(&entry.file_name().to_string_lossy().as_ref()) {
+                    more.push((entry.path(), project));
+                }
+            } else if kind.is_file()
+                && let Ok(changed) = entry.metadata().and_then(|m| m.modified())
+                && let Ok(changed) = changed.duration_since(UNIX_EPOCH)
+            {
+                let last = newest.entry(project).or_default();
+                *last = changed.as_secs().max(*last);
+            }
+        }
+    });
+    let mut edited = HashMap::new();
+    for (project, changed) in walked.into_iter().flatten() {
+        let last = edited.entry(project.clone()).or_default();
+        *last = changed.max(*last);
+    }
+    edited
 }
 
 #[cfg(test)]

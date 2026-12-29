@@ -10,12 +10,10 @@ use iro_ui::style::{Env, Look};
 use iro_ui::{Computed, Node, Settings, Style, Within};
 use workstation_core::settings::Theme;
 
-use crate::app::App;
-
 // ── Public API ────────────────────────────
-/// The window's look, light or dark as Settings says, or as the system does.
-pub fn look(s: &App, cx: &mut Cx<App>) -> Rc<Look> {
-    let dark = match s.settings.look.theme {
+/// A window's look, light or dark as Settings says, or as the system does.
+pub fn look<S>(theme: Theme, cx: &mut Cx<S>) -> Rc<Look> {
+    let dark = match theme {
         Theme::System => cx.system_dark(),
         Theme::Light => false,
         Theme::Dark => true,
@@ -29,8 +27,6 @@ pub fn look(s: &App, cx: &mut Cx<App>) -> Rc<Look> {
         },
     );
     cx.help_look(iro_ui::help_look(&*look));
-    let (width, height) = cx.window_size();
-    iro_ui::set_viewport(width, height);
     look
 }
 
@@ -71,6 +67,13 @@ pub fn part(within: &impl Within, tag: &'static str, style: &[(&'static str, &st
 /// The font a part with these `font-*` values has.
 pub fn face(within: &impl Within, style: &[(&'static str, &str)]) -> TextStyle {
     font(&part(within, "span", style).rest)
+}
+
+/// `surface` without iro-ui's color for when the pointer is over it, for one that looks the same then: Rune changes that
+/// color at once with the theme, while everything around it fades.
+pub fn unhovered(mut surface: El) -> El {
+    surface.vis.cold_mut().hover_fill = None;
+    surface
 }
 
 /// Text in a `--iro-text-*` size and a color token.

@@ -12,6 +12,8 @@ Why Workstation is built the way it is: one record per choice that's costly to c
 | [0028](0028-runs-in-the-background.md) | The tray, starting with the system, one copy |
 | [0029](0029-signed-updates-from-github.md) | Installers, releases and signed updates |
 | [0030](0030-native-app-in-rust-on-rune.md) | A native app in Rust, on Rune, in two crates |
+| [0031](0031-cleanup-only-moves-to-the-recycle-bin.md) | What Cleanup lists, and how it goes |
+| [0032](0032-one-workstation-structure.md) | One structure for `.workstation` files, and what happens to any other |
 
 0001 to 0021 described the Tauri versions, 0022 and 0023 an Electron one that was never released. What still held moved
 into these; the originals are in Git history.

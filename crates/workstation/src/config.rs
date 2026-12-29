@@ -5,6 +5,8 @@ use std::env;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 
+use crate::system::taskbar;
+
 // ── Constants ─────────────────────────────
 /// The app's id, which also names its config folder. Every version used the same one, so settings carry over. A build for
 /// trying the installer takes another, to stay apart from the user's own copy.
@@ -58,7 +60,7 @@ pub fn others() -> Vec<String> {
     while let Some(arg) = args.next() {
         if arg == DATA_DIR {
             args.next();
-        } else if arg != workstation_core::start::MINIMIZED {
+        } else if arg != workstation_core::start::MINIMIZED && !taskbar::is_pick(&arg) {
             others.push(arg);
         }
     }

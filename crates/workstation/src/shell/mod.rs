@@ -1,24 +1,27 @@
-//! Shell: the whole window. The header, under it the notices, then the selected view, on the backdrop. Until a workstation
+//! Shell: the whole window. The header, under it the notices, then the selected view. Until a workstation
 //! is listed, the first-run screen takes the views' place.
 
 mod confirm;
+pub mod curtain;
 mod header;
 mod notice;
+pub mod text_menu;
 
 // ── Imports ───────────────────────────────
-use iro_ui::rune::{Cx, El, ScrollSpec, col, row};
+use std::time::Duration;
+
+use iro_ui::rune::{Cx, El, Key, KeyEvent, ScrollSpec, Tx, col, el, row};
 use iro_ui::style::Look;
-use iro_ui::{Backdrop, BannerTone, Button, EmptyState, ProgressBar, Size, Spinner, Toaster, Variant, icons};
+use iro_ui::{BannerTone, Button, EmptyState, ProgressBar, Size, Spinner, Toaster, Variant, icons};
 
 pub use confirm::Confirm;
 pub use header::{HEIGHT, TRAFFIC_LIGHTS};
 pub use notice::Notice;
 
-use crate::app::{App, View};
-use crate::system::edge;
+use crate::app::{App, Frame, SNAPPED, View};
 use crate::theme::{self, color, plain, px, words};
 use crate::update::{Step, install_button};
-use crate::{history, milestones, projects, settings, workstations};
+use crate::{cleanup, history, milestones, motion, projects, settings, sizes, workstations};
 
 // ── Private helpers ───────────────────────
 /// The last error, with an offer to set the folder up when it wasn't a workstation, or the last notice.
@@ -67,6 +70,20 @@ pub fn center(look: &Look, content: El) -> El {
     col().w_full().grow(1.0).min_h(0.0).scroll(ScrollSpec::default()).child(column)
 }
 
+/// `field`, a built text field, with `act` on Enter.
+// shortcut: iro-ui's TextField has only `on_commit`, which also comes when the field is left; use its own Enter once it
+// has one.
+pub fn on_enter(field: El, act: impl Fn(&mut App, &mut Tx) + 'static) -> El {
+    // The input inside keeps its keys to itself, so they're heard on the way in.
+    field.on_key_preview(move |s: &mut App, event: &KeyEvent, tx: &mut Tx| {
+        let entered = event.key == Key::Enter;
+        if entered {
+            act(s, tx);
+        }
+        entered
+    })
+}
+
 /// Offers to add an existing workstation or set up a new one.
 fn first_run(s: &App, look: &Look) -> El {
     let screen = EmptyState::new("Workstation").icon(&icons::FOLDERS).action(|c| {
@@ -92,7 +109,8 @@ fn setup_dialog(s: &App, look: &Look, layer: &mut Vec<El>) {
         key: "setup",
         title: format!("Set up a workstation in {}?", root.display()),
         description: "This adds the starter folders, rules and the .workstation file that marks it. Files already \
-                      there are kept as they are.",
+                      there are kept as they are."
+            .into(),
         confirm: "Set it up",
         variant: Variant::Primary,
         busy: s.workstations.setting_up,
@@ -100,38 +118,76 @@ fn setup_dialog(s: &App, look: &Look, layer: &mut Vec<El>) {
     question.build(look, layer, |s: &mut App| s.workstations.pending_setup = None, workstations::confirm_setup);
 }
 
-// ── Public API ────────────────────────────
-/// The window's view.
-pub fn view(s: &App, cx: &mut Cx<App>) -> El {
-    let look = theme::look(s, cx);
-    // The window's edge follows its background, light or dark.
-    edge::paint(color(&*look, "--iro-bg"));
-    let mut layer = Vec::new();
-    let backdrop = Backdrop::new();
-    let backdrop = if s.settings.look.liquid_background { backdrop.liquid(&[]) } else { backdrop };
-    let (width, _) = cx.window_size();
+/// The window with the look's own round corners and a hairline along them, over the transparent one the system gives it:
+/// the system draws no edge there (`system::edge`). Without a `radius` it's what it is.
+fn corners(look: &Look, window: El, radius: f32) -> El {
+    let line = el().radius(radius).border(1.0, color(look, "--iro-line-strong")).inert();
+    let line = line.pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).key("hairline");
+    let window = window.clip_rounded(radius).key("rounded");
+    let edge = (radius > 0.0).then_some(line);
+    el().w_full().h_full().child(window).children(edge)
+}
 
-    let mut window =
-        col().w_full().h_full().child(backdrop.build(&look)).child(header::header(s, &look, cx.is_maximized(), width));
+// ── Public API ────────────────────────────
+/// The window's view. Reading `cx.window_size()` runs it again at every step of a resize, which takes longer than laying
+/// out what's there: so it's read only while something is open over the window, which can be as wide as that.
+pub fn view(s: &App, cx: &mut Cx<App>) -> El {
+    if s.follows_size.get() {
+        let (width, height) = cx.window_size();
+        iro_ui::set_viewport(width, height);
+    }
+    let look = theme::look(s.settings.look.theme, cx);
+    let mut layer = Vec::new();
+    let between = projects::between(&look);
+    s.spread.fit(None, between);
+
+    let header = header::header(s, &look, cx.is_maximized(), &mut layer);
+    let mut window = col().w_full().h_full().child(header);
     window = if s.workstations.listing.is_none() {
         window.child(center(&look, status(s, &look).unwrap_or_else(|| Spinner::new().build(&*look))).key("loading"))
     } else if s.workstations.current().is_none() {
         window.children(update(s, &look)).child(first_run(s, &look).key("first-run"))
     } else {
-        let in_settings = s.view == View::Settings;
-        // Hidden, not gone, while Settings shows, so coming back finds it scrolled as it was.
-        let list = projects::view(s, cx, &look, &mut layer).hidden(in_settings).key("projects");
-        let page = in_settings.then(|| settings::view(s, &look, &mut layer));
-        window.children(update(s, &look)).children(status(s, &look)).child(list).children(page)
+        // Hidden, not gone, while another page shows, so coming back finds it scrolled as it was.
+        let list = projects::view(s, &look, &mut layer).hidden(s.view != View::Projects).key("projects");
+        let page = match s.view {
+            View::Projects => None,
+            View::Cleanup => Some(motion::page(&look, "cleanup-view", cleanup::view(s, &look))),
+            View::Settings => Some(motion::page(&look, "settings-view", settings::view(s, &look))),
+        };
+        window
+            .child(motion::fold(&look, "update-fold", update(s, &look)))
+            .child(motion::fold(&look, "status-fold", status(s, &look)))
+            .child(list)
+            .children(page)
     };
 
     history::view(s, &look, &mut layer);
     milestones::view(s, &look, &mut layer);
+    sizes::view(s, &look, &mut layer);
+    cleanup::dialogs(s, &look, &mut layer);
     projects::dialogs(s, &look, &mut layer);
     settings::dialogs(s, &look, &mut layer);
     setup_dialog(s, &look, &mut layer);
+    window = window.children(text_menu::view(s, &look, &mut layer));
     Toaster::new("toasts", &s.toasts).on_change(|s: &mut App| &mut s.toasts, |_, _, _| {}).build(&*look, &mut layer);
-    iro_ui::root(&look, window, layer)
+    let open = !layer.is_empty();
+    if open && !s.follows_size.get() {
+        cx.window_size();
+    }
+    s.follows_size.set(open);
+    let spread = s.spread.clone();
+    let window = window.key("window").on_layout_any(move |[_, _, width, height], tx| {
+        iro_ui::set_viewport(width, height);
+        spread.fit(Some(width), between);
+        tx.live_only();
+        // Windows says whether it snapped the window only once that's done. Each step of a resize moves the same wait.
+        tx.wake_after_key(SNAPPED, Duration::from_millis(100));
+    });
+    let rounded = cfg!(windows) && s.frame == Frame::Custom && !s.snapped && !cx.is_maximized();
+    let radius = if rounded { px(&*look, "--iro-radius-2xl") } else { 0.0 };
+    let window = corners(&look, iro_ui::root(&look, window, layer), radius);
+    curtain::draw(s, &look, cx, radius, window)
 }
 
 #[cfg(test)]

@@ -93,7 +93,7 @@ assert "&" not in (tool / "run.bat").read_text()
 scan = incoming / "_meta/scripts/scan-projects.ps1"
 assert json.loads(ps(scan, "-Json"))["Invalid"]
 record = json.loads((tool / ".workstation").read_text("utf-8"))
-record.update(kind="tool", description="Sample", owner="sample-owner", milestones=[{"name": "First"}])
+record.update(kind="tool", description="Sample", owner="sample-owner")
 put(tool / ".workstation", json.dumps(record))
 report = json.loads(ps(scan, "-Json", "-Details"))
 assert not report["Invalid"] and not report["NoFile"], report
@@ -114,23 +114,16 @@ for name in ("game", "wiki"):
     status = by_path[f"games/sample/forest/{name}/"]
     assert status["Dirty"] == 1 and status["Unpushed"] is None, status
 ps(scan, "-Category", "not-a-category", ok=False)
-plain = record["milestones"]
-steps = [{"name": "First a", "done": True}, {"name": "First b", "done": False}]
-for change, problem in [
-    ({}, None),
-    ({"done": True}, "disagrees with its steps"),
-    ({"steps": steps + [{"done": True}]}, "step without a name"),
-    ({"steps": steps + steps[:1]}, "two steps named"),
-    ({"steps": "later"}, "steps must be an array"),
-    ({"steps": [{"name": "First a", "steps": []}]}, "steps of its own"),
-]:
-    record["milestones"] = [{"name": "First", "done": False, "steps": steps, **change}]
-    put(tool / ".workstation", json.dumps(record))
-    found = [e for e in json.loads(ps(scan, "-Json"))["Invalid"] if "milestone" in e]
-    assert (not found) if problem is None else any(problem in e for e in found), (change, found)
-record["milestones"] = plain * 2
-put(tool / ".workstation", json.dumps(record))
-assert any("duplicate milestone" in e for e in json.loads(ps(scan, "-Json"))["Invalid"])
+# The scanner says the same about each sample as the app does, whose own test reads them too.
+samples = json.loads((ROOT / "crates/workstation-core/src/scan/format_samples.json").read_text("utf-8"))
+folders = {f"tools/sample-{i}/.workstation: ": sample for i, sample in enumerate(samples["samples"])}
+for start, sample in folders.items():
+    file = {**samples["file"], **sample["with"]}
+    put(incoming / start.removesuffix(": "), json.dumps({k: v for k, v in file.items() if k not in sample.get("without", [])}))
+found = json.loads(ps(scan, "-Json"))["Invalid"]
+for start, sample in folders.items():
+    said = [e.removeprefix(start) for e in found if e.startswith(start)]
+    assert said == sample["problems"], (sample, said)
 for slug, dest in [("Upper", "bad"), ("ok", "../escape")]:
     ps(script, "-Template", "idea", "-Name", slug, "-Destination", dest, ok=False)
 for bad in ("../escape", "/absolute", "a/.git/x", "a\\b", "C:/bad"):

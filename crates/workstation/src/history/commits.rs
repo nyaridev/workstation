@@ -24,9 +24,11 @@ fn commit(commit: &Commit, list: &Looks, look: &Look, (i, n): (usize, usize), no
     if line.is("position", "absolute") {
         let at = |side: &str| line.length(side, 0.0);
         let fill = el().w(at("width").unwrap_or(1.0)).fill(ink(&line, "background-color"));
-        event = event.child(fill.pin(at("left"), at("top"), None, at("bottom")));
+        // Keyed, as are the two beside it: the last commit has no line, and gets one as more come under it. Rune would
+        // take the marker for it then, and stretch the marker from what comes after that.
+        event = event.child(fill.pin(at("left"), at("top"), None, at("bottom")).key("line"));
     }
-    event = event.child(decorate(row(), &marker).center().a11y_hidden().child(dot));
+    event = event.child(decorate(row(), &marker).center().a11y_hidden().child(dot).key("marker"));
 
     let body = item.part(Node::new(&["div", "iro-timeline-body"]));
     let head = body.part(Node::new(&["div", "iro-timeline-head"]));
@@ -59,7 +61,11 @@ fn commit(commit: &Commit, list: &Looks, look: &Look, (i, n): (usize, usize), no
     let marker_height = marker.rest.length("height", 0.0).unwrap_or(28.0);
     let pad = ((marker_height - font(&body.rest).line_height) / 2.0).max(0.0);
     let column = decorate(col(), &body).items_stretch().grow(1.0).flex_basis(0.0).min_w(0.0).pt(pad);
-    Animate::FadeUp.index(i).build(&list.rest, event.child(column.child(line).child(about))).key(commit.hash.clone())
+    Animate::FadeUp
+        // Each page comes in one after the other from its first commit on.
+        .index(i % super::PAGE)
+        .build(&list.rest, event.child(column.child(line).child(about).key("about")))
+        .key(commit.hash.clone())
 }
 
 // ── Public API ────────────────────────────

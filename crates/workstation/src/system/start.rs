@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use iro_ui::rune::login_item::{LoginItemOptions, LoginItemStatus, set_enabled_with};
-use workstation_core::settings::{self, Preferences};
+use workstation_core::settings::{self, Settings};
 use workstation_core::start::{MINIMIZED, plan, take_installer_choice};
 
 use crate::config::INSTALLED;
@@ -45,17 +45,17 @@ pub fn sync(on: bool) -> Result<(), String> {
 }
 
 /// At start: takes the installer's choice into the preference when there is one, and makes the entry match; otherwise
-/// puts back an entry the preference wants. Gives the preferences back when the installer changed them.
-pub fn restore(config: &Path) -> Option<Preferences> {
+/// puts back an entry the preference wants. Gives the settings back when the installer changed them.
+pub fn restore(config: &Path) -> Option<Settings> {
     if !INSTALLED {
         return None;
     }
-    let preferences = settings::load(config).preferences;
+    // Before the installer's choice, which can be taken only once.
+    let preferences = settings::read(config).ok()?.preferences;
     let plan = plan(preferences.start_with_system, take_installer_choice(config));
     // The app works without its start entry; Settings shows the error when the user changes it.
     if plan.sync {
         let _ = sync(plan.on);
     }
-    let changed = Preferences { start_with_system: plan.on, ..preferences };
-    plan.save.then(|| settings::set_preferences(config, changed).ok()).flatten().map(|saved| saved.preferences)
+    plan.save.then(|| settings::set_preferences(config, |saved| saved.start_with_system = plan.on).ok()).flatten()
 }

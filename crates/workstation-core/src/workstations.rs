@@ -3,10 +3,11 @@
 
 // ── Imports ───────────────────────────────
 use crate::paths::same_path;
+use crate::settings::text_of;
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 // ── Constants ─────────────────────────────
 const FILE_NAME: &str = "workstations.json";
@@ -62,24 +63,34 @@ fn same_root(a: &Path, b: &Path) -> bool {
 
 fn load(config_dir: &Path) -> Result<Saved, String> {
     let path = file(config_dir);
-    match fs::read_to_string(&path) {
-        Ok(text) => serde_json::from_str(&text)
+    match text_of(&path) {
+        Ok(Some(text)) => serde_json::from_str(&text)
             .map_err(|e| format!("{} is damaged ({e}). Fix it or move it away.", path.display())),
-        Err(e) if e.kind() == ErrorKind::NotFound => Ok(Saved::default()),
+        Ok(None) => Ok(Saved::default()),
         Err(e) => Err(format!("Can't read {}: {e}", path.display())),
     }
 }
 
 // Writes a temp file and renames it over the old one, so a crash never leaves half a file.
-fn save(config_dir: &Path, saved: &Saved) -> Result<Listing, String> {
+fn save(config_dir: &Path, saved: &Saved) -> Result<(), String> {
     let path = file(config_dir);
     let temp = path.with_extension("json.tmp");
     let text = serde_json::to_string_pretty(saved).map_err(|e| e.to_string())?;
     fs::create_dir_all(config_dir)
         .and_then(|()| fs::write(&temp, text + "\n"))
         .and_then(|()| fs::rename(&temp, &path))
-        .map_err(|e| format!("Can't save {}: {e}", path.display()))?;
-    Ok(listing(saved))
+        .map_err(|e| format!("Can't save {}: {e}", path.display()))
+}
+
+// Reads the list, runs `edit` on it and saves it. One at a time, as `settings.rs` does: two that overlap would lose a
+// change or damage the file.
+fn change(config_dir: &Path, edit: impl FnOnce(&mut Saved) -> Result<(), String>) -> Result<Listing, String> {
+    static TURN: Mutex<()> = Mutex::new(());
+    let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut saved = load(config_dir)?;
+    edit(&mut saved)?;
+    save(config_dir, &saved)?;
+    Ok(listing(&saved))
 }
 
 fn listing(saved: &Saved) -> Listing {
@@ -125,27 +136,30 @@ pub fn add(config_dir: &Path, root: &Path) -> Result<Listing, String> {
     if !is_workstation(root) {
         return Err(format!("{} isn't a workstation: it {NOT_A_WORKSTATION}.", root.display()));
     }
-    let mut saved = load(config_dir)?;
-    saved.open = Some(insert(&mut saved, root));
-    save(config_dir, &saved)
+    change(config_dir, |saved| {
+        saved.open = Some(insert(saved, root));
+        Ok(())
+    })
 }
 
 /// Forgets a workstation (its folder is untouched). If it was open, the first one left opens.
 pub fn remove(config_dir: &Path, root: &Path) -> Result<Listing, String> {
-    let mut saved = load(config_dir)?;
-    saved.workstations.retain(|w| !same_root(&w.root, root));
-    if saved.open.as_deref().is_some_and(|open| same_root(open, root)) {
-        saved.open = saved.workstations.first().map(|w| w.root.clone());
-    }
-    save(config_dir, &saved)
+    change(config_dir, |saved| {
+        saved.workstations.retain(|w| !same_root(&w.root, root));
+        if saved.open.as_deref().is_some_and(|open| same_root(open, root)) {
+            saved.open = saved.workstations.first().map(|w| w.root.clone());
+        }
+        Ok(())
+    })
 }
 
 /// Makes a listed workstation the open one.
 pub fn open(config_dir: &Path, root: &Path) -> Result<Listing, String> {
-    let mut saved = load(config_dir)?;
-    let stored = find(&saved, root).ok_or_else(|| format!("{} isn't in the list.", root.display()))?.root.clone();
-    saved.open = Some(stored);
-    save(config_dir, &saved)
+    change(config_dir, |saved| {
+        let stored = find(saved, root).ok_or_else(|| format!("{} isn't in the list.", root.display()))?.root.clone();
+        saved.open = Some(stored);
+        Ok(())
+    })
 }
 
 #[cfg(test)]
@@ -237,6 +251,28 @@ mod tests {
     }
 
     #[test]
+    fn changes_at_the_same_time_are_all_kept() {
+        for _ in 0..20 {
+            let temp = Temp::new();
+            let config = temp.0.join("config");
+            let gone = temp.workstation("gone");
+            add(&config, &gone).unwrap();
+            let added = ["one", "two", "three"].map(|name| temp.workstation(name));
+            std::thread::scope(|scope| {
+                for root in &added {
+                    scope.spawn(|| add(&config, root).unwrap());
+                }
+                scope.spawn(|| remove(&config, &gone).unwrap());
+            });
+            let mut kept = roots(&list(&config).unwrap());
+            kept.sort();
+            let mut added = added.to_vec();
+            added.sort();
+            assert_eq!(kept, added);
+        }
+    }
+
+    #[test]
     fn a_missing_folder_is_listed_as_unavailable() {
         let temp = Temp::new();
         let config = temp.0.join("config");
@@ -244,6 +280,22 @@ mod tests {
         add(&config, &home).unwrap();
         fs::rename(home.join(MARKER), home.join("held")).unwrap();
         assert!(!list(&config).unwrap().workstations[0].available);
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn a_list_held_for_a_moment_is_read_after_it() {
+        let temp = Temp::new();
+        let home = temp.workstation("home");
+        add(&temp.0, &home).unwrap();
+        let held = temp.hold(FILE_NAME);
+        std::thread::scope(|scope| {
+            scope.spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(150));
+                drop(held);
+            });
+            assert_eq!(roots(&list(&temp.0).unwrap()), [home]);
+        });
     }
 
     #[test]

@@ -20,7 +20,7 @@ releases could send every user a program of their own.
 - **The user decides:** it checks at start and every 6 hours while "Check for updates" is on, and installs only on a
   click.
 - **macOS opens the download page instead.** It replaces only apps signed with an Apple certificate.
-- **2.0.0 is installed by hand.** Versions up to 1.0.1 look for another kind of release. The Windows installer removes
+- **1.1.0 is installed by hand.** Versions up to 1.0.1 look for another kind of release. The Windows installer removes
   them and keeps the settings.
 
 ## Options considered
@@ -29,7 +29,7 @@ releases could send every user a program of their own.
   ask about starting with Windows or replace the Tauri versions. The app uses its HTTPS client and signature check.
 - **Trust GitHub alone:** nothing to sign, and nothing left once an account or token leaks.
 - **Buy certificates:** also removes the systems' warnings, for a yearly price. The signature check stays useful then.
-- **Teach one last Tauri version to install 2.0.0:** saves one download, for a release nobody needs afterwards.
+- **Teach one last Tauri version to install 1.1.0:** saves one download, for a release nobody needs afterwards.
 
 ## Consequences
 

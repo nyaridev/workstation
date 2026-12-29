@@ -2,8 +2,9 @@
 
 use std::collections::HashMap;
 
+use workstation_core::cleanup::{Item, Warning};
 use workstation_core::git::{Change, Commit, FileDiff, Overview, Status};
-use workstation_core::scan::{Folder, Milestone, Project, Step};
+use workstation_core::scan::{Folder, Milestone, Project, Step, Track};
 
 use crate::projects::filter::Statuses;
 
@@ -25,17 +26,19 @@ fn project(path: &str, [kind, name, status, owner]: [&str; 4], description: &str
         registered: !status.is_empty(),
         repo: true,
         folders: Vec::new(),
-        milestones: Vec::new(),
+        tracks: Vec::new(),
+        problems: Vec::new(),
     }
 }
 
 // Each milestone as "name: what it covers", the first `done` of them done.
-fn plan(done: usize, track: Option<&str>, milestones: &[&str]) -> Vec<Milestone> {
+fn plan(done: usize, name: &str, description: &str, milestones: &[&str]) -> Track {
     let one = |(i, line): (usize, &&str)| {
         let (name, description) = line.split_once(": ").map_or((*line, None), |(name, d)| (name, Some(d.into())));
-        Milestone { name: name.into(), done: i < done, description, track: track.map(String::from), steps: Vec::new() }
+        Milestone { name: name.into(), done: i < done, description, steps: Vec::new() }
     };
-    milestones.iter().enumerate().map(one).collect()
+    let milestones = milestones.iter().enumerate().map(one).collect();
+    Track { name: name.into(), description: description.into(), milestones }
 }
 
 fn steps(done: usize, names: &[&str]) -> Vec<Step> {
@@ -48,19 +51,27 @@ fn folder(path: &str, repo: bool) -> Folder {
 }
 
 // ── Public API ────────────────────────────
+/// Six plans, each partly done.
+pub fn many_plans() -> Vec<Track> {
+    let steps = &["One", "Two", "Three", "Four"];
+    let names = ["Server", "Rewrite", "Gui look", "Sound and music", "Level editor", "Release"];
+    names.iter().enumerate().map(|(i, name)| plan(i % 4, name, "One of six plans.", steps)).collect()
+}
+
 /// A small made-up workstation, in the scan's order.
 pub fn projects() -> Vec<Project> {
     let workstation = Project {
-        milestones: plan(
+        tracks: vec![plan(
             3,
-            None,
+            "App",
+            "The window that lists every project.",
             &[
                 "M15 Settings tabs: Workstations and App, each a tab.",
                 "M16 Tray and autostart: start with the system, close to the tray.",
                 "M17 Installers: Windows, macOS and Linux from GitHub Actions.",
                 "M18 Release v1.0.0: check everything by hand, then ship.",
             ],
-        ),
+        )],
         ..project(
             "apps/desktop/workstation/",
             ["app", "Workstation", "prototyping", "nyaridev"],
@@ -83,7 +94,8 @@ pub fn projects() -> Vec<Project> {
     // Two plans, so the row shows two milestone lines and the panel has tabs.
     let mut server = plan(
         2,
-        Some("Server"),
+        "Server",
+        "What players connect to: accounts, maps and combat.",
         &[
             "S1 Login server: Accounts and the channel list.",
             "S2 World server: Maps, movement and NPCs.",
@@ -91,11 +103,12 @@ pub fn projects() -> Vec<Project> {
             "S4 Raids",
         ],
     );
-    server[1].steps = steps(2, &["S2a Maps", "S2b Movement"]);
-    server[2].steps = steps(1, &["S3a Skills", "S3b Damage", "S3c Drops"]);
+    server.milestones[1].steps = steps(2, &["S2a Maps", "S2b Movement"]);
+    server.milestones[2].steps = steps(1, &["S3a Skills", "S3b Damage", "S3c Drops"]);
     let rewrite = plan(
         1,
-        Some("Rewrite"),
+        "Rewrite",
+        "The game itself, on a new engine.",
         &[
             "R1 Engine: Window, input and the game loop.",
             "R2 Rendering: Maps and characters on screen.",
@@ -108,7 +121,7 @@ pub fn projects() -> Vec<Project> {
     let swamp = Project {
         repo: false,
         notes: Some("Steam via Spacewar until its own AppID.".into()),
-        milestones: server.into_iter().chain(rewrite).collect(),
+        tracks: vec![server, rewrite],
         folders: vec![
             folder("games/godot/swamp/assets/", false),
             folder("games/godot/swamp/docs/", false),
@@ -160,6 +173,32 @@ pub fn projects() -> Vec<Project> {
     ]
 }
 
+/// What Cleanup finds in the made-up workstation.
+pub fn leftovers() -> Vec<Item> {
+    let item = |rule: &str, path: &str, megabytes: u64, warning: Option<Warning>| Item {
+        path: path.into(),
+        rule: rule.into(),
+        bytes: megabytes * 1_000_000,
+        worktree: rule == "worktrees",
+        warning,
+    };
+    let mut items = vec![
+        item("rust", "tools/rename/target/", 16_400, None),
+        item("dump", "frameworks/kit/_dump/", 11_200, Some(Warning::Repo)),
+        item("rust", "apps/desktop/workstation/target/", 2_900, None),
+        item("caches", "_cache/cargo-build/", 4_800, None),
+        item("worktrees", "frameworks/kit/kit-ui/.claude/worktrees/agent-5c14/", 1_050, None),
+        item("worktrees", "frameworks/kit/kit-ui/.claude/worktrees/agent-9b64/", 830, Some(Warning::Uncommitted(3))),
+        item("worktrees", "frameworks/kit/kit-core/.claude/worktrees/agent-a330/", 830, Some(Warning::Locked)),
+        item("node", "apps/desktop/workstation/node_modules/", 310, None),
+        item("dump", "games/godot/swamp/_dump/", 86, None),
+        item("godot", "games/godot/swamp/game/.godot/", 48, None),
+    ];
+    items.extend((0..12).map(|i| item("python", &format!("tools/rename/part-{i}/__pycache__/"), 1, None)));
+    items.sort_by_key(|item| std::cmp::Reverse(item.bytes));
+    items
+}
+
 /// What git says about the made-up repos.
 pub fn statuses() -> Statuses {
     let status = |uncommitted, unpushed, behind, remote: Option<(&str, &str)>| Status {
@@ -198,16 +237,6 @@ pub fn overview() -> (Option<Overview>, HashMap<String, FileDiff>, Option<Vec<Co
                 drag = frame === \"custom\";\n+  const drag = frame !== \"native\";\n+  const mac = frame === \
                 \"overlay\";\n   return (";
     let diff = FileDiff { path: changes[0].path.clone(), added: Some(2), removed: Some(1), diff: Some(diff.into()) };
-    let commit = |i: usize| Commit {
-        hash: format!("{i:040}"),
-        short: format!("aaaaaa{}", i % 10),
-        subject: ["Open a git overview from a repo's row", "Totals for homes and suites", "Suites open to their repos"]
-            [i % 3]
-            .into(),
-        author: "Nari".into(),
-        date: format!("2026-11-{:02}T12:00:00+01:00", 28 - i),
-        unpushed: i < 2,
-    };
     let overview = Overview {
         branch: "main".into(),
         upstream: Some("origin/main".into()),
@@ -216,5 +245,20 @@ pub fn overview() -> (Option<Overview>, HashMap<String, FileDiff>, Option<Vec<Co
         changes,
         commits: 45,
     };
-    (Some(overview), HashMap::from([(diff.path.clone(), diff)]), Some((0..20).map(commit).collect()))
+    (Some(overview), HashMap::from([(diff.path.clone(), diff)]), Some(commits(0..20)))
+}
+
+/// Commits of that repo, newest first.
+pub fn commits(which: std::ops::Range<usize>) -> Vec<Commit> {
+    let subjects =
+        ["Open a git overview from a repo's row", "Totals for homes and suites", "Suites open to their repos"];
+    let commit = |i: usize| Commit {
+        hash: format!("{i:040}"),
+        short: format!("aaaaaa{}", i % 10),
+        subject: subjects[i % 3].into(),
+        author: "Nari".into(),
+        date: format!("2026-11-{:02}T12:00:00+01:00", 28 - i % 28),
+        unpushed: i < 2,
+    };
+    which.map(commit).collect()
 }

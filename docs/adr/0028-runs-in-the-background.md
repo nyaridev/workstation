@@ -11,8 +11,10 @@ way, and never surprise anyone who doesn't want that.
 ## Decision
 
 - **Closing hides the window to the tray,** unless "Close to tray" is off. The tray icon opens the window again; its
-  menu quits. A hidden window stops drawing.
-- **One copy at a time:** starting the app again brings the running one forward.
+  menu quits. A hidden window stops drawing. On Windows that menu is a small window in the app's own look; macOS and
+  Linux keep the system's, which is what people expect there.
+- **One copy at a time:** starting the app again brings the running one forward. The taskbar button's menu on Windows works
+  that way: each entry starts the app with what was picked, and the running copy does it.
 - **"Start with Windows" is off until the user turns it on,** in Settings or on the installer's first page. Started that
   way, the app opens in the tray.
 - **The setting wins over the system's entry.** An installed app puts back an entry that got lost, and never removes one

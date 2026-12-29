@@ -5,17 +5,23 @@
 - Paths that reach the window are relative to the workstation, with forward slashes and a trailing slash
   (`games/roblox/fish-dive/`). Turn one back into a folder with `paths::folder_of`, which refuses to leave the
   workstation or follow a link. Compare paths with `same_path`: each system has its own rules.
-- Save JSON through a temp file renamed over the old one, as `settings.rs` does. A settings file that's missing or broken
-  gives the defaults, and each field is checked on its own.
+- Save JSON through a temp file renamed over the old one, as `settings.rs` does, and read it with its `text_of`, which
+  waits for a virus scanner to let go. A missing settings file gives the defaults, and each field is checked on its own.
+  One that can't be read is an error, never the defaults: the next save would put them over the user's settings. A
+  broken one is put aside.
 - A read over many files or repos is slow: it's called from a background job, never while drawing (`window.md`).
+- Only `cleanup::remove` takes files away, to the Recycle Bin, and only what the user ticked and confirmed. A rule for
+  Cleanup needs more than a name: the file its tool leaves beside it, or a mark inside (ADR-0031).
 - The app's only network calls are in `release.rs`, and git's own.
 - Tests sit in their file and build fake workstations with `testing.rs`'s `Temp`.
 
 ### `.workstation` files
 
 - `docs/workstation-file.md` is the format. `scan/registry.rs` is the only writer: documented key order, two-space
-  indent, no path, unknown keys kept.
-- One that doesn't parse is reported with its path and line, and never overwritten.
+  indent, no path.
+- There is one structure (ADR-0032). `scan/format.rs` finds everything wrong with a file, and it's shown on its project;
+  such a file is never written to. The workstation's and the kit's `scan-projects.ps1` say the same in the same words:
+  `scan/format_samples.json` tests the app and the kit's copy.
 
 ### Git
 
@@ -28,7 +34,8 @@
 
 1. Add the key to `docs/workstation-file.md` (the Fields table and both examples) and
    `kit/_meta/templates/workstation-file/`.
-2. Add it in `scan/registry.rs`, in the documented order, with a test.
+2. Add it in `scan/registry.rs`, in the documented order, and to `scan/format.rs`, both `scan-projects.ps1` and
+   `scan/format_samples.json`: a field none of them knows makes a file incorrect.
 3. Show it in `crates/workstation/src/projects/`, with a made-up value in `fake/made_up.rs`.
 4. If agents must fill it, update the workstation's `.agents/rules/registry.md` and the kit's copy.
 

@@ -13,11 +13,17 @@
   public key: every installed copy would refuse the next update.
 - The signing job installs no dependency, so the key never meets other people's code. Keep it that way.
 - **The Windows installer** hands its start choice to the app in a file the app takes once; the app owns the start
-  entry. It also removes the Tauri versions (1.0.1 and older).
+  entry. It also removes the Tauri versions (1.0.1 and older). Its Start shortcut keeps the app's id they gave it:
+  Windows gives the running app the id of that shortcut, and icons pinned since then have it. `build.bat` first runs
+  `scripts/test-installer.py`, which installs, updates, replaces a Tauri version and uninstalls under a name of its own.
 - **`check.yml`** runs the checks on Windows, macOS and Linux. A change only one system needs still has to pass on the
   other two.
-- **Icons** come from `assets/brand/icon.svg`. `build/` holds the app's (`icon.ico`, `icon.icns`, `icon.png`) and the
-  tray's (`tray.png` at 16 px, `tray@2x.png` at 32 px): redo them all when it changes.
+- **Icons** come from `assets/brand/icon.svg`: one shape without a background, black on light and white on dark. Redo
+  everything in `build/` and the mark in both banners when it changes, with the rows on whole pixels up to 48 px:
+  - `icon.ico`, `icon.icns`, `icon.png` and `tray-edged*.png` (Linux) can't follow a theme, so they're white with a thin
+    black edge.
+  - `tray.png` (16 px) and `tray@2x.png` (32 px) are black; Windows and macOS turn them white on a dark bar.
+  - `taskbar-black.png` and `taskbar-white.png` (128 px) are the running window's on Windows.
 - Test an installer and an update under another name, id and key, never over the user's own installed Workstation: build
   with `WORKSTATION_TEST_ID`, `WORKSTATION_TEST_KEY` and `WORKSTATION_TEST_RELEASES` set, and pass `installer.nsi` the
   same id as `/DID` and `/DENTRY`, and a `/DNAME`. Only a debug build takes a plain `http://127.0.0.1` address.

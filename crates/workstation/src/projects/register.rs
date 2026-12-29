@@ -14,6 +14,7 @@ use super::fields::{starting_status, to_tag};
 use super::reload;
 use super::tag_sections::TagCount;
 use crate::app::App;
+use crate::shell::on_enter;
 use crate::theme::px;
 
 // ── Constants ─────────────────────────────
@@ -41,6 +42,10 @@ pub struct State {
 impl State {
     pub fn is_for(&self, path: &str) -> bool {
         self.path == path
+    }
+
+    pub fn path(&self) -> &str {
+        &self.path
     }
 
     fn entry(&self) -> Entry {
@@ -83,21 +88,20 @@ fn save(s: &mut App) {
     (form.saving, form.error) = (true, None);
     let entry = form.entry();
     let asked = form.path.clone();
-    s.jobs.run(
-        "register",
-        move |_| scan::register(&root, entry),
-        move |s, saved, _| {
-            let form = s.projects.register.as_mut().filter(|form| form.is_for(&asked));
-            match (saved, form) {
-                (Err(error), Some(form)) => (form.saving, form.error) = (false, Some(error)),
-                (Err(_), None) => {}
-                (Ok(()), _) => {
-                    s.projects.register = None;
-                    reload(s);
-                }
-            }
-        },
-    );
+    s.jobs.run("register", move |_| scan::register(&root, entry), move |s, answer, _| saved(s, &asked, answer));
+}
+
+/// Closes the form for `path` once it's saved, or says in it why it couldn't be.
+fn saved(s: &mut App, path: &str, answer: Result<(), String>) {
+    let form = s.projects.register.as_mut().filter(|form| form.is_for(path));
+    match (answer, form) {
+        (Err(error), Some(form)) => (form.saving, form.error) = (false, Some(error)),
+        (Err(_), None) => {}
+        (Ok(()), _) => {
+            s.projects.register = None;
+            reload(s);
+        }
+    }
 }
 
 // ── Public API ────────────────────────────
@@ -140,12 +144,8 @@ pub fn view(form_now: &State, in_use: &[TagCount], look: &Look, layer: &mut Vec<
     let field = |label: &str, hint: &str, key: &str, edit: &TextEdit, lens: fn(&mut State) -> &mut TextEdit| {
         let field = if hint.is_empty() { Field::new(label) } else { Field::new(label).hint(hint) };
         field.build(look, &["span", "iro-text-field"], |body, name| {
-            TextField::new(format!("register-{key}"), edit)
-                .label(name)
-                .on_edit(move |s: &mut App| lens(form(s)))
-                .on_commit(|s: &mut App, _| save(s))
-                .build(body)
-                .w_full()
+            let field = TextField::new(format!("register-{key}"), edit).label(name);
+            on_enter(field.on_edit(move |s: &mut App| lens(form(s))).build(body).w_full(), |s, _| save(s))
         })
     };
     let mut select = |i: usize, label: &str, values: &[&str], now: &str, set: fn(&mut State, &str)| {
@@ -214,4 +214,64 @@ pub fn view(form_now: &State, in_use: &[TagCount], look: &Look, layer: &mut Vec<
         .child(buttons);
     let side = px(look, "--iro-space-2");
     Panel::new().build(look, |_| inside).mx(side).mt(side).mb(gap).key("register")
+}
+
+#[cfg(test)]
+mod tests {
+    use iro_ui::rune::{Env, Key, KeyEvent, Mods, Runtime};
+
+    use super::*;
+    use crate::fake;
+
+    const PATH: &str = "tools/rename/";
+    const FIELDS: [&str; 4] = ["register-name", "register-description", "register-stack", "register-owner"];
+
+    fn window() -> Runtime<App> {
+        let mut s = fake::app();
+        s.projects.root = Some("C:/path/to/WORKSTATION".into());
+        open(&mut s, PATH);
+        let mut rt = Runtime::new(s, crate::shell::view, (1200.0, 1400.0), Env::new(false, 1.0));
+        rt.poll = Some(crate::app::poll);
+        (0..40).for_each(|_| _ = rt.frame(0.05));
+        rt
+    }
+
+    fn press(rt: &mut Runtime<App>, key: Key) {
+        rt.key(KeyEvent { key, mods: Mods::default() });
+        rt.frame(0.1);
+    }
+
+    #[test]
+    fn leaving_a_field_saves_nothing() {
+        for (i, field) in FIELDS.into_iter().enumerate() {
+            let mut rt = window();
+            rt.click(field);
+            rt.frame(0.1);
+            press(&mut rt, Key::Tab);
+            assert!(!form(&mut rt.state).saving, "Tab out of {field} saves");
+            rt.click(field);
+            rt.click(FIELDS[(i + 1) % FIELDS.len()]);
+            assert!(!form(&mut rt.state).saving, "a click out of {field} saves");
+        }
+    }
+
+    #[test]
+    fn enter_saves_from_every_field_and_a_refused_form_says_why() {
+        for field in FIELDS {
+            let mut rt = window();
+            rt.click(field);
+            rt.frame(0.1);
+            press(&mut rt, Key::Enter);
+            assert!(form(&mut rt.state).saving, "Enter in {field} saves");
+            rt.update(|s, _| saved(s, PATH, Err("The name is missing.".into())));
+            rt.frame(0.1);
+            assert!(!form(&mut rt.state).saving && rt.elements().iter().any(|e| says(e.text.as_deref())), "{field}");
+            press(&mut rt, Key::Enter);
+            assert!(form(&mut rt.state).saving, "the focus stays in {field}, so Enter tries again");
+        }
+    }
+
+    fn says(text: Option<&str>) -> bool {
+        text == Some("The name is missing.")
+    }
 }

@@ -1,4 +1,4 @@
-//! App tab: how the window looks, and what starting the system and closing the window do.
+//! App: how the window looks, and what starting the system and closing the window do.
 
 // ── Imports ───────────────────────────────
 use iro_ui::rune::El;
@@ -9,6 +9,7 @@ use workstation_core::settings::{Look as Saved, Preferences, Theme};
 use super::rows::{card, setting};
 use crate::app::App;
 use crate::preferences::{set_look, set_preferences};
+use crate::theme::unhovered;
 
 // ── Constants ─────────────────────────────
 const THEMES: [(&str, &str, Theme); 3] =
@@ -45,15 +46,21 @@ pub fn look(s: &App, look: &Look) -> El {
                 set_look(s, changed);
             }
         };
-        Segmented::new("theme", &options, now).size(SegmentedSize::Sm).label("Theme").on_pick(pick).build(c)
-    });
-    let liquid = look_switch(look, "Liquid background", "", saved.liquid_background, |l| {
-        l.liquid_background = !l.liquid_background;
+        let switch = Segmented::new("theme", &options, now).size(SegmentedSize::Sm).label("Theme").on_pick(pick);
+        let mut switch = switch.build(c);
+        // Its tray, around the options.
+        if let Some(tray) = switch.children.pop() {
+            switch.children.push(unhovered(tray));
+        }
+        switch
     });
     let hint = "Applies after a restart.";
     let frame =
         look_switch(look, "Use the system title bar", hint, saved.native_frame, |l| l.native_frame = !l.native_frame);
-    card(look, &icons::PALETTE, "Look", [], vec![theme.build(look), liquid, frame])
+    let hint = "Each project's size, behind its row.";
+    let bars = look_switch(look, "Size bars in the list", hint, saved.size_bars, |l| l.size_bars = !l.size_bars);
+    let rows = vec![theme.build(look), bars, frame];
+    card(look, &icons::PALETTE, "Look", [], rows)
 }
 
 /// The Starting and closing section.

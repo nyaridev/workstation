@@ -3,16 +3,17 @@
 
 // ── Imports ───────────────────────────────
 mod edited;
+mod format;
 mod layout;
 mod registry;
 mod stack;
 
-use crate::paths::{folder_of, same_path};
+use crate::paths::{folder_of, path_key, same_path};
 pub use edited::last_edited;
 pub use layout::affects_projects;
 pub use registry::{Entry, FILE_NAME, KINDS, STATUSES, add as register, is_tag, set_tags};
-use serde::Serialize;
-use serde_json::Value;
+use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::path::Path;
 
 // ── Constants ─────────────────────────────
@@ -31,7 +32,7 @@ pub struct Folder {
 }
 
 /// One piece of a milestone ("M1a" under "M1").
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Step {
     pub name: String,
@@ -40,19 +41,29 @@ pub struct Step {
     pub description: Option<String>,
 }
 
-/// One milestone of a project's plan, from its file's `milestones`.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+/// One milestone of a track.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Milestone {
     pub name: String,
-    /// With `steps`, whether all of them are done.
+    /// With `steps`, whether all of them are done; their file has no `done` of its own.
+    #[serde(default)]
     pub done: bool,
     /// A short line on what it covers; None without one.
     pub description: Option<String>,
-    /// The plan it belongs to when a project has several ("Server", "Rewrite"); None for a project's single plan.
-    pub track: Option<String>,
     /// The pieces it's split into, in order; empty for most.
+    #[serde(default)]
     pub steps: Vec<Step>,
+}
+
+/// One plan of a project ("Server"), from its file's `tracks`: its milestones in order, where the first not done is the
+/// one being worked on.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Track {
+    pub name: String,
+    pub description: String,
+    pub milestones: Vec<Milestone>,
 }
 
 /// A project as the UI sees it.
@@ -78,47 +89,20 @@ pub struct Project {
     /// Important folders inside a project that isn't a repo itself (a game home's `game/` and `docs/`); folders that
     /// are projects of their own (a suite's repos) aren't repeated here.
     pub folders: Vec<Folder>,
-    /// Its plan in order; the first not done is the one being worked on. Empty when it has none.
-    pub milestones: Vec<Milestone>,
+    /// Its plans; empty when it has none.
+    pub tracks: Vec<Track>,
+    /// What's wrong with its `.workstation`, each with its place in the file. Empty when it's right or there's none.
+    pub problems: Vec<String>,
 }
 
-/// Every project of a workstation, and a line for each `.workstation` that couldn't be read.
+/// Every project of a workstation.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Scan {
     pub projects: Vec<Project>,
-    pub errors: Vec<String>,
 }
 
 // ── Private helpers ───────────────────────
-// The trimmed text at `key`, None when it's missing, empty or not text.
-fn text_of(item: &Value, key: &str) -> Option<String> {
-    item.get(key).and_then(Value::as_str).map(str::trim).filter(|text| !text.is_empty()).map(str::to_string)
-}
-
-// A milestone or one of its steps; None without a name.
-fn step_of(item: &Value) -> Option<Step> {
-    let done = item.get("done").and_then(Value::as_bool).unwrap_or(false);
-    Some(Step { name: text_of(item, "name")?, done, description: text_of(item, "description") })
-}
-
-// A file's `milestones`, read leniently: an item without a name is skipped and a missing `done` is false, so one badly
-// written milestone never stops the file from loading. One with steps is done when they all are, whatever it says.
-fn milestones_of(entry: &Entry) -> Vec<Milestone> {
-    fn items(value: Option<&Value>) -> &[Value] {
-        value.and_then(Value::as_array).map_or(&[], Vec::as_slice)
-    }
-    items(entry.extra.get("milestones"))
-        .iter()
-        .filter_map(|item| {
-            let Step { name, done, description } = step_of(item)?;
-            let steps: Vec<Step> = items(item.get("steps")).iter().filter_map(step_of).collect();
-            let done = if steps.is_empty() { done } else { steps.iter().all(|step| step.done) };
-            Some(Milestone { name, done, description, track: text_of(item, "track"), steps })
-        })
-        .collect()
-}
-
 fn from_entry(entry: &Entry) -> Project {
     Project {
         path: entry.path.clone(),
@@ -134,7 +118,8 @@ fn from_entry(entry: &Entry) -> Project {
         registered: true,
         repo: false,
         folders: Vec::new(),
-        milestones: milestones_of(entry),
+        tracks: entry.tracks.clone(),
+        problems: entry.problems.clone(),
     }
 }
 
@@ -157,13 +142,15 @@ fn unregistered(found: &layout::Found) -> Project {
         registered: false,
         repo: false,
         folders: Vec::new(),
-        milestones: Vec::new(),
+        tracks: Vec::new(),
+        problems: Vec::new(),
     }
 }
 
 // The important folders one level inside a project that isn't a repo: repos, and folders with their own docs or rules.
-// Hidden (`.agents/`) and support (`_sdk/`) folders, and folders that are projects themselves, are left out.
-fn folders(root: &Path, project: &str, projects: &[String]) -> Vec<Folder> {
+// Hidden (`.agents/`) and support (`_sdk/`) folders, and folders that are projects themselves (`projects`, by
+// `path_key`), are left out.
+fn folders(root: &Path, project: &str, projects: &HashSet<String>) -> Vec<Folder> {
     let dir = root.join(project);
     let Ok(read) = std::fs::read_dir(&dir) else { return Vec::new() };
     if dir.join(".git").exists() {
@@ -178,7 +165,7 @@ fn folders(root: &Path, project: &str, projects: &[String]) -> Vec<Folder> {
             let repo = inner.join(".git").exists();
             let important = repo || IMPORTANT.iter().any(|file| inner.join(file).is_file());
             let path = format!("{project}{name}/");
-            let shown = important && !name.starts_with(['.', '_']) && !projects.iter().any(|p| same_path(p, &path));
+            let shown = important && !name.starts_with(['.', '_']) && !projects.contains(&path_key(&path));
             shown.then_some(Folder { path, name, repo })
         })
         .collect();
@@ -187,27 +174,29 @@ fn folders(root: &Path, project: &str, projects: &[String]) -> Vec<Folder> {
 }
 
 // ── Public API ────────────────────────────
-/// Every project of the workstation at `root`, sorted by path. Never fails: a `.workstation` that can't be read
-/// still counts as its folder's file (so it isn't flagged as missing), with the reason in `errors`.
+/// Every project of the workstation at `root`, sorted by path. Never fails: an incorrect `.workstation` still
+/// counts as its folder's file, with what's wrong in the project's `problems`.
 pub fn scan(root: &Path) -> Scan {
     let found = layout::find_projects(root);
-    let files = registry::read(root);
-    let mut projects: Vec<Project> = files.entries.iter().map(from_entry).collect();
-    for (path, _) in &files.broken {
-        let kind = found.iter().find(|f| same_path(&f.path, path)).map(|f| f.kind.to_string()).unwrap_or_default();
-        projects.push(from_entry(&Entry { path: path.clone(), name: folder_name(path), kind, ..Entry::default() }));
+    let mut projects: Vec<Project> = registry::read(root).iter().map(from_entry).collect();
+    // What an incorrect file leaves out, its place says.
+    for project in projects.iter_mut().filter(|p| !p.problems.is_empty()) {
+        if project.name.is_empty() {
+            project.name = folder_name(&project.path);
+        }
+        if project.kind.is_empty() {
+            let place = found.iter().find(|f| same_path(&f.path, &project.path));
+            project.kind = place.map(|f| f.kind.to_string()).unwrap_or_default();
+        }
     }
-    let missing: Vec<Project> =
-        found.iter().filter(|f| !projects.iter().any(|p| same_path(&p.path, &f.path))).map(unregistered).collect();
-    projects.extend(missing);
+    let mut paths: HashSet<String> = projects.iter().map(|p| path_key(&p.path)).collect();
+    projects.extend(found.iter().filter(|f| paths.insert(path_key(&f.path))).map(unregistered));
     projects.sort_by(|a, b| a.path.cmp(&b.path));
-    let paths: Vec<String> = projects.iter().map(|p| p.path.clone()).collect();
     for project in &mut projects {
         project.repo = root.join(&project.path).join(".git").exists();
         project.folders = folders(root, &project.path, &paths);
     }
-    let errors = files.broken.into_iter().map(|(path, reason)| format!("{path}{FILE_NAME} {reason}")).collect();
-    Scan { projects, errors }
+    Scan { projects }
 }
 
 /// A guess at a project's stack from the files in its folder, for the Register form.
@@ -229,12 +218,12 @@ mod tests {
         let temp = Temp::new();
         temp.file(
             "games/roblox/fish-dive/.workstation",
-            r#"{ "name": "Fish Dive", "kind": "game", "tags": ["roblox"] }"#,
+            r#"{ "name": "Fish Dive", "kind": "game", "stack": [], "owner": null, "status": "planning",
+                "description": "Dive deeper.", "tags": ["roblox"] }"#,
         );
         temp.dir("tools/rename");
         temp.file("sandbox/kept/.workstation", r#"{ "name": "Kept", "kind": "tool" }"#);
         let scan = scan(&temp.0);
-        assert!(scan.errors.is_empty());
         assert_eq!(
             flags(&scan),
             vec![("games/roblox/fish-dive/", true), ("sandbox/kept/", true), ("tools/rename/", false)]
@@ -276,46 +265,22 @@ mod tests {
     }
 
     #[test]
-    fn reads_milestones_and_skips_bad_ones() {
-        let temp = Temp::new();
-        temp.file(
-            "tools/rename/.workstation",
-            r#"{ "name": "Rename", "kind": "tool", "milestones": [
-                    { "name": "M1 Scaffold", "done": true, "description": " Repo, rules and CI. " },
-                    { "name": "M2 Batch rename", "track": " CLI ", "description": "" },
-                    { "done": true },
-                    "M3 as a bare string",
-                    { "name": "  ", "done": false }
-                ] }"#,
-        );
-        let scan = scan(&temp.0);
-        assert!(scan.errors.is_empty());
-        let milestone = |name: &str, done, track: Option<&str>, description: Option<&str>| Milestone {
-            name: name.into(),
-            done,
-            track: track.map(Into::into),
-            description: description.map(Into::into),
-            steps: Vec::new(),
-        };
-        assert_eq!(
-            scan.projects[0].milestones,
-            [
-                milestone("M1 Scaffold", true, None, Some("Repo, rules and CI.")),
-                milestone("M2 Batch rename", false, Some("CLI"), None),
-            ]
-        );
-    }
-
-    #[test]
-    fn a_broken_file_is_reported_and_still_counts() {
+    fn an_incorrect_file_still_counts_and_says_what_is_wrong() {
         let temp = Temp::new();
         temp.file("tools/rename/.workstation", "{ nope");
+        temp.file(
+            "tools/sort/.workstation",
+            r#"{ "name": "Sort", "kind": "tool", "status": "new", "milestones": [] }"#,
+        );
         temp.dir("tools/zeta");
         let scan = scan(&temp.0);
-        assert_eq!(scan.errors.len(), 1);
-        assert!(scan.errors[0].starts_with("tools/rename/.workstation can't be read"), "{}", scan.errors[0]);
-        assert_eq!(flags(&scan), vec![("tools/rename/", true), ("tools/zeta/", false)]);
-        assert_eq!((scan.projects[0].name.as_str(), scan.projects[0].kind.as_str()), ("rename", "tool"));
+        assert_eq!(flags(&scan), vec![("tools/rename/", true), ("tools/sort/", true), ("tools/zeta/", false)]);
+        let [rename, sort, zeta] = &scan.projects[..] else { panic!("three projects") };
+        assert_eq!((rename.name.as_str(), rename.kind.as_str()), ("rename", "tool"));
+        assert!(rename.problems[0].starts_with("the file isn't valid JSON"), "{}", rename.problems[0]);
+        assert_eq!((sort.name.as_str(), sort.status.as_str()), ("Sort", ""));
+        assert!(sort.problems.contains(&"\"milestones\" isn't a known field".to_string()), "{:?}", sort.problems);
+        assert!(zeta.problems.is_empty(), "one without a file isn't incorrect");
     }
 
     #[test]
@@ -323,26 +288,19 @@ mod tests {
         let temp = Temp::new();
         temp.file(
             "tools/rename/.workstation",
-            r#"{ "name": "Rename", "kind": "tool", "milestones": [
+            r#"{ "name": "Rename", "kind": "tool", "stack": [], "owner": null, "status": "planning", "tags": [],
+                "description": "Renames files.", "tracks": [{ "name": "App", "description": "The window.", "milestones": [
                 { "name": "M1", "steps": [{ "name": "M1a", "done": true, "description": "Parser." }, { "name": "M1b", "done": true }] },
-                { "name": "M2", "done": true, "steps": [{ "name": "M2a", "done": true }, { "done": true }, { "name": "M2b" }] },
-                { "name": "M3", "done": true, "steps": "later" }
-            ] }"#,
+                { "name": "M2", "steps": [{ "name": "M2a", "done": true }, { "name": "M2b", "done": false }] },
+                { "name": "M3", "done": true }
+            ] }] }"#,
         );
         let scan = scan(&temp.0);
-        let seen: Vec<_> = scan.projects[0]
-            .milestones
-            .iter()
-            .map(|m| (m.name.as_str(), m.done, m.steps.iter().map(|s| (s.name.as_str(), s.done)).collect::<Vec<_>>()))
-            .collect();
-        assert_eq!(
-            seen,
-            [
-                ("M1", true, vec![("M1a", true), ("M1b", true)]),
-                ("M2", false, vec![("M2a", true), ("M2b", false)]),
-                ("M3", true, vec![]),
-            ]
-        );
-        assert_eq!(scan.projects[0].milestones[0].steps[0].description.as_deref(), Some("Parser."));
+        assert!(scan.projects[0].problems.is_empty(), "{:?}", scan.projects[0].problems);
+        let track = &scan.projects[0].tracks[0];
+        assert_eq!((track.name.as_str(), track.description.as_str()), ("App", "The window."));
+        let seen: Vec<_> = track.milestones.iter().map(|m| (m.name.as_str(), m.done, m.steps.len())).collect();
+        assert_eq!(seen, [("M1", true, 2), ("M2", false, 2), ("M3", true, 0)]);
+        assert_eq!(track.milestones[0].steps[0].description.as_deref(), Some("Parser."));
     }
 }

@@ -41,10 +41,14 @@ pub fn compare_form(os: &str, path: &str) -> String {
     }
 }
 
+/// What two paths to the same place on this system share, to look one up among many.
+pub fn path_key(path: &str) -> String {
+    compare_form(std::env::consts::OS, path)
+}
+
 /// Whether two paths name the same place on this system.
 pub fn same_path(a: &str, b: &str) -> bool {
-    let form = |path| compare_form(std::env::consts::OS, path);
-    form(a) == form(b)
+    path_key(a) == path_key(b)
 }
 
 /// The absolute folder at `relative` in a workstation, refusing paths that leave it, go through a link or aren't folders.

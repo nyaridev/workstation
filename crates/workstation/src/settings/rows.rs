@@ -8,7 +8,7 @@ use iro_ui::style::Look;
 use iro_ui::{Button, Computed, ListItem, Panel, SectionTitle, Switch};
 
 use crate::app::App;
-use crate::theme::px;
+use crate::theme::{px, unhovered};
 
 /// A card with its title, the title's buttons and its rows.
 pub fn card<const N: usize>(look: &Look, icon: &'static Icon, title: &str, buttons: [Button; N], rows: Vec<El>) -> El {
@@ -18,7 +18,7 @@ pub fn card<const N: usize>(look: &Look, icon: &'static Icon, title: &str, butto
     let list = col().mx(-space).mb(-space).children(rows);
     let title = SectionTitle::new(title).icon(icon).actions(buttons).build(look);
     let inside = col().w_full().gap(px(look, "--iro-space-1")).items_stretch().child(title).child(list);
-    Panel::new().build(look, |_| inside).w_full()
+    unhovered(Panel::new().build(look, |_| inside).w_full())
 }
 
 /// A setting with any control; the control carries its own name.

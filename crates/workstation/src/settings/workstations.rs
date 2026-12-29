@@ -64,7 +64,7 @@ pub fn dialogs(s: &App, look: &Look, layer: &mut Vec<El>) {
     let question = Confirm {
         key: "remove",
         title: format!("Remove \"{}\" from the list?", w.name),
-        description: "Its folder and files stay as they are.",
+        description: "Its folder and files stay as they are.".into(),
         confirm: "Remove",
         variant: Variant::Danger,
         busy: false,

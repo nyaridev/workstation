@@ -1,20 +1,21 @@
-//! Filters: the bar above the list. One line holds the search and a square Filters button whose menu has the order (name
-//! or last edited), tags, status, owner, stack and three switches; the kind chips go under it, then the filters in use as
-//! removable chips, only when there are any.
+//! Filters: the bar above the list. One rounded bar holds the search and the Filters button, whose menu has the order (name
+//! or last edited), tags, status, owner, stack and three switches. An eye beside it shows or hides finished projects. The
+//! kind chips go under it, then the filters in use as removable chips, only when there are any.
 
 // ── Imports ───────────────────────────────
-use iro_ui::paint::{Looks, decorate};
-use iro_ui::rune::{El, Shadow, TextEdit, col, row};
+use iro_ui::paint::{Looks, anim, decorate, transition};
+use iro_ui::rune::{El, Live, TextEdit, Tx, col, el, row};
 use iro_ui::style::Look;
 use iro_ui::{
-    Button, Checkbox, Chip, ChipSize, Field, Glyph, MultiSelect, Node, Popover, Segmented, SegmentedOption,
-    SegmentedSize, Select, SelectOption, Size, TextField, Variant, headless, icons, tooltip,
+    Button, Checkbox, Chip, ChipSize, Computed, Field, IconButton, IconSize, IconVariant, MultiSelect, Node, Popover,
+    Segmented, SegmentedOption, SegmentedSize, Select, SelectOption, Size, TextField, Variant, Within, headless, icons,
 };
 use workstation_core::scan::STATUSES;
 
 use super::filter::{ANY, Filters, Group, SortBy, values_in_use};
 use super::{clear_filters, set_filters};
 use crate::app::App;
+use crate::motion;
 use crate::theme::{color, px, styled};
 
 // ── Constants ─────────────────────────────
@@ -67,34 +68,115 @@ fn in_use(filters: &Filters) -> Vec<Set> {
     chips
 }
 
-/// The square Filters button: the search field's outline, lit like a dropdown while its menu is open.
-fn filters_button(s: &App, look: &Look, set: usize) -> El {
-    let open = s.projects.filters_open;
-    let edge = if open { "var(--iro-focus)" } else { "var(--iro-edge)" };
-    let node = Node::new(&["button", "iro-icon-button"])
-        .attr("data-variant", Some("ghost"))
-        .attr("data-size", Some("sm"))
-        .attr("aria-pressed", Some((set > 0).to_string()));
-    let field = [
-        ("background-color", "var(--iro-field)"),
-        ("border-top-color", edge),
-        ("border-right-color", edge),
-        ("border-bottom-color", edge),
-        ("border-left-color", edge),
-    ];
-    let mut l = Looks::of(look.root(), styled(node.clone(), &field));
-    let hover = styled(
-        node.state(iro_ui::Ps::Hover, true),
-        &[("background-color", "var(--iro-field-hover)"), ("border-top-color", "var(--iro-fg-4)")],
-    );
-    l.hover = look.root().child(hover);
-    let label = if set > 0 { format!("Filters ({set} set)") } else { "Filters".into() };
-    let mut button = decorate(row(), &l).center().child(Glyph::new(&icons::SLIDERS).build(&l.rest)).key("filters");
-    if open {
-        let color = color(look, "--iro-focus");
-        button = button.box_shadow(Shadow { x: 0.0, y: 0.0, blur: 0.0, spread: 1.0, color, inset: false });
+/// The Filters button at the search's end, with how many are set.
+fn filters_button(s: &App, within: &impl Within, set: usize) -> El {
+    let label = if set > 0 { format!("Filters · {set}") } else { "Filters".into() };
+    let on = set > 0 || s.projects.filters_open;
+    let button = Button::new(label).key("filters").size(Size::Sm).variant(Variant::Ghost).icon(&icons::SLIDERS);
+    button.pressed(on).build(within)
+}
+
+/// The eye beside the search: open while finished projects show.
+fn eye(filters: &Filters, look: &Look) -> El {
+    let (icon, label) = if filters.unfinished {
+        (&icons::EYE_OFF, "Show finished projects")
+    } else {
+        (&icons::EYE, "Hide finished projects")
+    };
+    IconButton::new(icon, label)
+        .key("finished")
+        .variant(IconVariant::Secondary)
+        .size(IconSize::Lg)
+        .on_press(|s: &mut App| set_filters(s, |filters| filters.unfinished = !filters.unfinished))
+        .build(look)
+        .radius(999.0)
+}
+
+/// How far the search bar's edge is lit, from 0 to 1.
+pub struct SearchEdge(Live<f32>);
+
+impl Default for SearchEdge {
+    fn default() -> SearchEdge {
+        SearchEdge(Live::new(0.0))
     }
-    tooltip(headless::Button::new(button).label(label.clone()).expanded(open).build(), label)
+}
+
+/// `field`, lighting `edge` while it has focus. The Filters button in the same bar doesn't: its menu takes the focus at
+/// once, so the edge would only flash.
+fn lighting(edge: &SearchEdge, field: El) -> El {
+    let edge = edge.0.clone();
+    field.on_focus_within_change_any(move |on, tx: &mut Tx| {
+        tx.live_only();
+        // A click on a field lands everything that moves in its frame, so the fade starts in the next one: what a read
+        // asks for waits until then.
+        let edge = edge.clone();
+        tx.read_presented_erased("", move |_, _, tx| {
+            tx.live_only();
+            tx.read_presented_erased("", move |_, _, tx| {
+                tx.live_only();
+                edge.set(if on { 1.0 } else { 0.0 });
+            });
+        });
+    })
+}
+
+/// The search and the Filters button in one rounded bar.
+// shortcut: iro-ui's TextField takes no button of the app's own inside it, so its box is drawn here around a field
+// without one; a slot for that in TextField would replace this.
+fn search_bar(s: &App, look: &Look, set: usize, menu: El, layer: &mut Vec<El>) -> El {
+    let round = [("--iro-radius-md", "999px")];
+    let node = styled(Node::new(&["span", "iro-text-field"]).attr("data-size", Some("lg")), &round);
+    let l = Looks::of(look.root(), node.clone());
+    let focused = look.root().child(node.state(iro_ui::Ps::FocusWithin, true));
+    let bare = [
+        ("--iro-input", "transparent"),
+        ("--iro-input-hover", "transparent"),
+        ("--iro-edge", "transparent"),
+        ("--iro-edge-hover", "transparent"),
+        ("--iro-shadow-well", "none"),
+        ("--iro-field-focus-edge", "transparent"),
+        ("--iro-field-focus-ring", "none"),
+    ];
+    let inside = look.root().child(styled(Node::new(&["div"]), &bare));
+
+    let field = TextField::new("search", &s.projects.search)
+        .label("Search projects")
+        .placeholder("Search projects")
+        .start(&icons::SEARCH)
+        .on_edit(|s: &mut App| &mut s.projects.search)
+        .search(|s: &mut App| s.projects.search = TextEdit::new(""))
+        .build(&inside);
+    let line = el().w(1.0).h(px(look, "--iro-space-4")).fill(color(look, "--iro-line-strong")).key("line");
+    let filters = Popover::new("filters-menu", s.projects.filters_open, filters_button(s, look, set))
+        .title("Filters")
+        .placement(headless::Placement::BottomEnd)
+        .content(|_| menu)
+        .on_toggle(|s: &mut App, open| s.projects.filters_open = open)
+        .build(look, layer);
+    // The button sits as far from the bar's end as from its top.
+    let end = (l.rest.length("height", 0.0).unwrap_or(0.0) - px(look, "--iro-control-sm")) / 2.0;
+    let gap = px(look, "--iro-space-2");
+    let fade = |c: &Computed| anim(transition(c, "border-color"));
+    let edge = el()
+        .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+        .radius(999.0)
+        .border(1.0, color(&focused, "border-top-color"))
+        .inert()
+        .a11y_hidden()
+        .live_opacity(s.projects.search_edge.0.smooth_with(fade(&focused)).rest_with(fade(&l.rest)));
+    let bar = decorate(row(), &l)
+        .w_full()
+        .gap(gap)
+        .pl(px(look, "--iro-space-1"))
+        .pr(end)
+        .child(lighting(
+            &s.projects.search_edge,
+            row().grow(1.0).flex_basis(0.0).min_w(0.0).child(field.w_full()).key("field"),
+        ))
+        .child(line)
+        .child(filters);
+    // Beside the bar, not in it: there it would be drawn inside the bar's own edge.
+    col().w_full().child(bar).child(edge)
 }
 
 /// The Filters menu: each filter on its own line, full width.
@@ -105,15 +187,18 @@ fn menu(s: &App, look: &Look, layer: &mut Vec<El>) -> El {
     let width = px(look, "--iro-space-6") * MENU - px(look, "--iro-space-4") * 2.0 - 2.0;
     let select = ["div", "iro-select"];
 
-    let order = [SegmentedOption::new("name", "Name"), SegmentedOption::new("edited", "Last edited")];
-    let now = if filters.sort == SortBy::Name { "name" } else { "edited" };
+    let order = [
+        SegmentedOption::new("name", "Name"),
+        SegmentedOption::new("edited", "Last edited"),
+        SegmentedOption::new("size", "Size"),
+    ];
     let sort = Field::new("Sort by").build(look, &["div", "iro-segmented"], |body, name| {
-        Segmented::new("sort", &order, now)
+        Segmented::new("sort", &order, filters.sort.name())
             .size(SegmentedSize::Sm)
             .full(true)
             .label(name)
             .on_pick(|s: &mut App, picked| {
-                let sort = if picked == "edited" { SortBy::Edited } else { SortBy::Name };
+                let sort = SortBy::named(picked);
                 set_filters(s, |filters| filters.sort = sort);
             })
             .build(body)
@@ -190,30 +275,17 @@ pub fn bar(s: &App, look: &Look, groups: &[Group], layer: &mut Vec<El>) -> El {
     let gap = px(look, "--iro-space-1");
     let set = in_use(filters);
 
-    let search = TextField::new("search", &list.search)
-        .size(Size::Sm)
-        .label("Search projects")
-        .placeholder("Search name, description, path, stack, notes…")
-        .start(&icons::SEARCH)
-        .on_edit(|s: &mut App| &mut s.projects.search)
-        .search(|s: &mut App| s.projects.search = TextEdit::new(""))
-        .build(look);
     // The menu's lists open over it, so it's drawn into the layer before they are.
     let mut lists = Vec::new();
     let content = if list.filters_open { menu(s, look, &mut lists) } else { col() };
-    let button = Popover::new("filters-menu", list.filters_open, filters_button(s, look, set.len()))
-        .title("Filters")
-        .placement(headless::Placement::BottomEnd)
-        .content(|_| content)
-        .on_toggle(|s: &mut App, open| s.projects.filters_open = open)
-        .build(look, layer);
-    layer.extend(lists);
+    let search = search_bar(s, look, set.len(), content, layer);
     let line = row()
         .w_full()
         .gap(px(look, "--iro-space-2"))
         .items_center()
-        .child(row().grow(1.0).flex_basis(0.0).min_w(0.0).child(search.w_full()))
-        .child(button);
+        .child(row().grow(1.0).flex_basis(0.0).min_w(0.0).child(search))
+        .child(eye(filters, look));
+    layer.extend(lists);
 
     // The kinds count what the other filters let through, so each says what clicking it shows. One they leave nothing of
     // goes away, unless it's the one picked.
@@ -234,8 +306,8 @@ pub fn bar(s: &App, look: &Look, groups: &[Group], layer: &mut Vec<El>) -> El {
             .on_press(move |s: &mut App| set_filters(s, |filters| filters.group = kind.clone()))
             .build(look);
         if picked {
-            // shortcut: clean's picked chip is a faint gray without an edge, which stands out less on the liquid
-            // backdrop than the outlined ones beside it; an iro-ui chip made for a backdrop would replace this.
+            // shortcut: clean's picked chip is a faint gray without an edge, which stands out less than the outlined ones
+            // beside it; an iro-ui chip that stands out more would replace this.
             let fill = styled(
                 Node::new(&["span"]),
                 &[("background-color", "color-mix(in oklab, var(--iro-fg) 12%, var(--iro-bg))")],
@@ -247,14 +319,14 @@ pub fn bar(s: &App, look: &Look, groups: &[Group], layer: &mut Vec<El>) -> El {
     });
     let kinds = row().w_full().flex_wrap().gap(gap).mt(px(look, "--iro-space-3")).label("Kind").children(kinds);
 
-    let mut bar = col()
+    let bar = col()
         .w_full()
         .px(px(look, "--iro-space-4"))
         .py(px(look, "--iro-space-3"))
         .border_sides([0.0, 0.0, 1.0, 0.0], color(look, "--iro-line"))
         .child(line)
         .child(kinds);
-    if !set.is_empty() {
+    let chips = (!set.is_empty()).then(|| {
         let chips = set.into_iter().map(|(label, remove, off)| {
             Chip::new(label.clone())
                 .key(format!("set-{label}"))
@@ -267,7 +339,7 @@ pub fn bar(s: &App, look: &Look, groups: &[Group], layer: &mut Vec<El>) -> El {
         let clear = Button::new("Clear filters").key("clear-filters").size(Size::Sm).variant(Variant::Ghost);
         let clear = clear.on_press(|s: &mut App| clear_filters(s)).build(look);
         let chips = row().w_full().flex_wrap().gap(gap).items_center().label("Filters in use").children(chips);
-        bar = bar.child(chips.child(clear).mt(px(look, "--iro-space-3")).key("filters-in-use"));
-    }
-    bar
+        chips.child(clear).pt(px(look, "--iro-space-3"))
+    });
+    bar.child(motion::fold(look, "filters-in-use", chips))
 }

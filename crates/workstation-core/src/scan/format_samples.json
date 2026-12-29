@@ -1,0 +1,113 @@
+{
+  "file": {
+    "name": "Rename",
+    "kind": "tool",
+    "stack": ["Rust"],
+    "owner": "local",
+    "status": "prototyping",
+    "description": "Renames files.",
+    "tags": ["cli"]
+  },
+  "samples": [
+    { "with": {}, "problems": [] },
+    { "with": { "stack": [], "owner": null, "tags": [], "notes": "One line." }, "problems": [] },
+    {
+      "with": {
+        "tracks": [
+          {
+            "name": "App",
+            "description": "The window.",
+            "milestones": [
+              { "name": "M1 Scaffold", "done": true },
+              {
+                "name": "M2 List",
+                "description": "Rows and filters.",
+                "steps": [
+                  { "name": "M2a Rows", "done": true },
+                  { "name": "M2b Filters", "description": "By tag.", "done": false }
+                ]
+              }
+            ]
+          },
+          { "name": "Release", "description": "Installers.", "milestones": [{ "name": "M1 Scaffold", "done": false }] }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "with": { "milestones": [{ "name": "M1", "done": true }] },
+      "problems": ["\"milestones\" isn't a known field"]
+    },
+    {
+      "with": { "name": " ", "kind": "thing", "owner": "no one", "status": 3, "tags": ["Co Op"], "notes": "" },
+      "without": ["stack", "description"],
+      "problems": [
+        "\"name\" must be text, and not empty",
+        "\"kind\" can't be \"thing\"",
+        "\"stack\" is missing",
+        "\"owner\" must be a GitHub name, \"local\" or null",
+        "\"status\" must be text, and not empty",
+        "\"description\" is missing",
+        "the tag \"Co Op\" may only have lowercase letters, digits and dashes",
+        "\"notes\" must be text, and not empty"
+      ]
+    },
+    { "with": { "stack": "Rust", "tags": [3] }, "problems": ["\"stack\" must be a list of texts", "\"tags\" must be a list of texts"] },
+    { "with": { "tracks": [] }, "problems": ["\"tracks\" must be a list with at least one track"] },
+    {
+      "with": {
+        "tracks": [
+          "Server",
+          { "name": "App", "milestones": [] },
+          { "name": "App", "description": "Again.", "milestones": [{ "name": "M1", "done": true }], "done": true }
+        ]
+      },
+      "problems": [
+        "track 1 must be an object",
+        "App: \"description\" is missing",
+        "App: \"milestones\" must be a list with at least one milestone",
+        "two tracks are named \"App\"",
+        "App: \"done\" isn't a known field"
+      ]
+    },
+    {
+      "with": {
+        "tracks": [
+          {
+            "name": "App",
+            "description": "The window.",
+            "milestones": [
+              { "name": "M1", "done": "yes" },
+              { "name": "M2", "done": true, "steps": [{ "name": "M2a", "done": true }] },
+              { "name": "M3" },
+              { "done": true, "track": "App" },
+              { "name": "M1", "done": true },
+              { "name": "M5", "steps": [] },
+              {
+                "name": "M6",
+                "steps": [
+                  { "name": "M6a" },
+                  { "name": "M6a", "done": true, "steps": [] },
+                  { "name": "M6b", "done": false, "description": 4 }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "App, M1: \"done\" must be true or false",
+        "App, M2: has both \"done\" and \"steps\"",
+        "App, M3: needs \"done\" or \"steps\"",
+        "App, milestone 4: \"name\" is missing",
+        "App, milestone 4: \"track\" isn't a known field",
+        "App: two milestones are named \"M1\"",
+        "App, M5: \"steps\" must be a list with at least one step",
+        "App, M6, M6a: \"done\" is missing",
+        "App, M6: two steps are named \"M6a\"",
+        "App, M6, M6a: \"steps\" isn't a known field",
+        "App, M6, M6b: \"description\" must be text, and not empty"
+      ]
+    }
+  ]
+}

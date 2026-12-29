@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <title>Workstation</title>
-  <!-- The lit tile: four project folders, one lit (the open workstation), on no background. The app icon (`pnpm tauri icon assets/brand/icon.svg`) and the header mark. -->
-  <g fill="#38bdf8" fill-opacity="0.4">
-    <rect x="8" y="8" width="232" height="232" rx="56"/>
-    <rect x="8" y="272" width="232" height="232" rx="56"/>
-    <rect x="272" y="272" width="232" height="232" rx="56"/>
+  <!-- The slid slice: a disc cut into the rows of a list, one of them slid out, on no background. In the color of what's around it: the header draws it as it is, and the files in `build/` are made from it. -->
+  <g fill="currentColor">
+    <path d="M12.01 144A224 224 0 0 1 399.99 144Z"/>
+    <path d="M61.337 192H490.663A224 224 0 0 1 490.663 320H61.337A224 224 0 0 1 61.337 192Z"/>
+    <path d="M12.01 368A224 224 0 0 0 399.99 368Z"/>
   </g>
-  <!-- The lit square, its dot cut out so whatever is behind the icon shows through. -->
-  <path fill="#38bdf8" fill-rule="evenodd" d="M328 8H448A56 56 0 0 1 504 64V184A56 56 0 0 1 448 240H328A56 56 0 0 1 272 184V64A56 56 0 0 1 328 8ZM372 76H404A32 32 0 0 1 436 108V140A32 32 0 0 1 404 172H372A32 32 0 0 1 340 140V108A32 32 0 0 1 372 76Z"/>
 </svg>

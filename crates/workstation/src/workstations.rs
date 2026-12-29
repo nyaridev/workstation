@@ -41,7 +41,7 @@ impl State {
 fn run(s: &mut App, added: Option<PathBuf>, work: impl FnOnce(&Path) -> Result<Listing, String> + Send + 'static) {
     s.workstations.notice = None;
     s.workstations.offer_setup = None;
-    s.jobs.run("workstations", move |config| work(&config), move |s, answer, _| answered(s, answer, added));
+    s.jobs.save(move |config| work(&config), move |s, answer, _| answered(s, answer, added));
 }
 
 fn answered(s: &mut App, answer: Result<Listing, String>, added: Option<PathBuf>) {

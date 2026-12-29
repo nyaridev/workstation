@@ -18,7 +18,7 @@ the app?"). The new workstation's GitHub owners are the user's own, never this r
 | Command | What |
 | --- | --- |
 | `python -B scripts/check.py` | Lint, format, every test, file sizes and the kit's checks; must pass before a task is done |
-| `cargo run` | The real app (`start-dev.bat` does the same). It shares its settings with an installed Workstation and only one runs at a time: quit that first, or add `-- --data-dir <folder>` |
+| `cargo run` | The real app. It shares its settings with an installed Workstation and only one runs at a time: while another runs, its tray icon included, this start only brings that one forward. Quit it first (`start-dev.bat` does), or add `-- --data-dir <folder>` |
 | `cargo build`, then `python -B scripts/smoke.py` | Windows only: starts, closes and restarts the real app on a hidden desktop. Run it after a change to `main.rs`, `system/` or how the window opens and closes |
 | `cargo run -- --scene <name> --size 1200x780 --settle --snap <file>.png` | A picture of the window on made-up data (`window.md`) |
 | `build.bat` | The Windows installer in `release\`; every system's installers come from a `v*` tag |

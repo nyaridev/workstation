@@ -2,8 +2,9 @@
 ; page, and takes the place of the Tauri versions (1.0.1 and older). It only hands the start choice to the app, which
 ; saves it as its preference and owns the start entry (crates/workstation/src/system/start.rs).
 ;
-; Build it with `build.bat`, or:  makensis /DVERSION=2.0.0 /DPROGRAM=<workstation.exe> /DOUTPUT=<setup.exe> installer.nsi
+; Build it with `build.bat`, or:  makensis /DVERSION=1.1.0 /DPROGRAM=<workstation.exe> /DOUTPUT=<setup.exe> installer.nsi
 ; For a try beside an installed copy, also: /DNAME="Workstation Test" /DID=<id> /DENTRY=<id>
+; /DMENU=<folder>, the last for its shortcut. `scripts/test-installer.py` does that at every build.
 ;
 ; /S installs without a window. /UPDATE is how the app updates itself: it waits for the running copy to quit, and opens
 ; the new one at the end.
@@ -17,9 +18,13 @@ RequestExecutionLevel user
 !include LogicLib.nsh
 !include nsDialogs.nsh
 !include FileFunc.nsh
+!include Win\COM.nsh
+!include Win\Propkey.nsh
 
 !define /ifndef NAME "Workstation"
 !define /ifndef ID "com.nyaridev.workstation"
+; Where its shortcut goes.
+!define /ifndef MENU "$SMPROGRAMS"
 !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\${ID}"
 ; The app's data folder and the file where the choice waits (crates/workstation-core/src/start.rs takes it once).
 !define DATA "$APPDATA\${ID}"
@@ -86,6 +91,34 @@ Var Start
   ${EndWhile}
 !macroend
 
+; A shortcut with the app's id. Windows gives the running app the id of the Start shortcut to it, and icons pinned under
+; a Tauri version have this one: without it here, those and the taskbar button would be two.
+!macro Shortcut file
+  CreateShortcut "${file}" "$INSTDIR\${NAME}.exe"
+  !insertmacro ComHlpr_CreateInProcInstance ${CLSID_ShellLink} ${IID_IShellLink} r0 ""
+  ${If} $0 P<> 0
+    ${IUnknown::QueryInterface} $0 '("${IID_IPersistFile}",.r1)'
+    ${If} $1 P<> 0
+      ${IPersistFile::Load} $1 '("${file}", ${STGM_READWRITE})'
+      ${IUnknown::QueryInterface} $0 '("${IID_IPropertyStore}",.r2)'
+      ${If} $2 P<> 0
+        System::Call 'Oleaut32::SysAllocString(w "${ID}") p.r3'
+        System::Call '*${SYSSTRUCT_PROPERTYKEY}(${PKEY_AppUserModel_ID})p.r4'
+        System::Call '*${SYSSTRUCT_PROPVARIANT}(${VT_BSTR},,p $3)p.r5'
+        ${IPropertyStore::SetValue} $2 '($4,$5)'
+        System::Call 'Oleaut32::SysFreeString(p r3)'
+        System::Free $4
+        System::Free $5
+        ${IPropertyStore::Commit} $2 ""
+        ${IUnknown::Release} $2 ""
+        ${IPersistFile::Save} $1 '("${file}",1)'
+      ${EndIf}
+      ${IUnknown::Release} $1 ""
+    ${EndIf}
+    ${IUnknown::Release} $0 ""
+  ${EndIf}
+!macroend
+
 Function .onInit
   ClearErrors
   ${GetParameters} $0
@@ -123,7 +156,7 @@ Section
   File "/oname=${NAME}.exe" "${PROGRAM}"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   ; Only in the Start menu.
-  CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\${NAME}.exe"
+  !insertmacro Shortcut "${MENU}\${NAME}.lnk"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "${NAME}"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\${NAME}.exe"
@@ -179,7 +212,7 @@ Section Uninstall
   Delete "$INSTDIR\${NAME}.exe"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
-  Delete "$SMPROGRAMS\${NAME}.lnk"
+  Delete "${MENU}\${NAME}.lnk"
   DeleteRegKey HKCU "${UNINSTALL}"
   DeleteRegValue HKCU "${RUN}" "${ENTRY}"
   DeleteRegValue HKCU "${RUN_APPROVED}" "${ENTRY}"

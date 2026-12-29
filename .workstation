@@ -7,268 +7,165 @@
   "description": "Overseer for WORKSTATION folders: lists and tags projects, watches for changes, switches workstations, ships a starter kit.",
   "tags": ["public", "workstation", "desktop", "tooling"],
   "notes": "The .workstation format: `docs/workstation-file.md`.",
-  "milestones": [
+  "tracks": [
     {
-      "track": "App",
-      "name": "M0 Scaffold, ADRs and rules",
-      "done": true,
-      "description": "Repo, ADRs, agent rules and the size check."
+      "name": "App",
+      "description": "The first version, in Tauri: the project list, tags, Git status, the kit and v1.0.0.",
+      "milestones": [
+        {
+          "name": "M0 Scaffold, ADRs and rules",
+          "done": true,
+          "description": "Repo, ADRs, agent rules and the size check."
+        },
+        { "name": "M1 Workstations", "done": true, "description": "Save, add, switch and remove workstations." },
+        { "name": "M2 Project list", "done": true, "description": "Scan plus projects.json: groups, filters, flags." },
+        { "name": "M3 Live updates", "done": true, "description": "A watcher rescans when projects change." },
+        { "name": "M4 Registry writes", "done": true, "description": "Register projects and edit their tags." },
+        { "name": "M5 Git status", "done": true, "description": "Branch, changes and unpushed commits per repo." },
+        { "name": "M6 Starter kit", "done": true, "description": "Set up a new workstation from the built-in kit." },
+        { "name": "M7 Release prep", "done": true, "description": "App icon, README, manual checks, release build." },
+        { "name": "M8 Custom title bar", "done": true, "description": "The app draws its own title bar." },
+        { "name": "M9 Self-update", "done": true, "description": "Updates itself from GitHub releases." },
+        {
+          "name": "M10 Window and settings in Rust",
+          "done": true,
+          "description": "Rust builds the window; the liquid backdrop."
+        },
+        {
+          "name": "M11 Scrappy's header and views",
+          "done": true,
+          "description": "Header, views and Settings like Scrappy's."
+        },
+        {
+          "name": "M12 Every control from iro-ui",
+          "done": true,
+          "description": "Rows, tooltips and menus all from iro-ui."
+        },
+        { "name": "M13 Header and banners", "done": true, "description": "Header and banners like Scrappy's." },
+        { "name": "M14 Settings in tabs", "done": true, "description": "Settings split into Workstations and App." },
+        { "name": "M15 Signed updates", "done": true, "description": "Tauri's signed updater and the update banner." },
+        {
+          "name": "M16 Tray and start with the system",
+          "done": true,
+          "description": "Start with the system, close to the tray, one copy."
+        },
+        {
+          "name": "M17 Installers for every system",
+          "done": true,
+          "description": "Windows, macOS and Linux installers from CI."
+        },
+        {
+          "name": "M18 Verify, polish and release",
+          "done": true,
+          "description": "Check everything by hand, then release v1.0.0."
+        }
+      ]
     },
     {
-      "track": "App",
-      "name": "M1 Workstations",
-      "done": true,
-      "description": "Save, add, switch and remove workstations."
+      "name": "Registry",
+      "description": "Milestones in the format, the app, the rules and the kit.",
+      "milestones": [
+        {
+          "name": "K1 Milestones in the app",
+          "done": true,
+          "description": "Rows and the side panel show milestones, tracks and descriptions."
+        },
+        {
+          "name": "K2 Format and agent rules",
+          "done": true,
+          "description": "The format doc and the rules for keeping milestones current."
+        },
+        {
+          "name": "K3 Kit and scan check",
+          "done": true,
+          "description": "The kit ships it; scan-projects.ps1 checks it."
+        }
+      ]
     },
     {
-      "track": "App",
-      "name": "M2 Project list",
-      "done": true,
-      "description": "Scan plus projects.json: groups, filters, flags."
+      "name": "Maintenance",
+      "description": "Safer templates, rules, scans and kit synchronization.",
+      "milestones": [
+        { "name": "W0 Baseline checks", "done": true },
+        { "name": "W1 Safe templates and moves", "done": true },
+        { "name": "W2 Portable rules", "done": true },
+        { "name": "W3 Project workflows", "done": true },
+        { "name": "W4 Registry scans", "done": true },
+        { "name": "W5 Kit synchronization", "done": true },
+        { "name": "W6 Installation and documentation", "done": true },
+        { "name": "W7 Final verification", "done": true }
+      ]
     },
     {
-      "track": "App",
-      "name": "M3 Live updates",
-      "done": true,
-      "description": "A watcher rescans when projects change."
+      "name": "Electron",
+      "description": "The app rebuilt on Electron, never released.",
+      "milestones": [
+        {
+          "name": "E1 iro-ui 1.0.0 and clean",
+          "done": true,
+          "description": "The window on iro-ui 1.0.0's clean style."
+        },
+        {
+          "name": "E2 Core in TypeScript",
+          "done": true,
+          "description": "Scanning, Git, settings and the kit, checked against Rust."
+        },
+        {
+          "name": "E3 Electron window",
+          "done": true,
+          "description": "The window, tray, start with the system and one copy."
+        },
+        {
+          "name": "E4 Installers and updates",
+          "done": true,
+          "description": "Installers for every system, with signed updates."
+        },
+        { "name": "E5 Tauri and Rust removed", "done": true, "description": "One language, one toolchain." },
+        {
+          "name": "E6 Records and docs",
+          "done": true,
+          "description": "Decisions, agent files and docs say what's true now."
+        },
+        { "name": "E7 Final check", "done": true, "description": "Every feature checked in the real app." }
+      ]
     },
     {
-      "track": "App",
-      "name": "M4 Registry writes",
-      "done": true,
-      "description": "Register projects and edit their tags."
-    },
-    {
-      "track": "App",
-      "name": "M5 Git status",
-      "done": true,
-      "description": "Branch, changes and unpushed commits per repo."
-    },
-    {
-      "track": "App",
-      "name": "M6 Starter kit",
-      "done": true,
-      "description": "Set up a new workstation from the built-in kit."
-    },
-    {
-      "track": "App",
-      "name": "M7 Release prep",
-      "done": true,
-      "description": "App icon, README, manual checks, release build."
-    },
-    {
-      "track": "App",
-      "name": "M8 Custom title bar",
-      "done": true,
-      "description": "The app draws its own title bar."
-    },
-    {
-      "track": "App",
-      "name": "M9 Self-update",
-      "done": true,
-      "description": "Updates itself from GitHub releases."
-    },
-    {
-      "track": "App",
-      "name": "M10 Window and settings in Rust",
-      "done": true,
-      "description": "Rust builds the window; the liquid backdrop."
-    },
-    {
-      "track": "App",
-      "name": "M11 Scrappy's header and views",
-      "done": true,
-      "description": "Header, views and Settings like Scrappy's."
-    },
-    {
-      "track": "App",
-      "name": "M12 Every control from iro-ui",
-      "done": true,
-      "description": "Rows, tooltips and menus all from iro-ui."
-    },
-    {
-      "track": "App",
-      "name": "M13 Header and banners",
-      "done": true,
-      "description": "Header and banners like Scrappy's."
-    },
-    {
-      "track": "App",
-      "name": "M14 Settings in tabs",
-      "done": true,
-      "description": "Settings split into Workstations and App."
-    },
-    {
-      "track": "App",
-      "name": "M15 Signed updates",
-      "done": true,
-      "description": "Tauri's signed updater and the update banner."
-    },
-    {
-      "track": "App",
-      "name": "M16 Tray and start with the system",
-      "done": true,
-      "description": "Start with the system, close to the tray, one copy."
-    },
-    {
-      "track": "App",
-      "name": "M17 Installers for every system",
-      "done": true,
-      "description": "Windows, macOS and Linux installers from CI."
-    },
-    {
-      "track": "App",
-      "name": "M18 Verify, polish and release",
-      "done": true,
-      "description": "Check everything by hand, then release v1.0.0."
-    },
-    {
-      "track": "Registry",
-      "name": "K1 Milestones in the app",
-      "done": true,
-      "description": "Rows and the side panel show milestones, tracks and descriptions."
-    },
-    {
-      "track": "Registry",
-      "name": "K2 Format and agent rules",
-      "done": true,
-      "description": "The format doc and the rules for keeping milestones current."
-    },
-    {
-      "track": "Registry",
-      "name": "K3 Kit and scan check",
-      "done": true,
-      "description": "The kit ships it; scan-projects.ps1 checks it."
-    },
-    {
-      "name": "W0 Baseline checks",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "W1 Safe templates and moves",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "W2 Portable rules",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "W3 Project workflows",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "W4 Registry scans",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "W5 Kit synchronization",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "W6 Installation and documentation",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "W7 Final verification",
-      "done": true,
-      "track": "Maintenance"
-    },
-    {
-      "name": "E1 iro-ui 1.0.0 and clean",
-      "done": true,
-      "track": "Electron",
-      "description": "The window on iro-ui 1.0.0's clean style."
-    },
-    {
-      "name": "E2 Core in TypeScript",
-      "done": true,
-      "track": "Electron",
-      "description": "Scanning, Git, settings and the kit, checked against Rust."
-    },
-    {
-      "name": "E3 Electron window",
-      "done": true,
-      "track": "Electron",
-      "description": "The window, tray, start with the system and one copy."
-    },
-    {
-      "name": "E4 Installers and updates",
-      "done": true,
-      "track": "Electron",
-      "description": "Installers for every system, with signed updates."
-    },
-    {
-      "name": "E5 Tauri and Rust removed",
-      "done": true,
-      "track": "Electron",
-      "description": "One language, one toolchain."
-    },
-    {
-      "name": "E6 Records and docs",
-      "done": true,
-      "track": "Electron",
-      "description": "Decisions, agent files and docs say what's true now."
-    },
-    {
-      "name": "E7 Final check",
-      "done": true,
-      "track": "Electron",
-      "description": "Every feature checked in the real app."
-    },
-    {
-      "name": "N1 Decision and Rust project",
-      "done": true,
-      "track": "Native",
-      "description": "Electron and the new crates build side by side."
-    },
-    {
-      "name": "N2 Core in Rust",
-      "done": true,
-      "track": "Native",
-      "description": "Reads the same as the TypeScript core on a real workstation."
-    },
-    {
-      "name": "N3 Window",
-      "done": true,
-      "track": "Native",
-      "description": "Title bar, themes, backdrop, first run and notices."
-    },
-    {
-      "name": "N4 Project list",
-      "done": true,
-      "track": "Native",
-      "description": "Rows, filters, tags and adding a project."
-    },
-    {
-      "name": "N5 Panels and Settings",
-      "done": true,
-      "track": "Native",
-      "description": "Git history, milestones and the settings tabs."
-    },
-    {
-      "name": "N6 Runs in the background",
-      "done": true,
-      "track": "Native",
-      "description": "Tray, one copy, start with the system, live updates."
-    },
-    {
-      "name": "N7 Installers and updates",
-      "done": true,
-      "track": "Native",
-      "description": "Installers for every system, signed with the same key."
-    },
-    {
-      "name": "N8 Electron removed",
-      "done": false,
-      "track": "Native",
-      "description": "One app, with docs and rules that say what's true now."
+      "name": "Native",
+      "description": "The app in Rust on Rune, in place of Electron.",
+      "milestones": [
+        {
+          "name": "N1 Decision and Rust project",
+          "done": true,
+          "description": "Electron and the new crates build side by side."
+        },
+        {
+          "name": "N2 Core in Rust",
+          "done": true,
+          "description": "Reads the same as the TypeScript core on a real workstation."
+        },
+        { "name": "N3 Window", "done": true, "description": "Title bar, themes, backdrop, first run and notices." },
+        { "name": "N4 Project list", "done": true, "description": "Rows, filters, tags and adding a project." },
+        {
+          "name": "N5 Panels and Settings",
+          "done": true,
+          "description": "Git history, milestones and the settings tabs."
+        },
+        {
+          "name": "N6 Runs in the background",
+          "done": true,
+          "description": "Tray, one copy, start with the system, live updates."
+        },
+        {
+          "name": "N7 Installers and updates",
+          "done": true,
+          "description": "Installers for every system, signed with the same key."
+        },
+        {
+          "name": "N8 Electron removed",
+          "done": true,
+          "description": "One app, with docs and rules that say what's true now."
+        }
+      ]
     }
   ]
 }

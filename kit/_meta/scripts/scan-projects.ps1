@@ -224,13 +224,101 @@ else {
 	}
 }
 
+#%%%%%%%%%%%%%%%%%%%% The .workstation format
+
+# What's wrong with a project's file, each problem with its place. The Workstation app says the same about the same files.
+$kinds = @("game", "mod", "emulator", "app", "tool", "framework", "suite", "asset-pack", "research", "idea", "external")
+$statuses = @("concept", "planning", "researching", "prototyping", "in-development", "released", "maintained", "complete", "on-hold")
+
+function Test-Text($value) { $value -is [string] -and $value.Trim().Length -gt 0 }
+
+function Test-Field($object, [string]$key) { @($object.PSObject.Properties.Name) -ccontains $key }
+
+function Get-TextProblems($object, [string]$at, [string]$key, [switch]$Optional) {
+	if (-not (Test-Field $object $key)) { if (-not $Optional) { "$at`"$key`" is missing" } }
+	elseif (-not (Test-Text $object.$key)) { "$at`"$key`" must be text, and not empty" }
+}
+
+function Get-ChoiceProblems($object, [string]$key, [string[]]$allowed) {
+	$wrong = @(Get-TextProblems $object "" $key)
+	if ($wrong.Count) { $wrong } elseif ($allowed -cnotcontains $object.$key) { "`"$key`" can't be `"$($object.$key)`"" }
+}
+
+function Get-TextsProblems($object, [string]$key) {
+	if (-not (Test-Field $object $key)) { "`"$key`" is missing" }
+	elseif ($object.$key -isnot [array] -or @($object.$key | Where-Object { -not (Test-Text $_) }).Count) { "`"$key`" must be a list of texts" }
+}
+
+function Get-DoneProblems($object, [string]$at) {
+	if (-not (Test-Field $object "done")) { "$at`"done`" is missing" }
+	elseif ($object.done -isnot [bool]) { "$at`"done`" must be true or false" }
+}
+
+function Get-UnknownProblems($object, [string]$at, [string[]]$known) {
+	foreach ($key in $object.PSObject.Properties.Name) { if ($known -cnotcontains $key) { "$at`"$key`" isn't a known field" } }
+}
+
+# The tracks of a file, the milestones of a track or the steps of a milestone; $what is one of them.
+function Get-ListProblems($object, [string]$at, [string]$key, [string]$what) {
+	if (-not (Test-Field $object $key)) { "$at`"$key`" is missing"; return }
+	if ($object.$key -isnot [array] -or -not $object.$key.Count) { "$at`"$key`" must be a list with at least one $what"; return }
+	$names = [Collections.Generic.HashSet[string]]::new()
+	$around = $at -replace ': $', ', '
+	$i = 0
+	foreach ($item in $object.$key) {
+		$i++
+		if ($item -isnot [pscustomobject]) { "$at$what $i must be an object"; continue }
+		$named = (Test-Field $item "name") -and (Test-Text $item.name)
+		if ($named -and -not $names.Add($item.name)) { "${at}two ${what}s are named `"$($item.name)`"" }
+		$here = $around + $(if ($named) { $item.name } else { "$what $i" }) + ": "
+		Get-TextProblems $item $here "name"
+		Get-TextProblems $item $here "description" -Optional:($what -ne "track")
+		switch ($what) {
+			"track" {
+				Get-ListProblems $item $here "milestones" "milestone"
+				Get-UnknownProblems $item $here @("name", "description", "milestones")
+			}
+			"milestone" {
+				$done, $steps = (Test-Field $item "done"), (Test-Field $item "steps")
+				if ($done -and $steps) { "${here}has both `"done`" and `"steps`"" }
+				elseif ($steps) { Get-ListProblems $item $here "steps" "step" }
+				elseif ($done) { Get-DoneProblems $item $here }
+				else { "${here}needs `"done`" or `"steps`"" }
+				Get-UnknownProblems $item $here @("name", "description", "done", "steps")
+			}
+			"step" {
+				Get-DoneProblems $item $here
+				Get-UnknownProblems $item $here @("name", "description", "done")
+			}
+		}
+	}
+}
+
+function Get-FileProblems($file) {
+	Get-TextProblems $file "" "name"
+	Get-ChoiceProblems $file "kind" $kinds
+	Get-TextsProblems $file "stack"
+	if (-not (Test-Field $file "owner")) { "`"owner`" is missing" }
+	elseif ($null -ne $file.owner -and ($file.owner -isnot [string] -or $file.owner -notmatch '\A[a-z0-9][a-z0-9-]*\z')) {
+		"`"owner`" must be a GitHub name, `"local`" or null"
+	}
+	Get-ChoiceProblems $file "status" $statuses
+	Get-TextProblems $file "" "description"
+	$wrong = @(Get-TextsProblems $file "tags")
+	if ($wrong.Count) { $wrong }
+	else {
+		foreach ($tag in $file.tags) {
+			if ($tag -cnotmatch '\A[a-z0-9]+(-[a-z0-9]+)*\z') { "the tag `"$tag`" may only have lowercase letters, digits and dashes" }
+		}
+	}
+	Get-TextProblems $file "" "notes" -Optional
+	if (Test-Field $file "tracks") { Get-ListProblems $file "" "tracks" "track" }
+	Get-UnknownProblems $file "" @("name", "kind", "stack", "owner", "status", "description", "tags", "notes", "tracks")
+}
+
 #%%%%%%%%%%%%%%%%%%%% .workstation files
 
 # Each project's .workstation: format in _meta/docs/workstation-file.md
-$kinds = @("game", "mod", "emulator", "app", "tool", "framework", "suite", "asset-pack", "research", "idea", "external")
-$statuses = @("concept", "planning", "researching", "prototyping", "in-development", "released", "maintained", "complete", "on-hold")
-$required = @("name", "kind", "stack", "owner", "status", "description", "tags")
-
 $files = 0
 $invalid = @()
 $unregistered = @()
@@ -257,57 +345,9 @@ if (-not $inventory) {
             $entry = Get-Content -LiteralPath $file -Raw -Encoding utf8 | ConvertFrom-Json -NoEnumerate -ErrorAction Stop
             if ($entry -isnot [pscustomobject]) { throw "expected an object" }
         } catch { $invalid += "$label expected a valid JSON object"; continue }
-        $names = @($entry.PSObject.Properties.Name)
-        foreach ($field in $required | Where-Object { $names -cnotcontains $_ }) { $invalid += "$label missing '$field'" }
-        if ($names -contains "path") { $invalid += "$label remove the path field" }
-        foreach ($field in "name","kind","status","description") {
-            if ($entry.$field -isnot [string] -or -not "$($entry.$field)".Trim()) { $invalid += "$label expected nonempty $field" }
-        }
-        foreach ($field in "stack","tags") {
-            if ($entry.$field -isnot [array] -or @($entry.$field | Where-Object { $_ -isnot [string] }).Count) {
-                $invalid += "$label $field must be an array of strings"
-            }
-        }
-        if ($null -ne $entry.owner -and ($entry.owner -isnot [string] -or $entry.owner -notmatch '^[a-z0-9][a-z0-9-]*$')) {
-            $invalid += "$label invalid owner"
-        }
-        if ($kinds -cnotcontains $entry.kind -or $entry.kind -cne ($project.Kind -replace '^archived ','')) { $invalid += "$label kind disagrees with location" }
-        if ($statuses -cnotcontains $entry.status) { $invalid += "$label unknown status" }
-        $project.Owner = $entry.owner
-		foreach ($tag in @($entry.tags) | Where-Object { $_ -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$' }) { $invalid += "${label}: tag '$tag' isn't kebab-case" }
-		if ($names -contains "milestones") {
-			$i = 0
-            if ($entry.milestones -isnot [array]) { $invalid += "$label milestones must be an array" }
-            $seen = @{}
-            foreach ($milestone in @($entry.milestones)) {
-				$i++
-				if (-not ($milestone -is [pscustomobject]) -or -not "$($milestone.name)".Trim()) { $invalid += "${label}: milestone $i has no name"; continue }
-				$id = "$($milestone.track)|$($milestone.name)"
-                if ($seen.ContainsKey($id)) { $invalid += "$label duplicate milestone in track" }
-                $seen[$id] = $true
-                foreach ($optional in "track","description") {
-                    if ($milestone.PSObject.Properties[$optional] -and $milestone.$optional -isnot [string]) {
-                        $invalid += "$label milestone $i expects text for $optional"
-                    }
-                }
-                if ($milestone.name -isnot [string]) { $invalid += "$label milestone name must be text" }
-                if ($milestone.PSObject.Properties["done"] -and $milestone.done -isnot [bool]) { $invalid += "${label}: milestone '$($milestone.name)': 'done' must be true or false" }
-                if (-not $milestone.PSObject.Properties["steps"]) { continue }
-                if ($milestone.steps -isnot [array]) { $invalid += "${label}: milestone '$($milestone.name)': steps must be an array"; continue }
-                $stepSeen = @{}
-                foreach ($step in $milestone.steps) {
-                    $where = "${label}: milestone '$($milestone.name)'"
-                    if (-not ($step -is [pscustomobject]) -or $step.name -isnot [string] -or -not $step.name.Trim()) { $invalid += "$where has a step without a name"; continue }
-                    if ($stepSeen.ContainsKey($step.name)) { $invalid += "$where has two steps named '$($step.name)'" }
-                    $stepSeen[$step.name] = $true
-                    if ($step.PSObject.Properties["done"] -and $step.done -isnot [bool]) { $invalid += "${where}: step '$($step.name)': 'done' must be true or false" }
-                    if ($step.PSObject.Properties["description"] -and $step.description -isnot [string]) { $invalid += "${where}: step '$($step.name)' expects text for description" }
-                    if ($step.PSObject.Properties["steps"]) { $invalid += "${where}: step '$($step.name)' can't have steps of its own" }
-                }
-                $allDone = @($milestone.steps | Where-Object { $_.done -ne $true }).Count -eq 0
-                if ($milestone.steps.Count -and ($milestone.done -eq $true) -ne $allDone) { $invalid += "${label}: milestone '$($milestone.name)': 'done' disagrees with its steps" }
-			}
-		}
+		foreach ($problem in Get-FileProblems $entry) { $invalid += "${label}: $problem" }
+		if ($kinds -ccontains $entry.kind -and $entry.kind -cne ($project.Kind -replace '^archived ','')) { $invalid += "${label}: `"kind`" disagrees with its place" }
+		$project.Owner = $entry.owner
 		$project.Name = "$($entry.name)"
 		$project.Status = "$($entry.status)"
 		$project.Description = "$($entry.description)"

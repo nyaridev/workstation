@@ -15,6 +15,7 @@ use super::fields::to_tag;
 use super::reload;
 use super::tag_sections::{TagCount, tag_sections};
 use crate::app::App;
+use crate::shell::on_enter;
 use crate::theme::{color, face, px, words};
 
 // ── State ─────────────────────────────────
@@ -51,7 +52,8 @@ impl State {
         let tag = to_tag(&self.typed.text);
         if !tag.is_empty() {
             self.set(&tag, true);
-            self.typed = TextEdit::new("");
+            // A new one would lose the focus, which goes to the dialog's × then.
+            self.typed.replace_text("");
         }
     }
 }
@@ -163,8 +165,8 @@ pub fn view(s: &App, look: &Look, layer: &mut Vec<El>) {
             .on_edit(|s: &mut App| &mut s.projects.tag_dialog.as_mut().expect("the dialog is open").typed)
             .build(look)
             .w_full()
-            .chain_on_submit(|s: &mut App, _| with(s, State::add_typed))
             .on_mount(|_: &mut App, tx: &mut Tx| tx.focus("tag-field", true));
+        let field = on_enter(field, |s, _| with(s, State::add_typed));
         let error = dialog.error.as_ref().map(|e| Notice::new(e).tone(NoticeTone::Danger).build(look));
         let add = is_new.then(|| {
             let add = Button::new(format!("Add #{typed}")).key("add-tag").size(Size::Sm).variant(Variant::Ghost);

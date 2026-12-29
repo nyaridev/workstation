@@ -47,7 +47,7 @@ folders, dependency and build folders, or git repos (a repo's file is at its roo
 | `description` | yes | One sentence: what it is. No history, no setup details |
 | `tags` | yes | What to sort and filter by (below). `[]` is fine |
 | `notes` | no | One line: partner or client, why it was cloned, setup history, gotchas. No paths to this PC: the file is committed |
-| `milestones` | no | The plan in steps, in order, in one or more tracks (below) |
+| `tracks` | no | The plan: tracks, their milestones and the milestones' steps (below) |
 
 ## Statuses
 
@@ -77,47 +77,58 @@ one; the app lists every tag in use. Starter list:
 | Topic | `ai`, `agents`, `wiki`, `asset-pipeline`, `game-design`, `monetization`, `editor`, `mcp` |
 | Family | one tag per framework or suite you build on, `workstation` |
 
-## Milestones
+## Tracks
 
-A project with planned work in steps keeps its plan in `milestones`: a list in order, where the first one not done
-is the one being worked on. The app shows it under the project's row, as a bar per plan, and in a side panel.
+A project with planned work keeps its plan in `tracks`. Describe the tracks first, then each track's milestones, then the
+steps of the bigger ones:
 
 ```json
-"milestones": [
-  { "name": "M1 Login server", "done": true, "track": "Server", "description": "Accounts, sessions and the handshake." },
+"tracks": [
   {
-    "name": "M2 World server",
-    "done": false,
-    "track": "Server",
-    "description": "Maps, movement and NPCs.",
-    "steps": [
-      { "name": "M2a Maps", "done": true },
-      { "name": "M2b Movement", "done": false, "description": "Walking, jumping and ladders." }
+    "name": "Server",
+    "description": "What players connect to: accounts, maps and combat.",
+    "milestones": [
+      { "name": "M1 Login server", "done": true, "description": "Accounts, sessions and the handshake." },
+      {
+        "name": "M2 World server",
+        "description": "Maps, movement and NPCs.",
+        "steps": [
+          { "name": "M2a Maps", "done": true },
+          { "name": "M2b Movement", "done": false, "description": "Walking, jumping and ladders." }
+        ]
+      }
     ]
   },
-  { "name": "R1 Asset loader", "done": false, "track": "Rewrite", "description": "Reads the original game's archives." }
+  {
+    "name": "Rewrite",
+    "description": "The game itself, on a new engine.",
+    "milestones": [
+      { "name": "R1 Asset loader", "done": false, "description": "Reads the original game's archives." }
+    ]
+  }
 ]
 ```
 
-| Key | Required | What |
-| --- | --- | --- |
-| `name` | yes | Short, with its number first: `M3 Batch rename`. Unique within its track |
-| `done` | no | `true` once it's finished; missing means `false` |
-| `track` | no | Which plan it belongs to, when a project has several (below). Leave it out when there's one plan |
-| `description` | no | One short line on what it covers, shown in the side panel |
-| `steps` | no | The smaller pieces it's split into, in order (below) |
+| In a | Key | Required | What |
+| --- | --- | --- | --- |
+| track | `name` | yes | One line of work: `Server`. No two the same |
+| | `description` | yes | One sentence on what it covers |
+| | `milestones` | yes | At least one, in order |
+| milestone | `name` | yes | Short, with its number first: `M3 Batch rename`. No two the same in a track |
+| | `description` | no | One short line on what it covers |
+| | `done` | without `steps` | `true` once it's finished, `false` until then |
+| | `steps` | without `done` | The pieces it's split into, at least one, in order |
+| step | `name` | yes | The milestone's number and a letter: `M2a Maps`. No two the same in a milestone |
+| | `description` | no | One short line on what it covers |
+| | `done` | yes | `true` once it's finished, `false` until then |
 
-- **Order is the plan.** The first milestone not done is the current one; when every milestone is done, the app hides
-  the project's milestone line.
-- **Several plans side by side** are tracks: give every milestone a `track`, one name per plan (`"Server"` and
-  `"Rewrite"` for a server emulator and a rewrite of the same game; `"App"` and `"Registry"`). Each track has its own
-  order and its own current milestone, its own bar under the row and its own tab in the side panel. Milestones of
-  one track can be interleaved with another's; only their order within the track counts. Give each track its own
-  number prefix (`M1`, `R1`) so names stay clear.
-- **A big milestone can be split** into `steps`, each with a `name` (the milestone's number and a letter: `M2a`), and
-  optionally `done` and `description`. A step has no `track` or `steps` of its own. The milestone is done when every
-  step is, so set its `done` to `true` together with the last one. The bar counts steps in place of their milestone.
-- Most projects have no milestones; leave the key out rather than writing `[]`.
+- **Order is the plan.** A track's first milestone not done is the one being worked on, and in it the first step not
+  done. The app shows it under the project's row with a bar, and the whole plan in a side panel with a tab per track.
+- **A milestone has `done` or `steps`, never both.** With steps, it's done when they all are. Bars count steps in place of
+  their milestone.
+- **Several tracks** are for work that goes on side by side, each with its own number prefix (`M1`, `R1`) so names stay
+  clear. One plan is one track.
+- Most projects have no plan: leave the key out rather than writing `[]`.
 
 ## Rules
 
@@ -125,7 +136,9 @@ is the one being worked on. The app shows it under the project's row, as a bar p
 - Game homes, mod homes and emulator homes get one file, in the home. Suites get one for the suite and one per repo.
 - **Moving or archiving a project moves its file with it.** Nothing else to update. The app shows archived folders
   in its Archive group and never flags them.
-- Anything the app doesn't know (an extra key) is kept as it is when the app writes the file.
+- **Only what's here.** A missing field, one this page doesn't have, a wrong type or an older form makes the file
+  incorrect: the app shows "Config incorrect" on the project, with every problem and its place, and leaves out its plan.
+  It never writes to such a file. `scan-projects.ps1` reports the same.
 
 ## New file
 

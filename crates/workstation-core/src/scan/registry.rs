@@ -1,11 +1,12 @@
 //! Registry: each project's `.workstation` file (format: `docs/workstation-file.md`), found by walking the workstation
-//! a few levels deep. A project's path is where its file is, so the file has none. Reading is lenient, so one sloppy
-//! file never hides the rest. Writing works on the raw JSON, so keys, order and anything the app doesn't know survive.
+//! a few levels deep. A project's path is where its file is, so the file has none. A file in any other form than the documented one
+//! still counts as its project's, with what's wrong, and is never written to.
 
 // ── Imports ───────────────────────────────
 use super::layout::SKIP;
+use super::{Track, format};
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
+use serde_json::Value;
 use std::fs;
 use std::io::{ErrorKind, Write};
 use std::path::{Component, Path};
@@ -16,6 +17,8 @@ pub const FILE_NAME: &str = ".workstation";
 /// How many folder levels below the root a project can sit. The deepest place is a suite repo in a group,
 /// `frameworks/<suite>/<group>/<repo>/`; most are 2 or 3 (`games/<engine>/<game>/`). Under `archive/`, one more.
 pub const MAX_DEPTH: usize = 4;
+/// The longest line written, unless a single text is longer.
+const WIDTH: usize = 120;
 /// The allowed `kind` values, as `scan-projects.ps1` checks them.
 pub const KINDS: [&str; 11] =
     ["game", "mod", "emulator", "app", "tool", "framework", "suite", "asset-pack", "research", "idea", "external"];
@@ -33,7 +36,7 @@ pub const STATUSES: [&str; 9] = [
 ];
 
 // ── Types ─────────────────────────────────
-/// One project's `.workstation`, in the documented key order. Keys the app doesn't know are kept in `extra`.
+/// One project's `.workstation`, in the documented key order.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Entry {
@@ -56,15 +59,12 @@ pub struct Entry {
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
-    #[serde(flatten)]
-    pub extra: Map<String, Value>,
-}
-
-/// Every `.workstation` of a workstation: the ones read, and why the others couldn't be.
-pub struct Files {
-    pub entries: Vec<Entry>,
-    /// (project path, reason) for each file that can't be read.
-    pub broken: Vec<(String, String)>,
+    /// Its plans; the app only reads them.
+    #[serde(default, skip_serializing)]
+    pub tracks: Vec<Track>,
+    /// What's wrong with the file. It has no tracks then, and only the rest that can be read.
+    #[serde(skip)]
+    pub problems: Vec<String>,
 }
 
 // ── Private helpers ───────────────────────
@@ -97,15 +97,44 @@ fn file_of(root: &Path, path: &str) -> std::path::PathBuf {
     root.join(path).join(FILE_NAME)
 }
 
-// One project's file as an entry, its path set from where it is.
-fn read_one(root: &Path, path: &str) -> Result<Entry, String> {
+fn json_of(root: &Path, path: &str) -> Result<Value, String> {
     if !crate::paths::plain(&file_of(root, path)) {
-        return Err("is a link, so it isn't read".into());
+        return Err("the file is a link, so it isn't read".into());
     }
-    let text = fs::read_to_string(file_of(root, path)).map_err(|e| format!("can't be read: {e}"))?;
-    let mut entry: Entry = serde_json::from_str(&text).map_err(|e| format!("can't be read: {e}"))?;
-    entry.path = path.to_string();
-    Ok(entry)
+    let text = fs::read_to_string(file_of(root, path)).map_err(|e| format!("the file can't be read: {e}"))?;
+    serde_json::from_str(&text).map_err(|e| format!("the file isn't valid JSON ({e})"))
+}
+
+// What a file that isn't right still says for sure, so its project keeps its place in the list.
+fn salvage(file: &Value) -> Entry {
+    let text = |key: &str| file[key].as_str().unwrap_or_default().trim().to_string();
+    let one_of = |key: &str, allowed: &[&str]| Some(text(key)).filter(|s| allowed.contains(&s.as_str()));
+    Entry {
+        name: text("name"),
+        kind: one_of("kind", &KINDS).unwrap_or_default(),
+        status: one_of("status", &STATUSES).unwrap_or_default(),
+        description: text("description"),
+        ..Entry::default()
+    }
+}
+
+// One project's file as an entry, its path set from where it is.
+fn read_one(root: &Path, path: &str) -> Entry {
+    let (file, mut problems) = match json_of(root, path) {
+        Ok(file) => (file.clone(), format::problems(&file)),
+        Err(problem) => (Value::Null, vec![problem]),
+    };
+    let mut entry = salvage(&file);
+    if problems.is_empty() {
+        match serde_json::from_value(file) {
+            Ok(read) => entry = read,
+            Err(e) => problems.push(format!("the file can't be read: {e}")),
+        }
+    }
+    for milestone in entry.tracks.iter_mut().flat_map(|track| &mut track.milestones) {
+        milestone.done |= !milestone.steps.is_empty() && milestone.steps.iter().all(|step| step.done);
+    }
+    Entry { path: path.to_string(), problems, ..entry }
 }
 
 // Writes `value` as a project's file: through a temp file and a rename, so a crash never leaves half of one.
@@ -126,9 +155,20 @@ fn write(root: &Path, path: &str, value: &Value) -> Result<(), String> {
         .map_err(|e| format!("Can't save {path}{FILE_NAME}: {e}"))
 }
 
-// Pretty-prints like a hand-written file: two-space indent, lists of plain values on one line.
+// A milestone or step on one line, when it's short enough for one.
+fn one_line(value: &Value, indent: usize) -> Option<String> {
+    let map = value.as_object().filter(|map| indent > 0 && !map.values().any(|v| v.is_object() || v.is_array()))?;
+    let items: Vec<String> = map.iter().map(|(key, item)| format!("{}: {item}", Value::from(key.as_str()))).collect();
+    let line = format!("{{ {} }}", items.join(", "));
+    (!map.is_empty() && indent + line.chars().count() < WIDTH).then_some(line)
+}
+
+// Pretty-prints like a hand-written file: two-space indent, lists of plain values and short objects on one line.
 fn print(out: &mut String, value: &Value, indent: usize) {
     let pad = |out: &mut String, n: usize| out.push_str(&" ".repeat(n));
+    if let Some(line) = one_line(value, indent) {
+        return out.push_str(&line);
+    }
     match value {
         Value::Object(map) if !map.is_empty() => {
             out.push_str("{\n");
@@ -187,18 +227,11 @@ fn normalize_path(path: &str) -> Result<String, String> {
 
 // ── Public API ────────────────────────────
 /// Every project's `.workstation` under `root`, sorted by path.
-pub fn read(root: &Path) -> Files {
+pub fn read(root: &Path) -> Vec<Entry> {
     let mut paths = Vec::new();
     walk(root, "", MAX_DEPTH, &mut paths);
     paths.sort();
-    let mut files = Files { entries: Vec::new(), broken: Vec::new() };
-    for path in paths {
-        match read_one(root, &path) {
-            Ok(entry) => files.entries.push(entry),
-            Err(reason) => files.broken.push((path, reason)),
-        }
-    }
-    files
+    paths.iter().map(|path| read_one(root, path)).collect()
 }
 
 /// Writes a `.workstation` into a project folder that has none.
@@ -209,17 +242,16 @@ pub fn add(root: &Path, mut entry: Entry) -> Result<(), String> {
     if entry.name.is_empty() || entry.description.is_empty() {
         return Err("A project needs a name and a one-sentence description.".to_string());
     }
-    if !KINDS.contains(&entry.kind.as_str()) || !STATUSES.contains(&entry.status.as_str()) {
-        return Err(format!("Unknown kind \"{}\" or status \"{}\".", entry.kind, entry.status));
+    let value = serde_json::to_value(&entry).map_err(|e| e.to_string())?;
+    if let Some(problem) = format::problems(&value).first() {
+        return Err(format!("It can't be saved like this: {problem}."));
     }
-    check_tags(&entry.tags)?;
     if !crate::paths::safe(root, &Path::new(&entry.path).join(FILE_NAME)) || !root.join(&entry.path).is_dir() {
         return Err(format!("{} isn't a folder in this workstation.", entry.path));
     }
     if file_of(root, &entry.path).exists() {
         return Err(format!("{} already has a {FILE_NAME}.", entry.path));
     }
-    let value = serde_json::to_value(&entry).map_err(|e| e.to_string())?;
     write(root, &entry.path, &value)
 }
 
@@ -236,8 +268,10 @@ pub fn set_tags(root: &Path, path: &str, tags: Vec<String>) -> Result<(), String
         Err(e) => return Err(format!("Can't read {path}{FILE_NAME}: {e}")),
     };
     let mut value: Value = serde_json::from_str(&text).map_err(|e| format!("{path}{FILE_NAME} can't be read: {e}"))?;
-    let file = value.as_object_mut().ok_or_else(|| format!("{path}{FILE_NAME} isn't a JSON object."))?;
-    file.insert("tags".to_string(), Value::from(tags));
+    if let Some(problem) = format::problems(&value).first() {
+        return Err(format!("{path}{FILE_NAME} is incorrect, so it isn't changed: {problem}."));
+    }
+    value["tags"] = Value::from(tags);
     write(root, &path, &value)
 }
 
@@ -246,7 +280,7 @@ mod tests {
     use super::*;
     use crate::testing::Temp;
 
-    /// A file in the hand-written style, with a key the app doesn't know.
+    /// A file in the hand-written style.
     const SAMPLE: &str = r#"{
   "name": "Fish Dive",
   "kind": "game",
@@ -255,7 +289,15 @@ mod tests {
   "status": "planning",
   "description": "Dive deeper, catch rarer fish.",
   "tags": ["roblox"],
-  "color": "teal"
+  "tracks": [
+    {
+      "name": "Game",
+      "description": "What players get.",
+      "milestones": [
+        { "name": "M1 Diving", "done": true }
+      ]
+    }
+  ]
 }
 "#;
 
@@ -288,17 +330,20 @@ mod tests {
         temp.file(".workstation", "{}");
 
         let files = read(&temp.0);
-        let paths: Vec<&str> = files.entries.iter().map(|e| e.path.as_str()).collect();
+        let paths: Vec<&str> = files.iter().map(|e| e.path.as_str()).collect();
         assert_eq!(
             paths,
-            ["archive/frameworks/ume/group/old/", "frameworks/ume/group/inner/", "games/roblox/fish-dive/"]
+            [
+                "archive/frameworks/ume/group/old/",
+                "frameworks/ume/group/inner/",
+                "games/roblox/fish-dive/",
+                "ideas/broken/"
+            ]
         );
-        assert_eq!(files.entries[2].name, "Fish Dive");
-        assert_eq!(files.entries[2].owner, None);
-        assert_eq!(files.entries[2].extra.get("color"), Some(&Value::from("teal")));
-        assert_eq!(files.broken.len(), 1);
-        assert_eq!(files.broken[0].0, "ideas/broken/");
-        assert!(files.broken[0].1.contains("line 1"), "{}", files.broken[0].1);
+        assert_eq!((files[2].name.as_str(), &files[2].owner), ("Fish Dive", &None));
+        assert_eq!((files[2].tracks.len(), files[2].problems.len()), (1, 0));
+        assert_eq!(files[3].problems.len(), 1);
+        assert!(files[3].problems[0].contains("line 1"), "{}", files[3].problems[0]);
     }
 
     #[test]
@@ -320,7 +365,7 @@ mod tests {
             "{\n  \"name\": \"Rename\",\n  \"kind\": \"tool\",\n  \"stack\": [\"Rust\"],\n  \"owner\": \"local\",\n  \
              \"status\": \"prototyping\",\n  \"description\": \"Renames files.\",\n  \"tags\": [\"cli\"]\n}\n"
         );
-        assert_eq!(read(&temp.0).entries[0].path, "tools/rename/");
+        assert_eq!(read(&temp.0)[0].path, "tools/rename/");
     }
 
     #[test]
@@ -344,7 +389,11 @@ mod tests {
         temp.file("tools/zeta/.workstation", SAMPLE);
         // Backslashes and no trailing slash; the case matches, since Linux folders keep theirs.
         set_tags(&temp.0, "tools\\zeta", vec!["co-op".into(), "web".into()]).unwrap();
-        assert_eq!(read(&temp.0).entries[0].tags, vec!["co-op", "web"]);
+        assert_eq!(read(&temp.0)[0].tags, vec!["co-op", "web"]);
         assert!(set_tags(&temp.0, "tools/none/", vec![]).is_err());
+        let old = r#"{ "name": "Old", "milestones": [] }"#;
+        temp.file("tools/old/.workstation", old);
+        assert!(set_tags(&temp.0, "tools/old/", vec![]).is_err(), "an incorrect file isn't changed");
+        assert_eq!(fs::read_to_string(temp.0.join("tools/old/.workstation")).unwrap(), old);
     }
 }

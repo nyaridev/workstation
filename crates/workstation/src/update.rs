@@ -108,6 +108,20 @@ impl State {
     pub fn busy(&self) -> bool {
         matches!(self.step, Some(Step::Downloading(_) | Step::Installing))
     }
+
+    /// Takes a check's answer.
+    fn checked(&mut self, found: Result<Option<Release>, String>) {
+        self.step = None;
+        match found {
+            Ok(release) => {
+                (self.checked_at, self.error) = (Some(when::now() as u64), None);
+                self.latest = release.as_ref().map(|release| release.version.clone());
+                self.release = release;
+            }
+            // What an earlier check found is still there.
+            Err(error) => self.error = Some(error),
+        }
+    }
 }
 
 // ── Public API ────────────────────────────
@@ -123,22 +137,7 @@ pub fn check(s: &mut App) {
     }
     (s.update.step, s.update.error) = (Some(Step::Checking), None);
     let current = s.update.current.clone();
-    s.jobs.run(
-        "check for updates",
-        move |_| release::check(&current),
-        |s, found, _| {
-            s.update.step = None;
-            let (release, error) = match found {
-                Ok(release) => (release, None),
-                Err(error) => (None, Some(error)),
-            };
-            if error.is_none() {
-                s.update.checked_at = Some(when::now() as u64);
-            }
-            s.update.latest = release.as_ref().map(|release| release.version.clone());
-            (s.update.release, s.update.error) = (release, error);
-        },
-    );
+    s.jobs.run("check for updates", move |_| release::check(&current), |s, found, _| s.update.checked(found));
 }
 
 /// Checks after the start and every 6 hours while "Check for updates" is on.
@@ -222,6 +221,19 @@ mod tests {
         assert_eq!(s.standing(1600), "No network.");
         s.step = Some(Step::Checking);
         assert_eq!(s.standing(1600), "Checking for updates");
+    }
+
+    #[test]
+    fn a_found_update_stays_when_a_later_check_fails() {
+        let release: Release = serde_json::from_str(r#"{ "version": "9.0.0", "files": {} }"#).unwrap();
+        let mut s = State { can_update: true, ..State::default() };
+        s.checked(Ok(Some(release.clone())));
+        let at = s.checked_at;
+        s.checked(Err("No network.".into()));
+        assert_eq!((s.offered(), &s.release), (Some("9.0.0"), &Some(release)));
+        assert_eq!((s.error.as_deref(), s.checked_at), (Some("No network."), at));
+        s.checked(Ok(None));
+        assert_eq!((s.offered(), &s.release, &s.error), (None, &None, &None), "GitHub says it's gone");
     }
 
     #[test]

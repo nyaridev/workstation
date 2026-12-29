@@ -5,16 +5,18 @@
 // ── Imports ───────────────────────────────
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
+use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{LazyLock, Mutex, PoisonError};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 // ── Constants ─────────────────────────────
 /// How many repos are read at the same time.
-const PARALLEL: usize = 8;
+const PARALLEL: usize = 16;
 /// Windows `CREATE_NO_WINDOW`: no console flashes for each git call.
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -384,10 +386,37 @@ fn pull_within(repo: &Path, limit: Duration) -> Result<usize, String> {
     })
 }
 
+// The address of the repo's `origin`, or None without one. It's asked for again only once the repo's config file has
+// changed: a second git run for each repo would double how long the badges take.
+// shortcut: an address changed by the user's own git config (`insteadOf`) shows after the next start.
+fn origin(repo: &Path) -> Option<String> {
+    type Known = HashMap<PathBuf, ((SystemTime, u64), Option<String>)>;
+    static KNOWN: LazyLock<Mutex<Known>> = LazyLock::new(Mutex::default);
+    let known = || KNOWN.lock().unwrap_or_else(PoisonError::into_inner);
+    // A linked worktree's `.git` is a file, with the config elsewhere: that one is always asked.
+    let config = fs::metadata(repo.join(".git/config")).ok();
+    let version = config.and_then(|config| Some((config.modified().ok()?, config.len())));
+    if let Some(version) = version
+        && let Some((_, url)) = known().get(repo).filter(|(of, _)| *of == version)
+    {
+        return url.clone();
+    }
+    let url = match run(repo, &["remote", "get-url", "origin"]) {
+        Ok(url) => Some(url.trim().to_string()),
+        // It couldn't be asked, which says nothing about the repo.
+        Err(reason) if reason == NO_GIT => return None,
+        Err(_) => None,
+    };
+    if let Some(version) = version {
+        known().insert(repo.to_path_buf(), (version, url.clone()));
+    }
+    url
+}
+
 /// The status of one repo, or None when git can't read it.
 pub fn status(repo: &Path) -> Option<Status> {
     let state = porcelain(repo)?;
-    let (owner, name) = git(repo, &["remote", "get-url", "origin"]).and_then(|url| remote_of(&url)).unzip();
+    let (owner, name) = origin(repo).and_then(|url| remote_of(&url)).unzip();
     Some(Status {
         branch: state.branch,
         uncommitted: state.changes.len(),
@@ -471,6 +500,30 @@ pub fn commits(repo: &Path, skip: usize, limit: usize) -> Vec<Commit> {
             })
         })
         .collect()
+}
+
+/// Every file the repo tracks, sorted; `None` when git can't read it.
+pub fn tracked(repo: &Path) -> Option<Vec<String>> {
+    let mut files: Vec<String> = git_raw(repo, &["ls-files", "-z"])?.split_terminator('\0').map(String::from).collect();
+    files.sort_unstable();
+    Some(files)
+}
+
+/// Which of `paths` in the repo git ignores.
+pub fn ignored(repo: &Path, paths: &[String]) -> Vec<String> {
+    let args: Vec<&str> = ["-c", "core.quotePath=false", "check-ignore", "--"]
+        .into_iter()
+        .chain(paths.iter().map(String::as_str))
+        .collect();
+    git_raw(repo, &args).map_or(Vec::new(), |out| out.lines().map(String::from).collect())
+}
+
+/// What a worktree holds that its repo doesn't: files changed since its last commit, and commits on no branch, tag or
+/// remote. `None` when git can't read it.
+pub fn unsaved(worktree: &Path) -> Option<(usize, usize)> {
+    let changes = porcelain(worktree)?.changes.len();
+    let loose = ["rev-list", "--count", "HEAD", "--not", "--branches", "--tags", "--remotes"];
+    Some((changes, git(worktree, &loose)?.parse().ok()?))
 }
 
 /// The status of every repo among `projects` (project path → folder), read a few at a time. Plain folders are left out.
@@ -570,6 +623,14 @@ mod tests {
         };
         assert_eq!(found.get("tool/"), Some(&expected));
         assert_eq!(found.len(), 1, "plain folders have no status");
+
+        let owner = || status(&repo).unwrap().owner;
+        git(&repo, &["remote", "set-url", "origin", "https://github.com/other/tool.git"]).unwrap();
+        assert_eq!(owner().as_deref(), Some("other"), "a remote known from before is read again once it changed");
+        git(&repo, &["remote", "remove", "origin"]).unwrap();
+        assert_eq!(owner(), None);
+        git(&repo, &["remote", "add", "origin", "https://github.com/acme/tool.git"]).unwrap();
+        assert_eq!(owner().as_deref(), Some("acme"));
     }
 
     #[test]

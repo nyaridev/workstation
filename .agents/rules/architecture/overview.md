@@ -7,7 +7,7 @@
 | `kit/` | the starter workstation, built into the program | nothing |
 
 Cargo keeps the two crates apart: the core can't reach the window. In the window crate, each view is a folder
-(`projects/`, `history/`, `milestones/`, `settings/`), `shell/` is what's around them, `system/` is the parts of the
+(`projects/`, `cleanup/`, `history/`, `milestones/`, `settings/`), `shell/` is what's around them, `system/` is the parts of the
 operating system it touches, and `fake/` holds the made-up data that pictures and tests show.
 
 ## Where new things go
@@ -17,6 +17,7 @@ operating system it touches, and `fake/` holds the made-up data that pictures an
 | Anything that touches the disk or runs a program | `crates/workstation-core/`, with a test (`core.md`) |
 | A kind of project or a place rule | `crates/workstation-core/src/scan/layout.rs` (`core.md`) |
 | A view, a dialog, a row | its folder in `crates/workstation/src/` (`window.md`) |
+| Something Cleanup can find | `crates/workstation-core/src/cleanup/rules.rs` (`core.md`) |
 | A setting | `crates/workstation-core/src/settings.rs` and the Settings view (`window.md`) |
 | A control (button, badge, field, dialog, icon) | an iro-ui component (`window.md`) |
 | A file every new workstation gets | `kit/`, under its stored name (below) |
