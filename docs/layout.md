@@ -25,7 +25,7 @@ WORKSTATION/
 - **Reads** every project's `.workstation` (up to 4 folders deep), and each repo's Git status (with your own `git`;
   without it the list still works, just without the badges).
 - **Writes** a project's `.workstation` when you add one or edit its tags, and the starter files when you set up a new
-  workstation. It never deletes or moves anything.
+  workstation. Only Cleanup removes files: what you tick goes to the Recycle Bin or Trash.
 - **Pulls** a repo when you click Pull, and only when nothing of yours is in the way.
 - **Flags** project folders that have no `.workstation`. Folders under `archive/` are listed but never flagged.
 - **Checks** GitHub for a newer Workstation, and installs it only when you click. That and Pull are its only network use.

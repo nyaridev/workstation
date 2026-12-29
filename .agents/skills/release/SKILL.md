@@ -14,7 +14,7 @@ Running copies update themselves from the latest published release, built by `.g
 2. **Release notes.** Draft them in the scratchpad from `git log v<previous>..HEAD`: one sentence on what the version
    brings, then `### 🔴 Before you update`, `### 🟢 New`, `### 🟡 Changed` and `### 🔵 Fixed`, only the ones with something
    in them, with a line per change a user notices: the part in bold, then what was done
-   (`**Tray:** Fixed the menu opening off screen`). No install or download steps: they're in the README's Run section, so
+   (`**Tray:** Fixed the menu opening off screen`). No install or download steps: they're in the README's Install section, so
    check that it's still right. Show the notes to the user.
 3. **Checks.** `python -B scripts/check.py`, then `build.bat` for the Windows installer, then
    `python -B scripts/smoke.py target/release/workstation.exe`. Ask the user to go through the sections of
