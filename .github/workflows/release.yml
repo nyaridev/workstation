@@ -53,8 +53,16 @@ jobs:
       # No Apple certificate: signed with none ("ad hoc"), which Apple silicon needs to start it at all.
       - run: >
           rune bundle --package workstation --bin-path target/workstation --icon build/icon.icns --out-dir target/bundle
-          --category public.app-category.developer-tools --format dmg --sign-identity -
-      - run: mkdir release && mv target/bundle/*.dmg "release/Workstation-${VERSION#v}-mac.dmg"
+          --category public.app-category.developer-tools --format app --sign-identity -
+      # Not `--format dmg`: that leaves the image's size to hdiutil, which can guess too little for the app.
+      - name: The disk image
+        run: |
+          app=target/bundle/Workstation.app
+          codesign --verify --deep --strict "$app"
+          df -h . && du -sm "$app"
+          mkdir release
+          hdiutil create -volname Workstation -srcfolder "$app" -size "$(($(du -sm "$app" | cut -f1) + 100))m" \
+            -ov -format UDZO "release/Workstation-${VERSION#v}-mac.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: macos
