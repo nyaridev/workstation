@@ -24,7 +24,7 @@ fn in_settings() -> Runtime<App> {
 fn a_switch_and_the_theme_change_the_settings_at_once() {
     let mut rt = in_settings();
     assert!(rt.state.settings.preferences.close_to_tray);
-    rt.click("Close to tray");
+    rt.click(if cfg!(target_os = "macos") { "Close to the menu bar" } else { "Close to tray" });
     rt.frame(0.1);
     assert!(!rt.state.settings.preferences.close_to_tray);
     rt.click_by_role("radio", "Dark");
